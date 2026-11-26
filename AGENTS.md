@@ -18,6 +18,8 @@ development workflows.
 - [Historical reference](docs/reference/README.md)
 - [Engineering conventions](docs/conventions/README.md)
 - [Ecosystem architecture](docs/architecture/README.md)
+- [Architecture decisions](docs/decisions/README.md)
+- [Core specifications](specs/core/README.md)
 
 Read applicable conventions, architecture, specifications,
 and decisions before performing the associated work.
