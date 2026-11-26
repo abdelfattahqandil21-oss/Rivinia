@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "project": { "type": "string", "description": "Application project name" },
+    "languages": {
+      "type": ["array", "string"],
+      "items": { "type": "string" },
+      "default": ["ar", "en"],
+      "x-prompt": {
+        "message": "Select supported languages",
+        "type": "list",
+        "multiselect": true,
+        "items": [
+          { "value": "ar", "label": "Arabic (العربية)" },
+          { "value": "en", "label": "English" },
+          { "value": "fr", "label": "French" },
+          { "value": "de", "label": "German" },
+          { "value": "es", "label": "Spanish" },
+          { "value": "he", "label": "Hebrew" },
+          { "value": "fa", "label": "Persian" },
+          { "value": "ur", "label": "Urdu" }
+        ]
+      }
+    },
+    "defaultLanguage": {
+      "type": "string",
+      "description": "Initial language; first selected language by default"
+    },
+    "detectBrowserLanguage": {
+      "type": "boolean",
+      "default": false,
+      "description": "Detect browser language when no stored preference exists"
+    }
+  }
+}

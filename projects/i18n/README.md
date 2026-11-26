@@ -12,3 +12,9 @@ Use `RiviniaTranslatePipe` for `rvTranslate` and `translateSignal` for reactive 
 Preload-first switching is the default. SSR transfer is opt-in for safe dictionaries;
 reconcile browser preferences only after a verified hydration-safe point.
 Runtime and consumer verification remain pending.
+
+## Setup tooling
+
+Use `ng add @rivinia/i18n` for conventional standalone applications, or
+`npx rivinia-i18n-keys init` to generate a typed definition. The CLI supports
+`--check` and `--parity`. Custom workspace layouts require manual setup.

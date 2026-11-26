@@ -1,0 +1,9 @@
+{
+  "schematics": {
+    "ng-add": {
+      "description": "Configure Rivinia localization in a standalone app",
+      "factory": "./i18n-ng-add.cjs#ngAdd",
+      "schema": "./i18n-ng-add.schema.json"
+    }
+  }
+}

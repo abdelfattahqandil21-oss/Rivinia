@@ -10,6 +10,23 @@
     ".": "./src/public-api.ts"
   },
   "peerDependencies": {
-    "@angular/core": "^22.0.0"
+    "@angular/core": "^22.0.0",
+    "@angular-devkit/schematics": "^22.0.0",
+    "typescript": ">=6.0.0 <6.1.0"
+  },
+  "bin": {
+    "rivinia-i18n-keys": "./rivinia-i18n-keys.mjs"
+  },
+  "schematics": "./i18n-collection.json",
+  "ng-add": {
+    "save": "dependencies"
+  },
+  "peerDependenciesMeta": {
+    "@angular-devkit/schematics": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    }
   }
 }

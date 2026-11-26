@@ -694,3 +694,22 @@ function toDate(value: unknown): { date: Date; dateOnly: boolean } | null {
   }
   return null;
 }
+
+/** Internal tooling entry: use the same AST as message rendering. */
+export function collectIcuParameters(template: string): readonly string[] {
+  if (template.length > 16384) return [];
+  const names = new Set<string>();
+  const visit = (nodes: readonly Node[]): void => {
+    for (const node of nodes) {
+      if ('name' in node) names.add(node.name);
+      if (node.type === 'plural' || node.type === 'select') {
+        for (const branch of node.branches.values()) visit(branch);
+      }
+      if (node.type === 'plural') {
+        for (const branch of node.exacts.values()) visit(branch);
+      }
+    }
+  };
+  visit(compile(template).nodes);
+  return [...names].sort();
+}

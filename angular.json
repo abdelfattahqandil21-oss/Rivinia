@@ -36,7 +36,14 @@
             "outputPath": "dist/i18n",
             "compilationMode": "partial",
             "deleteOutputPath": true,
-            "assets": ["projects/i18n/CHANGELOG.md"]
+            "assets": [
+              "projects/i18n/CHANGELOG.md",
+              "projects/i18n/rivinia-i18n-keys.mjs",
+              "projects/i18n/i18n-tooling-engine.mjs",
+              "projects/i18n/i18n-ng-add.cjs",
+              "projects/i18n/i18n-ng-add.schema.json",
+              "projects/i18n/i18n-collection.json"
+            ]
           }
         }
       }
