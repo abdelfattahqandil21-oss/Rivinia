@@ -40,3 +40,5 @@ export type {
   OverlayDismissalRequest,
 } from './lib/overlay/document-overlay';
 export { raiseManualPopover } from './lib/overlay/manual-popover';
+export { connectFixedPosition } from './lib/platform/fixed-position';
+export type { FixedPositionOptions, FixedPositionHandle } from './lib/platform/fixed-position';

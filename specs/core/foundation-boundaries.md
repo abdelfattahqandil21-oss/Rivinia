@@ -61,3 +61,9 @@ Native top-layer integration, observation, positioning and runtime verification 
 - [Native dialog and manual popover](overlay/native-contract.md)
 
 Real-browser top-layer verification and DOM positioning remain pending.
+
+## C04d-1 fixed positioning
+
+- [Fixed DOM positioning](platform/fixed-position-contract.md)
+
+Transform conversion, clipping discovery and real-browser verification remain pending.
