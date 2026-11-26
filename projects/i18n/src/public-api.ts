@@ -33,3 +33,22 @@ export type {
   HttpLoaderOptions,
   RemoteLoaderOptions,
 } from './lib/loaders/factories';
+
+export { RiviniaI18n } from './lib/services/rivinia-i18n';
+export {
+  defineRiviniaI18n,
+  provideRiviniaI18n,
+  injectRiviniaI18n,
+} from './lib/providers/provide-i18n';
+export type { RiviniaI18nDefinition } from './lib/providers/provide-i18n';
+export { RiviniaTranslatePipe } from './lib/pipes/rv-translate.pipe';
+export type {
+  RiviniaI18nConfig,
+  LanguageSwitchOptions,
+  LanguageSwitchResult,
+  LoadingState,
+  MissingKeyEvent,
+  MissingParamEvent,
+} from './lib/models/config';
+export type { StorageStrategy } from './lib/environment/environment';
+export type { DictionaryLoadResult } from './lib/loaders/dictionary-store';

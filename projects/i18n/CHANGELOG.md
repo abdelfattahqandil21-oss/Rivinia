@@ -4,3 +4,5 @@
 
 - Rebuild the language model, bounded MF1 message engine and typed loader contracts.
 - Add validated immutable dictionaries and per-owner fetch generations.
+
+- Add scoped Angular language facade, typed providers, reactive translation, switch results and explicit SSR preference/transfer policy.

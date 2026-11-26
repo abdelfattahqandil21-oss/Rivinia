@@ -18,6 +18,7 @@ interface Slot {
 }
 export interface DictionaryStore<L extends string> {
   read(language: L): Dictionary | undefined;
+  isLoaded(language: L): boolean;
   load(language: L): Promise<DictionaryLoadResult>;
   reload(language: L): Promise<DictionaryLoadResult>;
   dispose(): void;
@@ -28,15 +29,21 @@ export function createDictionaryStore<L extends string>(
   descriptor: LoaderDescriptor<L>,
   context: LoaderContext,
   seeds?: Readonly<Partial<Record<L, unknown>>>,
+  restored?: ReadonlyMap<L, Dictionary>,
 ): DictionaryStore<L> {
   const slots = new Map<L, Slot>();
   for (const language of languages) {
     if (slots.has(language)) throw new Error('Duplicate dictionary language.');
     const dictionary =
-      seeds !== undefined && Object.hasOwn(seeds, language)
+      restored?.get(language) ??
+      (seeds !== undefined && Object.hasOwn(seeds, language)
         ? normalizeDictionary(seeds[language])
-        : undefined;
-    slots.set(language, { dictionary, loaded: false, pending: undefined });
+        : undefined);
+    slots.set(language, {
+      dictionary,
+      loaded: restored?.has(language) === true,
+      pending: undefined,
+    });
   }
   let disposed = false;
   let resolved: Promise<TranslationLoader<L>> | undefined;
@@ -120,6 +127,7 @@ export function createDictionaryStore<L extends string>(
   }
   return {
     read: (language) => slots.get(language)?.dictionary,
+    isLoaded: (language) => slots.get(language)?.loaded === true,
     load: (language) => start(language, false),
     reload: (language) => start(language, true),
     dispose() {
