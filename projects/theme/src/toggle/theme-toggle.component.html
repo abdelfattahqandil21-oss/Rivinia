@@ -1,0 +1,33 @@
+@if (presentation() === 'single') {
+  @if (next(); as mode) {
+    <button
+      type="button"
+      class="rv-theme-option"
+      [disabled]="disabled()"
+      [attr.aria-label]="labels().switchTo + ' ' + labels()[mode]"
+      (click)="choose(mode)"
+    >
+      <ng-container [ngTemplateOutlet]="iconFor(mode) ?? null" />
+      <span>{{ labels()[mode] }}</span>
+    </button>
+  }
+} @else if (available().length > 0) {
+  <div class="rv-theme-group" role="radiogroup" [attr.aria-label]="labels().group">
+    @for (mode of available(); track mode) {
+      <button
+        type="button"
+        class="rv-theme-option"
+        role="radio"
+        (keydown)="handleKeys($event)"
+        [attr.data-rv-mode]="mode"
+        [attr.aria-checked]="selected() === mode"
+        [attr.tabindex]="tabStop() === mode ? 0 : -1"
+        [disabled]="disabled()"
+        (click)="choose(mode)"
+      >
+        <ng-container [ngTemplateOutlet]="iconFor(mode) ?? null" />
+        <span>{{ labels()[mode] }}</span>
+      </button>
+    }
+  </div>
+}

@@ -72,7 +72,8 @@
               "projects/theme/consumer-tokens.css",
               "projects/theme/theme-ng-add.cjs",
               "projects/theme/theme-ng-add.schema.json",
-              "projects/theme/theme-collection.json"
+              "projects/theme/theme-collection.json",
+              "projects/theme/motion.css"
             ]
           }
         }

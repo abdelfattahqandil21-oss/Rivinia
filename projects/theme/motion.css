@@ -1,0 +1,12 @@
+/* Explicit global opt-in. Applies to native document view transitions. */
+:root::view-transition-old(root),
+:root::view-transition-new(root) {
+  animation-duration: var(--rv-motion-duration-normal, 200ms);
+  animation-timing-function: var(--rv-motion-easing-standard, ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root::view-transition-old(root),
+  :root::view-transition-new(root) {
+    animation-duration: 0s;
+  }
+}

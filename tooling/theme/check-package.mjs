@@ -72,3 +72,40 @@ assert.equal(manifest.exports['./tailwind-v3'], './tailwind-v3.cjs');
 assert.equal(manifest.schematics, './theme-collection.json');
 assert.ok(manifest.sideEffects.includes('**/*.scss'));
 console.log('PASS: all styling adapters and schematic assets preserved');
+
+assert.equal(manifest.exports['./motion.css'], './motion.css');
+assert.deepEqual(
+  readFileSync(resolve(base, 'motion.css')),
+  readFileSync(resolve('projects/theme/motion.css')),
+);
+for (const name of ['headless', 'toggle', 'motion']) {
+  const entry = manifest.exports['./' + name];
+  assert.ok(
+    entry && typeof entry.default === 'string' && typeof entry.types === 'string',
+    `Missing runtime export ${name}`,
+  );
+}
+const expected = {
+  headless: [
+    'RiviniaThemeController',
+    'RiviniaThemeToggleDirective',
+    'isThemeMode',
+    'provideRiviniaTheme',
+  ],
+  toggle: ['RiviniaThemeIconTemplateDirective', 'RiviniaThemeToggleComponent'],
+  motion: ['RiviniaThemeMotion', 'provideRiviniaThemeMotion'],
+};
+await import('@angular/compiler');
+for (const [name, symbols] of Object.entries(expected)) {
+  const entry = manifest.exports['./' + name];
+  const code = readFileSync(resolve(base, entry.default), 'utf8');
+  if (name !== 'motion')
+    assert.doesNotMatch(code, /RiviniaThemeMotion|startViewTransition|theme\/motion/);
+  assert.deepEqual(
+    Object.keys(await import(pathToFileURL(resolve(base, entry.default)).href)).sort(),
+    symbols.sort(),
+  );
+}
+console.log(
+  'PASS: optional headless (4), toggle (2), motion (2) exports; no motion in headless/toggle entry artifacts',
+);

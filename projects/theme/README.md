@@ -63,3 +63,20 @@ base CSS and creates editable `theme.tokens.css` within the source root once.
 Existing files are preserved. Custom style overrides and existing adapter imports
 may require manual integration. Do not use automatic setup when a transitive
 stylesheet already imports Theme. Runtime initialization is not required.
+
+## Optional Angular appearance management
+
+Use `provideRiviniaTheme({ target: 'document', storage: 'local' })` from
+`@rivinia/theme/headless` for explicit root ownership. Without target, the
+controller owns state only. Call `reconcileBrowserPreference()` after the app's
+hydration-safe point; CSS-only system mode is independent of JS reconciliation.
+Use `RiviniaThemeToggleDirective` on a native button with `label`, or import
+`RiviniaThemeToggleComponent` from `@rivinia/theme/toggle` for styled controls.
+Set `managed=false` for consumer-owned mode requests; labels are configurable.
+For opt-in motion, import and provide `RiviniaThemeMotion` through
+`provideRiviniaThemeMotion()` from `@rivinia/theme/motion`, and connect
+`modeChange` from a presentational toggle to `motion.run(controller, mode)`.
+The returned promise must be observed. Import `@rivinia/theme/motion.css`
+only when the global native root snapshot animation is desired. Crossfade is
+supported as an implementation candidate; click-origin radial motion is deferred.
+Browser and packed-consumer verification remain pending.

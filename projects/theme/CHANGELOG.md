@@ -5,3 +5,5 @@
 - Establish generated semantic tokens, scoped modes and optional gold brand.
 
 - Add scoped styling adapters and create-once Angular setup tooling.
+
+- Add optional scoped appearance controller, toggle and native crossfade motion.

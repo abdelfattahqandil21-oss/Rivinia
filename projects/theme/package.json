@@ -20,18 +20,30 @@
     "./tailwind.css": "./tailwind.css",
     "./tailwind-v3": "./tailwind-v3.cjs",
     "./bootstrap.css": "./bootstrap.css",
-    "./bootstrap-mapping.css": "./bootstrap-mapping.css"
+    "./bootstrap-mapping.css": "./bootstrap-mapping.css",
+    "./headless": "./src/headless/public-api.ts",
+    "./toggle": "./src/toggle/public-api.ts",
+    "./motion": "./src/motion/public-api.ts",
+    "./motion.css": "./motion.css"
   },
   "schematics": "./theme-collection.json",
   "peerDependencies": {
     "@angular-devkit/schematics": "^22.0.0",
-    "jsonc-parser": "^3.3.1"
+    "jsonc-parser": "^3.3.1",
+    "@angular/core": "^22.0.0",
+    "@angular/common": "^22.0.0"
   },
   "peerDependenciesMeta": {
     "@angular-devkit/schematics": {
       "optional": true
     },
     "jsonc-parser": {
+      "optional": true
+    },
+    "@angular/core": {
+      "optional": true
+    },
+    "@angular/common": {
       "optional": true
     }
   }
