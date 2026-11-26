@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "RiviniaEnv-validate-plan",
+  "title": "Validate a reviewed environment plan.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "planFile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^\\.rivinia/env/.+\\.json$",
+      "description": "Local environment plan."
+    },
+    "reviewedDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Explicitly reviewed SHA-256 digest."
+    }
+  },
+  "required": ["planFile", "reviewedDigest"]
+}

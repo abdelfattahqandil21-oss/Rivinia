@@ -1,0 +1,13 @@
+diff --git a/src/engine/interface.d.ts b/src/engine/interface.d.ts
+index 284d70861d7018f41365bf2c5ee2f1d7138dfe5f..e481ea9dd840aa0a7d05898d49c077565cd82049 100755
+--- a/src/engine/interface.d.ts
++++ b/src/engine/interface.d.ts
+@@ -99,7 +99,7 @@ export interface Engine<CollectionMetadataT extends object, SchematicMetadataT e
+  */
+ export interface Collection<CollectionMetadataT extends object, SchematicMetadataT extends object> {
+     readonly description: CollectionDescription<CollectionMetadataT>;
+-    readonly baseDescriptions?: Array<CollectionDescription<CollectionMetadataT>>;
++    readonly baseDescriptions?: Array<CollectionDescription<CollectionMetadataT>> | undefined;
+     createSchematic(name: string, allowPrivate?: boolean): Schematic<CollectionMetadataT, SchematicMetadataT>;
+     listSchematicNames(includeHidden?: boolean): string[];
+ }

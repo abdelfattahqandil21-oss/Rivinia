@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -205,9 +206,47 @@ for (const file of ['LICENSE', 'README.md', 'CHANGELOG.md']) {
 
 console.log('PASS: package documentation and license assets');
 
-assert.equal(manifest.schematics, undefined, 'Unimplemented schematics must not be advertised');
+const foundationOnly = process.argv.includes('--foundation');
+
+assert.equal(manifest.schematics, foundationOnly ? undefined : './schematics/collection.json');
 
 assert.equal(manifest.bin, undefined);
 
-console.log('PASS: no unimplemented command surface');
-console.log('ENV E02.3B PACKAGE ARTIFACT VERIFICATION PASSED');
+if (!foundationOnly) {
+  const require = createRequire(import.meta.url);
+  const schematicRoot = resolve(packageRoot, 'schematics');
+
+  const boundary = readJson(resolve(schematicRoot, 'package.json'));
+
+  assert.equal(boundary.type, 'commonjs');
+
+  const collection = readJson(resolve(schematicRoot, 'collection.json'));
+
+  const expected = ['apply', 'inspect', 'ng-add', 'plan', 'revert', 'validate-plan'];
+
+  assert.deepEqual(Object.keys(collection.schematics).sort(), expected);
+
+  for (const name of expected) {
+    const definition = collection.schematics[name];
+
+    const [file, symbol] = definition.factory.split('#');
+
+    assert.ok(file);
+    assert.ok(symbol);
+
+    const implementation = require(resolve(schematicRoot, file));
+
+    assert.equal(typeof implementation[symbol], 'function');
+
+    const schema = readJson(resolve(schematicRoot, definition.schema));
+
+    assert.equal(schema.type, 'object');
+    assert.equal(schema.additionalProperties, false);
+  }
+
+  console.log('PASS: six executable CommonJS schematic factories');
+  console.log('PASS: six packaged command schemas');
+} else {
+  console.log('PASS: foundation-only command boundary');
+}
+console.log('ENV PACKAGE ARTIFACT VERIFICATION PASSED');

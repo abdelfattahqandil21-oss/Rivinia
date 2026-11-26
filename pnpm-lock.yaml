@@ -165,6 +165,9 @@ settings:
 overrides:
   '@angular/build@22.3.0>@oxc-parser/binding-wasm32-wasi:optional': '-'
 
+patchedDependencies:
+  '@angular-devkit/schematics@22.3.0': 0d0f95ce2eda9133aeee188403ce632dbcc7723fe193b6eb2ce83530997635ef
+
 importers:
 
   .:
@@ -199,7 +202,7 @@ importers:
         version: 22.3.0(chokidar@6.0.0)
       '@angular-devkit/schematics':
         specifier: 22.3.0
-        version: 22.3.0
+        version: 22.3.0(patch_hash=0d0f95ce2eda9133aeee188403ce632dbcc7723fe193b6eb2ce83530997635ef)
       '@angular/build':
         specifier: 22.3.0
         version: 22.3.0(0819954ba15bea0b7da095ba3750e6c8)
@@ -3757,7 +3760,7 @@ snapshots:
     optionalDependencies:
       chokidar: 6.0.0
 
-  '@angular-devkit/schematics@22.3.0':
+  '@angular-devkit/schematics@22.3.0(patch_hash=0d0f95ce2eda9133aeee188403ce632dbcc7723fe193b6eb2ce83530997635ef)':
     dependencies:
       '@angular-devkit/core': 22.3.0(chokidar@6.0.0)
       jsonc-parser: 3.3.1
@@ -3802,7 +3805,7 @@ snapshots:
   '@angular-eslint/schematics@22.8.0(@angular-eslint/template-parser@22.8.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3))(@typescript-eslint/types@8.74.0)(@typescript-eslint/utils@8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3)':
     dependencies:
       '@angular-devkit/core': 22.3.0(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.3.0
+      '@angular-devkit/schematics': 22.3.0(patch_hash=0d0f95ce2eda9133aeee188403ce632dbcc7723fe193b6eb2ce83530997635ef)
       '@angular-eslint/eslint-plugin': 22.8.0(@typescript-eslint/utils@8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3)
       '@angular-eslint/eslint-plugin-template': 22.8.0(@angular-eslint/template-parser@22.8.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3))(@typescript-eslint/types@8.74.0)(@typescript-eslint/utils@8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3)
       ignore: 7.0.14
@@ -3897,7 +3900,7 @@ snapshots:
     dependencies:
       '@angular-devkit/architect': 0.2203.0(chokidar@6.0.0)
       '@angular-devkit/core': 22.3.0(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.3.0
+      '@angular-devkit/schematics': 22.3.0(patch_hash=0d0f95ce2eda9133aeee188403ce632dbcc7723fe193b6eb2ce83530997635ef)
       '@inquirer/prompts': 8.8.0(@types/node@24.19.2)
       '@listr2/prompt-adapter-inquirer': 4.3.4(@inquirer/prompts@8.8.0(@types/node@24.19.2))(@types/node@24.19.2)(listr2@11.4.1)
       '@modelcontextprotocol/server': 2.4.0
@@ -4981,7 +4984,7 @@ snapshots:
   '@schematics/angular@22.3.0':
     dependencies:
       '@angular-devkit/core': 22.3.0(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.3.0
+      '@angular-devkit/schematics': 22.3.0(patch_hash=0d0f95ce2eda9133aeee188403ce632dbcc7723fe193b6eb2ce83530997635ef)
       jsonc-parser: 3.3.1
       oxc-parser: 0.158.0
       typescript: 6.0.3
@@ -5197,7 +5200,7 @@ snapshots:
   angular-eslint@22.8.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3):
     dependencies:
       '@angular-devkit/core': 22.3.0(chokidar@6.0.0)
-      '@angular-devkit/schematics': 22.3.0
+      '@angular-devkit/schematics': 22.3.0(patch_hash=0d0f95ce2eda9133aeee188403ce632dbcc7723fe193b6eb2ce83530997635ef)
       '@angular-eslint/builder': 22.8.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3)
       '@angular-eslint/eslint-plugin': 22.8.0(@typescript-eslint/utils@8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3)
       '@angular-eslint/eslint-plugin-template': 22.8.0(@angular-eslint/template-parser@22.8.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3))(@typescript-eslint/types@8.74.0)(@typescript-eslint/utils@8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3)

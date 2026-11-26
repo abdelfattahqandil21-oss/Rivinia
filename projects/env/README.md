@@ -1,18 +1,15 @@
 # @rivinia/env
 
-Typed application environments and Angular workspace setup.
-
-## Development status
+Typed application environments and safe Angular workspace setup.
 
 Target: 2.0.0-alpha.2.
 
-The package foundation exposes an optional type-only environment
-contract.
+## Development status
 
-Workspace discovery, planning, and setup schematics remain
-under development.
+The package provides a type-only public contract and a local
+Angular schematic toolchain.
 
-No schematic commands are available in this implementation slice.
+Release acceptance remains pending.
 
 ## Public API
 
@@ -22,15 +19,41 @@ No schematic commands are available in this implementation slice.
       readonly apiUrl: string;
     }
 
-Applications own their environment-specific values and
-additional properties.
-
-The package introduces no application runtime JavaScript API.
+Applications own their configuration and additional properties.
 
 Angular browser environment values are public after compilation.
-Do not store secrets or private credentials in environment files.
+Do not store secrets in environment files.
+
+## Commands
+
+- ng add @rivinia/env
+- ng generate @rivinia/env:inspect
+- ng generate @rivinia/env:plan
+- ng generate @rivinia/env:validate-plan
+- ng generate @rivinia/env:apply
+- ng generate @rivinia/env:revert
+
+Select multiple applications explicitly using projects.
+
+Reviewed operations require the corresponding SHA-256 digest.
+
+Store plan, mapping and receipt files under .rivinia/env/.
+
+Receipts may contain private workspace configuration.
+Keep them out of source control and deployment assets.
+
+Existing environment files are never overwritten.
+
+Advanced environment model reconciliation, mixed-source
+scaffolding and SSR mutations are not admitted in this version.
+
+## Build
+
+Use pnpm build:env to assemble the complete package.
+
+Direct ng build env produces the intermediate type-only artifact.
 
 ## Architecture
 
-See the repository's [Env specifications](../../specs/env/README.md)
+See [Env specifications](../../specs/env/README.md)
 and [package contract](../../specs/env/package-contract.md).

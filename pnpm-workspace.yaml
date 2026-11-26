@@ -15,3 +15,5 @@ saveExact: true
 # Remove after upstream fix and revalidate the strict graph.
 overrides:
   '@angular/build@22.3.0>@oxc-parser/binding-wasm32-wasi:optional': '-'
+patchedDependencies:
+  '@angular-devkit/schematics@22.3.0': patches/@angular-devkit__schematics@22.3.0.patch

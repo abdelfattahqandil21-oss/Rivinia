@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "RiviniaEnv-plan",
+  "title": "Create a reviewable environment plan.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Select one application project."
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Select application projects explicitly."
+    },
+    "environments": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Select conventional environments.",
+      "x-prompt": {
+        "message": "Select environments",
+        "type": "list",
+        "multiselect": true,
+        "items": [
+          {
+            "value": "development",
+            "label": "Development"
+          },
+          {
+            "value": "staging",
+            "label": "Staging"
+          },
+          {
+            "value": "production",
+            "label": "Production"
+          },
+          {
+            "value": "debug",
+            "label": "Debug"
+          }
+        ]
+      }
+    },
+    "mappingFile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^\\.rivinia/env/.+\\.json$",
+      "description": "Explicit application and environment mappings."
+    },
+    "planFile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^\\.rivinia/env/.+\\.json$",
+      "description": "Local environment plan."
+    }
+  },
+  "required": ["planFile"]
+}

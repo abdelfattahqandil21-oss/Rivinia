@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "RiviniaEnv-revert",
+  "title": "Reverse verified owned environment changes.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "receiptFile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^\\.rivinia/env/.+\\.json$",
+      "description": "Local environment mutation receipt."
+    },
+    "reviewedDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Explicitly reviewed SHA-256 digest."
+    }
+  },
+  "required": ["receiptFile", "reviewedDigest"]
+}

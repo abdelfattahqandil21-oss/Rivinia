@@ -1,0 +1,34 @@
+{
+  "schematics": {
+    "ng-add": {
+      "description": "Safely configure application environments.",
+      "factory": "./commands/environment-commands.js#ngAdd",
+      "schema": "./schemas/ng-add.schema.json"
+    },
+    "inspect": {
+      "description": "Inspect application environment eligibility.",
+      "factory": "./commands/environment-commands.js#inspect",
+      "schema": "./schemas/inspect.schema.json"
+    },
+    "plan": {
+      "description": "Create a reviewable environment plan.",
+      "factory": "./commands/environment-commands.js#plan",
+      "schema": "./schemas/plan.schema.json"
+    },
+    "validate-plan": {
+      "description": "Validate a reviewed environment plan.",
+      "factory": "./commands/environment-commands.js#validatePlan",
+      "schema": "./schemas/validate-plan.schema.json"
+    },
+    "apply": {
+      "description": "Apply a reviewed environment plan.",
+      "factory": "./commands/environment-commands.js#apply",
+      "schema": "./schemas/apply.schema.json"
+    },
+    "revert": {
+      "description": "Reverse verified owned environment changes.",
+      "factory": "./commands/environment-commands.js#revert",
+      "schema": "./schemas/revert.schema.json"
+    }
+  }
+}
