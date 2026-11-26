@@ -11,8 +11,9 @@ Use the following format for capability requirements:
 
     <OWNER>-<CAPABILITY>-<NUMBER>
 
-Use uppercase owner and capability codes and a
-zero-padded numeric sequence.
+Owner and capability codes begin with an uppercase ASCII letter
+and may contain uppercase ASCII letters and digits.
+Use a zero-padded numeric sequence.
 
 Illustrative examples:
 

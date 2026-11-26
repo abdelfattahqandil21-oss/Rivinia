@@ -18,6 +18,10 @@ See:
 - [Architecture decisions](../../docs/decisions/README.md)
 - [Engineering conventions](../../docs/conventions/README.md)
 
+## API contract design
+
+- [Foundation contracts](foundation-boundaries.md)
+
 ## Specification groups
 
 | Group | Specification | Design priority |
