@@ -12,3 +12,16 @@ export type {
   NavigationDirection,
   NavigationOptions,
 } from './lib/collections/resolve-navigation';
+export { scheduleTimeout, scheduleAnimationFrame } from './lib/resources/scheduling';
+export type { TimeoutScheduler, AnimationFrameScheduler } from './lib/resources/scheduling';
+export { computePosition } from './lib/platform/compute-position';
+export type {
+  GeometryRect,
+  GeometrySize,
+  PlacementSide,
+  PlacementAlignment,
+  Placement,
+  PositionOptions,
+  PositionOverflow,
+  PositionResult,
+} from './lib/platform/compute-position';

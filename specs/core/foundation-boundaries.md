@@ -36,3 +36,10 @@ collection keys throw Error; non-finite numeric keys throw RangeError. Composed
 traversal visits a shadow root before its host and follows exposed assigned slots.
 
 Runtime verification and final package readiness remain pending.
+
+## C02 and C03 implementation boundaries
+
+- [Owned scheduling](resources/scheduling-contract.md)
+- [Pure positioning](platform/geometry-contract.md)
+
+DOM positioning, observation and overlay integration remain pending.
