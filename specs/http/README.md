@@ -182,6 +182,15 @@ Capability codes: REQ (native transport interoperability), URL (URL composition)
 
 Review and approve [operation-centric architecture](architecture-design.md). Native overloads, options and QUERY are verified through direct HttpClient use. See [historical regression mapping](historical-regression-mapping.md) and [research and acceptance notes](research-and-acceptance.md). All new contracts are proposed; no runtime acceptance is asserted.
 
+## Detailed Build contracts
+
+- [H02 implementation and naming contract](implementation-contract.md)
+- [H03 reactive and tracking contract](reactive-tracking-contract.md)
+- [H04 separate shared-query proposal](shared-query-contract.md)
+- [Acceptance, research and Build gates](implementation-acceptance.md)
+
+H02/H03 require explicit owner instruction; H04 remains separately gated.
+
 ## Implementation gate
 
 Approve exact public contracts, defaults, dependencies,
