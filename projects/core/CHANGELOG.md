@@ -5,3 +5,4 @@
 - Introduce the shared Core foundation: platform context, composed DOM traversal, resource ownership, logical ownership and collection navigation.
 - Add owned one-shot timeout and frame scheduling and pure placement geometry.
 - Add independent logical overlay coordination and dismissal-target resolution.
+- Add document-scoped overlay registrations, shared event listeners and pointer gesture dismissal requests.

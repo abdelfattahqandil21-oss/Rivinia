@@ -49,3 +49,9 @@ DOM positioning, observation and overlay integration remain pending.
 - [Logical overlay coordination](overlay/coordination-contract.md)
 
 Browser integration and runtime verification remain pending.
+
+## C04b document integration
+
+- [Document overlay adapter](overlay/document-contract.md)
+
+Native top-layer integration, observation, positioning and runtime verification remain pending.

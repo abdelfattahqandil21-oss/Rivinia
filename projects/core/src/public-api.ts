@@ -33,3 +33,9 @@ export type {
   OverlaySnapshot,
   OverlayCoordinator,
 } from './lib/overlay/overlay-coordinator';
+export { registerDocumentOverlay } from './lib/overlay/document-overlay';
+export type {
+  DocumentOverlayOptions,
+  DocumentOverlayHandle,
+  OverlayDismissalRequest,
+} from './lib/overlay/document-overlay';
