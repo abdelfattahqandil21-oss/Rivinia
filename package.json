@@ -16,7 +16,7 @@
     "test:governance": "node --test tooling/governance/check-workspace.test.mjs",
     "test:lint": "node tooling/eslint/probe.mjs",
     "verify:static": "pnpm run check:governance && pnpm run test:governance && pnpm run lint && pnpm run test:lint && pnpm run format:check && pnpm run check:theme:tokens",
-    "check:theme:tokens": "node projects/theme/tokens/generate.mjs --check"
+    "check:theme:tokens": "node projects/theme/tokens/generate.mjs --check && node projects/theme/tokens/generate-adapters.mjs --check"
   },
   "dependencies": {
     "@angular/common": "22.3.0",

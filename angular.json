@@ -63,7 +63,16 @@
             "assets": [
               "projects/theme/CHANGELOG.md",
               "projects/theme/theme.css",
-              "projects/theme/gold.css"
+              "projects/theme/gold.css",
+              "projects/theme/theme.scss",
+              "projects/theme/tailwind.css",
+              "projects/theme/tailwind-v3.cjs",
+              "projects/theme/bootstrap.css",
+              "projects/theme/bootstrap-mapping.css",
+              "projects/theme/consumer-tokens.css",
+              "projects/theme/theme-ng-add.cjs",
+              "projects/theme/theme-ng-add.schema.json",
+              "projects/theme/theme-collection.json"
             ]
           }
         }

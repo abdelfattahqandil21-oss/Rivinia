@@ -1,0 +1,9 @@
+{
+  "schematics": {
+    "ng-add": {
+      "description": "Configure base Theme and editable consumer tokens",
+      "factory": "./theme-ng-add.cjs#ngAdd",
+      "schema": "./theme-ng-add.schema.json"
+    }
+  }
+}

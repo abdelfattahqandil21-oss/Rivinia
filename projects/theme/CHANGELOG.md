@@ -3,3 +3,5 @@
 ## 2.0.0-alpha.2 (unreleased)
 
 - Establish generated semantic tokens, scoped modes and optional gold brand.
+
+- Add scoped styling adapters and create-once Angular setup tooling.

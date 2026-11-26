@@ -49,3 +49,26 @@ assert.deepEqual(Object.keys(await import(pathToFileURL(resolve(base, root.defau
 console.log(
   'PASS: root style condition, physical CSS assets, empty runtime export, stylesheet side effects',
 );
+
+for (const name of [
+  'theme.scss',
+  'tailwind.css',
+  'tailwind-v3.cjs',
+  'bootstrap.css',
+  'bootstrap-mapping.css',
+  'consumer-tokens.css',
+  'theme-ng-add.cjs',
+  'theme-ng-add.schema.json',
+  'theme-collection.json',
+]) {
+  assert.deepEqual(
+    readFileSync(resolve(base, name)),
+    readFileSync(resolve('projects/theme', name)),
+    `${name} artifact differs`,
+  );
+}
+assert.equal(manifest.exports['./scss'].sass, './theme.scss');
+assert.equal(manifest.exports['./tailwind-v3'], './tailwind-v3.cjs');
+assert.equal(manifest.schematics, './theme-collection.json');
+assert.ok(manifest.sideEffects.includes('**/*.scss'));
+console.log('PASS: all styling adapters and schematic assets preserved');

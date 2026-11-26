@@ -1,0 +1,172 @@
+/* Consumer-owned template. Edit palette slots or add unlayered semantic overrides. */
+@layer rivinia-theme, rivinia-adapter, rivinia-consumer-tokens;
+@layer rivinia-consumer-tokens {
+  :where(:root):not([data-rv-brand]),
+  [data-rv-brand='default'] {
+    --rv-palette-light-primary: #005fcc;
+    --rv-palette-light-on-primary: #ffffff;
+    --rv-palette-light-primary-hover: #004fae;
+    --rv-palette-light-primary-active: #00438f;
+    --rv-palette-light-secondary: #454f58;
+    --rv-palette-light-on-secondary: #ffffff;
+    --rv-palette-light-surface: #ffffff;
+    --rv-palette-light-surface-raised: #f5f7fa;
+    --rv-palette-light-surface-hover: #eef2f7;
+    --rv-palette-light-surface-active: #e2e8f0;
+    --rv-palette-light-surface-selected: #dcecff;
+    --rv-palette-light-on-selected: #103c78;
+    --rv-palette-light-surface-disabled: #edf0f3;
+    --rv-palette-light-text: #101820;
+    --rv-palette-light-text-muted: #454f58;
+    --rv-palette-light-text-disabled: #64707b;
+    --rv-palette-light-border: #767676;
+    --rv-palette-light-border-strong: #505b66;
+    --rv-palette-light-focus: #005fcc;
+    --rv-palette-light-danger: #b91c1c;
+    --rv-palette-light-danger-text: #991b1b;
+    --rv-palette-light-danger-bg: #fee2e2;
+    --rv-palette-light-success: #15803d;
+    --rv-palette-light-success-text: #166534;
+    --rv-palette-light-success-bg: #dcfce7;
+    --rv-palette-light-info: #1d4ed8;
+    --rv-palette-light-info-text: #1e40af;
+    --rv-palette-light-info-bg: #dbeafe;
+    --rv-palette-light-warning: #a16207;
+    --rv-palette-light-warning-text: #854d0e;
+    --rv-palette-light-warning-bg: #fef3c7;
+    --rv-palette-light-backdrop: #00000080;
+    --rv-palette-dark-primary: #8ab4ff;
+    --rv-palette-dark-on-primary: #101820;
+    --rv-palette-dark-primary-hover: #a8c7ff;
+    --rv-palette-dark-primary-active: #bdd5ff;
+    --rv-palette-dark-secondary: #c4ced8;
+    --rv-palette-dark-on-secondary: #101820;
+    --rv-palette-dark-surface: #182028;
+    --rv-palette-dark-surface-raised: #202d38;
+    --rv-palette-dark-surface-hover: #263542;
+    --rv-palette-dark-surface-active: #304250;
+    --rv-palette-dark-surface-selected: #27476d;
+    --rv-palette-dark-on-selected: #e1edff;
+    --rv-palette-dark-surface-disabled: #2b3742;
+    --rv-palette-dark-text: #f5f7fa;
+    --rv-palette-dark-text-muted: #c4ced8;
+    --rv-palette-dark-text-disabled: #a5b1bd;
+    --rv-palette-dark-border: #8292a1;
+    --rv-palette-dark-border-strong: #b3c0cc;
+    --rv-palette-dark-focus: #8ab4ff;
+    --rv-palette-dark-danger: #f87171;
+    --rv-palette-dark-danger-text: #fecaca;
+    --rv-palette-dark-danger-bg: #451a1a;
+    --rv-palette-dark-success: #4ade80;
+    --rv-palette-dark-success-text: #bbf7d0;
+    --rv-palette-dark-success-bg: #143322;
+    --rv-palette-dark-info: #60a5fa;
+    --rv-palette-dark-info-text: #bfdbfe;
+    --rv-palette-dark-info-bg: #172c50;
+    --rv-palette-dark-warning: #fbbf24;
+    --rv-palette-dark-warning-text: #fde68a;
+    --rv-palette-dark-warning-bg: #422d12;
+    --rv-palette-dark-backdrop: #00000099;
+  }
+  :root {
+    --rv-radius-none: 0rem;
+    --rv-radius-xs: 0.125rem;
+    --rv-radius-sm: 0.25rem;
+    --rv-radius-md: 0.5rem;
+    --rv-radius-lg: 0.75rem;
+    --rv-radius-xl: 1rem;
+    --rv-radius-full: 999rem;
+    --rv-space-0: 0rem;
+    --rv-space-1: 0.25rem;
+    --rv-space-2: 0.5rem;
+    --rv-space-3: 0.75rem;
+    --rv-space-4: 1rem;
+    --rv-space-5: 1.25rem;
+    --rv-space-6: 1.5rem;
+    --rv-space-8: 2rem;
+    --rv-space-10: 2.5rem;
+    --rv-space-12: 3rem;
+    --rv-font-size-xs: 0.75rem;
+    --rv-font-size-sm: 0.875rem;
+    --rv-font-size-md: 1rem;
+    --rv-font-size-lg: 1.125rem;
+    --rv-font-size-xl: 1.25rem;
+    --rv-font-weight-normal: 400;
+    --rv-font-weight-medium: 500;
+    --rv-font-weight-semibold: 600;
+    --rv-font-weight-bold: 700;
+    --rv-font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --rv-font-family-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    --rv-line-height-tight: 1.25;
+    --rv-line-height-normal: 1.5;
+    --rv-line-height-relaxed: 1.75;
+    --rv-focus-width: 2px;
+    --rv-focus-offset: 2px;
+    --rv-opacity-disabled: 0.55;
+    --rv-motion-duration-fast: 120ms;
+    --rv-motion-duration-normal: 180ms;
+    --rv-motion-duration-slow: 280ms;
+    --rv-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  }
+  [data-rv-density='compact'] {
+    --rv-control-height-sm: 1.75rem;
+    --rv-control-height-md: 2rem;
+    --rv-control-height-lg: 2.5rem;
+    --rv-control-padding-inline: 0.5rem;
+    --rv-control-padding-block: 0.25rem;
+    --rv-control-gap: 0.375rem;
+  }
+  :where(:root),
+  [data-rv-density='comfortable'] {
+    --rv-control-height-sm: 2rem;
+    --rv-control-height-md: 2.5rem;
+    --rv-control-height-lg: 3rem;
+    --rv-control-padding-inline: 0.75rem;
+    --rv-control-padding-block: 0.5rem;
+    --rv-control-gap: 0.5rem;
+  }
+  [data-rv-density='spacious'] {
+    --rv-control-height-sm: 2.5rem;
+    --rv-control-height-md: 3rem;
+    --rv-control-height-lg: 3.5rem;
+    --rv-control-padding-inline: 1rem;
+    --rv-control-padding-block: 0.625rem;
+    --rv-control-gap: 0.75rem;
+  }
+  :where(:root),
+  [data-rv-shape='rounded'] {
+    --rv-control-radius: 0.5rem;
+  }
+  [data-rv-shape='square'] {
+    --rv-control-radius: 0rem;
+  }
+  [data-rv-shape='pill'] {
+    --rv-control-radius: 999rem;
+  }
+  :where(:root),
+  [data-rv-theme='light'],
+  [data-rv-theme='system'] {
+    --rv-shadow-sm: 0px 2px 8px 0px rgba(0, 0, 0, 0.12);
+    --rv-shadow-md: 0px 16px 48px 0px rgba(0, 0, 0, 0.22);
+    --rv-shadow-lg: 0px 24px 64px 0px rgba(0, 0, 0, 0.28);
+  }
+  [data-rv-theme='dark'] {
+    --rv-shadow-sm: 0px 2px 8px 0px rgba(0, 0, 0, 0.35);
+    --rv-shadow-md: 0px 16px 48px 0px rgba(0, 0, 0, 0.6);
+    --rv-shadow-lg: 0px 24px 64px 0px rgba(0, 0, 0, 0.7);
+  }
+  @media (prefers-color-scheme: dark) {
+    [data-rv-theme='system'] {
+      --rv-shadow-sm: 0px 2px 8px 0px rgba(0, 0, 0, 0.35);
+      --rv-shadow-md: 0px 16px 48px 0px rgba(0, 0, 0, 0.6);
+      --rv-shadow-lg: 0px 24px 64px 0px rgba(0, 0, 0, 0.7);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --rv-motion-duration-fast: 0ms;
+      --rv-motion-duration-normal: 0ms;
+      --rv-motion-duration-slow: 0ms;
+    }
+  }
+}
