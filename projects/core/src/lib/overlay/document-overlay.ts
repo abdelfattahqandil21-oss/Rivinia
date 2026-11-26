@@ -7,11 +7,13 @@ import type { OverlayOptions } from './overlay-coordinator';
 
 export type OverlayDismissalRequest =
   | { readonly id: OwnershipId; readonly reason: 'escape'; readonly event: KeyboardEvent }
-  | { readonly id: OwnershipId; readonly reason: 'outside'; readonly event: PointerEvent };
+  | { readonly id: OwnershipId; readonly reason: 'outside'; readonly event: PointerEvent }
+  | { readonly id: OwnershipId; readonly reason: 'native-cancel'; readonly event: Event };
 
 export interface DocumentOverlayOptions extends OverlayOptions {
   readonly panel: Element;
   readonly origin?: Element;
+  readonly nativeDialog?: true;
   readonly onDismiss: (request: OverlayDismissalRequest) => void;
   readonly onDispose?: () => void;
 }
@@ -27,6 +29,7 @@ interface Registration {
   readonly onDismiss: DocumentOverlayOptions['onDismiss'];
   readonly onDispose: DocumentOverlayOptions['onDispose'];
   readonly retire: () => void;
+  readonly nativeListeners: ResourceHandle | undefined;
 }
 
 interface PointerGesture {
@@ -106,15 +109,24 @@ function createDocumentState(document: Document): DocumentState {
   function remove(id: OwnershipId): void {
     const removed = coordinator.removeSubtree(id);
     const notifications: (() => void)[] = [];
+    const nativeScopes: ResourceHandle[] = [];
     for (const identity of removed) {
       const entry = entries.get(identity);
       if (entry === undefined) continue;
       entries.delete(identity);
       entry.retire();
+      if (entry.nativeListeners !== undefined) nativeScopes.push(entry.nativeListeners);
       if (entry.onDispose !== undefined) notifications.push(entry.onDispose);
       if (gesture?.target === identity) gesture = undefined;
     }
     const failures: unknown[] = [];
+    for (const scope of nativeScopes) {
+      try {
+        scope.dispose();
+      } catch (error) {
+        failures.push(error);
+      }
+    }
     try {
       releaseIfEmpty();
     } catch (error) {
@@ -168,6 +180,48 @@ function createDocumentState(document: Document): DocumentState {
     if (id === null) return;
     event.preventDefault();
     requestDismissal({ id, reason: 'escape', event });
+  }
+
+  function nativeCancel(id: OwnershipId, event: Event): void {
+    const previouslyPrevented = event.defaultPrevented;
+    event.preventDefault();
+    if (previouslyPrevented || !event.cancelable || !entries.has(id)) return;
+    pruneDisconnected();
+    const activeModal = [...entries.keys()]
+      .reverse()
+      .find((identity) => coordinator.find(identity)?.kind === 'modal');
+    if (activeModal !== id) return;
+    const target = coordinator.resolveDismissal('escape', []);
+    if (target !== null) requestDismissal({ id: target, reason: 'native-cancel', event });
+  }
+
+  function bindNativeDialog(dialog: HTMLDialogElement, id: OwnershipId): ResourceHandle {
+    const scope = createResourceScope();
+    const cancel = (event: Event): void => {
+      nativeCancel(id, event);
+    };
+    const close = (): void => {
+      // A queued close event must not retire a dialog that has reopened.
+      if (!dialog.open) remove(id);
+    };
+    try {
+      scope.own(() => {
+        dialog.removeEventListener('cancel', cancel);
+      });
+      dialog.addEventListener('cancel', cancel);
+      scope.own(() => {
+        dialog.removeEventListener('close', close);
+      });
+      dialog.addEventListener('close', close);
+    } catch (error) {
+      try {
+        scope.dispose();
+      } catch (cleanupError) {
+        throw new AggregateError([error, cleanupError], 'Native dialog listener setup failed.');
+      }
+      throw error;
+    }
+    return scope;
   }
 
   function pointerdown(event: PointerEvent): void {
@@ -237,13 +291,30 @@ function createDocumentState(document: Document): DocumentState {
         dismissOnOutside: options.dismissOnOutside,
       });
       const { handle, retire } = createHandle(state, id);
-      entries.set(id, {
-        panel: options.panel,
-        origin: options.origin,
-        onDismiss: options.onDismiss,
-        onDispose: options.onDispose,
-        retire,
-      });
+      let nativeListeners: ResourceHandle | undefined;
+      try {
+        if (options.nativeDialog === true) {
+          const dialog = requireNativeDialog(options.panel);
+          nativeListeners = bindNativeDialog(dialog, id);
+        }
+        entries.set(id, {
+          panel: options.panel,
+          origin: options.origin,
+          onDismiss: options.onDismiss,
+          onDispose: options.onDispose,
+          retire,
+          nativeListeners,
+        });
+      } catch (error) {
+        coordinator.removeSubtree(id);
+        retire();
+        try {
+          nativeListeners?.dispose();
+        } catch (cleanupError) {
+          throw new AggregateError([error, cleanupError], 'Native dialog registration failed.');
+        }
+        throw error;
+      }
       return handle;
     },
     remove,
@@ -270,11 +341,31 @@ function createDocumentState(document: Document): DocumentState {
   return state;
 }
 
+function requireNativeDialog(panel: Element): HTMLDialogElement {
+  const realm = panel.ownerDocument.defaultView;
+  if (
+    realm === null ||
+    !(panel instanceof realm.HTMLDialogElement) ||
+    !panel.open ||
+    !panel.matches(':modal')
+  ) {
+    throw new Error(
+      'Native dialog registration requires an open modal dialog in its own document.',
+    );
+  }
+  return panel;
+}
+
 export function registerDocumentOverlay(options: DocumentOverlayOptions): DocumentOverlayHandle {
   const document = options.panel.ownerDocument;
   if (document.defaultView === null) throw new Error('A browser document is required.');
   validateElement(options.panel, document);
   if (options.origin !== undefined) validateElement(options.origin, document);
+  if (options.nativeDialog === true) {
+    if (options.kind !== 'modal')
+      throw new Error('Native dialog registration requires modal kind.');
+    requireNativeDialog(options.panel);
+  }
   let state = documents.get(document);
   if (state === undefined) {
     state = createDocumentState(document);

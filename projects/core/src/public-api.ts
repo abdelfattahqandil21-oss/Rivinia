@@ -39,3 +39,4 @@ export type {
   DocumentOverlayHandle,
   OverlayDismissalRequest,
 } from './lib/overlay/document-overlay';
+export { raiseManualPopover } from './lib/overlay/manual-popover';

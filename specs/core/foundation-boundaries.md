@@ -55,3 +55,9 @@ Browser integration and runtime verification remain pending.
 - [Document overlay adapter](overlay/document-contract.md)
 
 Native top-layer integration, observation, positioning and runtime verification remain pending.
+
+## C04c native integration
+
+- [Native dialog and manual popover](overlay/native-contract.md)
+
+Real-browser top-layer verification and DOM positioning remain pending.
