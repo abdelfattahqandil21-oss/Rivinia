@@ -12,7 +12,9 @@ It uses Core ownership identities and owns no DOM, Angular injector,
 listener, focus target, positioning style or domain callback.
 
 Registration creates a unique identity and requires a live parent
-within the same coordinator when a parent is supplied.
+within the same coordinator and explicit ownership scope when a parent is supplied.
+`scopeId?: symbol` is an application-owned identity; omitted scope IDs
+share the default scope. Children must supply the same scope ID as their parent.
 A passive participant cannot request Escape or outside dismissal.
 
 ## Ordering and eligibility
@@ -35,6 +37,10 @@ innermost first. Unknown identities are ignored.
 
 Escape selects the first eligible participant in the supplied path,
 otherwise the latest eligible participant in registration order.
+Without a modal barrier, the first recognized path identity limits
+resolution to its scope, including passive or disabled path identities.
+An unrecognized path uses document-wide precedence. The active modal
+barrier remains document-wide.
 Outside interaction selects the latest eligible participant within the
 active modal scope, or within the targeted eligible root when no modal
 exists. Without a targeted root it uses latest eligible precedence.

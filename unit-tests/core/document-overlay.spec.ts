@@ -253,3 +253,64 @@ describe('document overlay adapter', () => {
     expect(notified).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('application scope and detach observation', () => {
+  it('shares the document but rejects parents owned by another application', () => {
+    const a = Symbol('a');
+    const b = Symbol('b');
+    const first = register(element(), { scopeId: a });
+    const second = register(element(), { scopeId: b });
+    expect(() => register(element(), { scopeId: b, parentId: first.id })).toThrow();
+    first.dispose();
+    expect(second.disposed).toBe(false);
+  });
+
+  it('retires a detached origin and descendants without an interaction', async () => {
+    const origin = element();
+    const dismiss = vi.fn();
+    const parent = register(element(), { origin, onDismiss: dismiss });
+    const child = register(element(), { parentId: parent.id });
+    origin.remove();
+    await Promise.resolve();
+    expect(parent.disposed).toBe(true);
+    expect(child.disposed).toBe(true);
+    expect(dismiss).not.toHaveBeenCalled();
+  });
+
+  it('observes open shadow roots and preserves same-turn reparenting', async () => {
+    const shadow = element().attachShadow({ mode: 'open' });
+    const panel = element(shadow);
+    const handle = register(panel);
+    panel.remove();
+    shadow.append(panel);
+    await Promise.resolve();
+    expect(handle.disposed).toBe(false);
+    panel.remove();
+    await Promise.resolve();
+    expect(handle.disposed).toBe(true);
+  });
+
+  it('preserves a pending detach when another registration refreshes observers', async () => {
+    const shadow = element().attachShadow({ mode: 'open' });
+    const panel = element(shadow);
+    const handle = register(panel);
+    panel.remove();
+    const other = register(element());
+    await Promise.resolve();
+    expect(handle.disposed).toBe(true);
+    expect(other.disposed).toBe(false);
+  });
+
+  it('refreshes observation after a move into another open shadow root', async () => {
+    const first = element().attachShadow({ mode: 'open' });
+    const second = element().attachShadow({ mode: 'open' });
+    const panel = element(first);
+    const handle = register(panel);
+    second.append(panel);
+    await Promise.resolve();
+    expect(handle.disposed).toBe(false);
+    panel.remove();
+    await Promise.resolve();
+    expect(handle.disposed).toBe(true);
+  });
+});

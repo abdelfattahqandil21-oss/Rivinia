@@ -52,9 +52,28 @@ function isConnectedTo(element: Element, document: Document): boolean {
   return element.isConnected && element.ownerDocument === document;
 }
 
+function isShadowRoot(node: Node): node is ShadowRoot {
+  return node.nodeType === 11 && 'host' in node && 'mode' in node;
+}
+
+function shadowRoots(element: Element): readonly ShadowRoot[] {
+  const roots: ShadowRoot[] = [];
+  let node: Node = element;
+  for (;;) {
+    const root = node.getRootNode();
+    if (!isShadowRoot(root)) break;
+    roots.push(root);
+    node = root.host;
+  }
+  return roots;
+}
+
 function validateElement(element: Element, document: Document): void {
   if (!isConnectedTo(element, document))
     throw new Error('Overlay element must be connected to its document.');
+  if (shadowRoots(element).some((root) => root.mode === 'closed')) {
+    throw new Error('Document overlay event mapping does not support closed shadow roots.');
+  }
   for (let node: Node | null = element; node !== null; node = composedParent(node)) {
     if (node.nodeType === 11 && 'mode' in node && node.mode === 'closed') {
       throw new Error('Document overlay event mapping does not support closed shadow roots.');
@@ -98,6 +117,44 @@ function createDocumentState(document: Document): DocumentState {
   const listeners = createResourceScope();
   const entries = new Map<OwnershipId, Registration>();
   let gesture: PointerGesture | undefined;
+  const view = document.defaultView;
+  if (view === null) throw new Error('A browser document is required.');
+  const Observer = view.MutationObserver;
+  const rootObservers = new Map<ShadowRoot, MutationObserver>();
+  const documentObserver = new Observer(onMutation);
+
+  function refreshShadowObservers(): void {
+    const needed = new Set<ShadowRoot>();
+    for (const entry of entries.values()) {
+      for (const element of [entry.panel, entry.origin]) {
+        if (element === undefined) continue;
+        for (const root of shadowRoots(element)) {
+          if (root.mode === 'open') needed.add(root);
+        }
+      }
+    }
+    for (const [root, observer] of rootObservers) {
+      if (needed.has(root)) continue;
+      // Disconnect discards queued records; preserve the detach check if needed.
+      if (observer.takeRecords().length > 0) queueMicrotask(onMutation);
+      observer.disconnect();
+      rootObservers.delete(root);
+    }
+    for (const root of needed) {
+      if (rootObservers.has(root)) continue;
+      const observer = new Observer(onMutation);
+      observer.observe(root, { childList: true, subtree: true });
+      rootObservers.set(root, observer);
+    }
+  }
+
+  function onMutation(): void {
+    try {
+      pruneDisconnected();
+    } finally {
+      refreshShadowObservers();
+    }
+  }
 
   function releaseIfEmpty(): void {
     if (entries.size !== 0) return;
@@ -128,6 +185,7 @@ function createDocumentState(document: Document): DocumentState {
       }
     }
     try {
+      refreshShadowObservers();
       releaseIfEmpty();
     } catch (error) {
       failures.push(error);
@@ -143,15 +201,24 @@ function createDocumentState(document: Document): DocumentState {
   }
 
   function pruneDisconnected(): void {
+    const failures: unknown[] = [];
     for (const [id, entry] of [...entries]) {
       if (!entries.has(id)) continue;
       if (
         !isConnectedTo(entry.panel, document) ||
-        (entry.origin !== undefined && !isConnectedTo(entry.origin, document))
+        shadowRoots(entry.panel).some((root) => root.mode === 'closed') ||
+        (entry.origin !== undefined &&
+          (!isConnectedTo(entry.origin, document) ||
+            shadowRoots(entry.origin).some((root) => root.mode === 'closed')))
       ) {
-        remove(id);
+        try {
+          remove(id);
+        } catch (error) {
+          failures.push(error);
+        }
       }
     }
+    if (failures.length > 0) throw new AggregateError(failures, 'Detached overlay cleanup failed.');
   }
 
   function pathIds(event: Event): readonly OwnershipId[] {
@@ -286,6 +353,7 @@ function createDocumentState(document: Document): DocumentState {
       }
       const id = coordinator.register({
         parentId: options.parentId,
+        ...(options.scopeId === undefined ? {} : { scopeId: options.scopeId }),
         kind: options.kind,
         dismissOnEscape: options.dismissOnEscape,
         dismissOnOutside: options.dismissOnOutside,
@@ -305,11 +373,14 @@ function createDocumentState(document: Document): DocumentState {
           retire,
           nativeListeners,
         });
+        refreshShadowObservers();
       } catch (error) {
+        entries.delete(id);
         coordinator.removeSubtree(id);
         retire();
         try {
           nativeListeners?.dispose();
+          refreshShadowObservers();
         } catch (cleanupError) {
           throw new AggregateError([error, cleanupError], 'Native dialog registration failed.');
         }
@@ -325,6 +396,12 @@ function createDocumentState(document: Document): DocumentState {
   };
 
   try {
+    listeners.own(() => {
+      documentObserver.disconnect();
+      for (const observer of rootObservers.values()) observer.disconnect();
+      rootObservers.clear();
+    });
+    documentObserver.observe(document, { childList: true, subtree: true });
     listen('keydown', keydown, false);
     listen('pointerdown', pointerdown, true);
     listen('pointermove', pointermove, true);

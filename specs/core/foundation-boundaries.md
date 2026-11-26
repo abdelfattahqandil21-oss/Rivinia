@@ -99,3 +99,9 @@ Returned position results are detached value snapshots. Public signatures
 are unchanged. Regression tests are prepared, not runtime-verified.
 Application scope, detach detection, consumer integration and unified
 verification remain pending. This does not imply measured heap retention.
+
+## C09b application scope and detach lifetime
+
+Overlay scope identity is explicit; the document-wide modal barrier remains shared.
+Mutation observation retires detached registrations. Real-browser and consumer
+verification remain pending. See [document contract](overlay/document-contract.md).

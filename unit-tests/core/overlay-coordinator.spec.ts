@@ -101,3 +101,21 @@ describe('overlay coordination', () => {
     expect(coordinator.find(id)).toBeUndefined();
   });
 });
+
+describe('application overlay scopes', () => {
+  it('rejects cross-scope parents and keeps recognized passive paths in their own scope', () => {
+    const coordinator = createOverlayCoordinator();
+    const a = Symbol('a');
+    const b = Symbol('b');
+    const first = coordinator.register({ ...options(null), scopeId: a });
+    const passive = coordinator.register({ ...options(null, 'passive'), scopeId: a });
+    const second = coordinator.register({ ...options(null), scopeId: b });
+    expect(() => coordinator.register({ ...options(first), scopeId: b })).toThrow();
+    expect(() => coordinator.register(options(first))).toThrow();
+    expect(coordinator.resolveDismissal('escape', [passive])).toBe(first);
+    expect(coordinator.resolveDismissal('escape', [])).toBe(second);
+    expect(coordinator.removeSubtree(first)).toEqual([first]);
+    expect(coordinator.find(second)).toBeDefined();
+    expect(coordinator.resolveDismissal('escape', [passive])).toBeNull();
+  });
+});

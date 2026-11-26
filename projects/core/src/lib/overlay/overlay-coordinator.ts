@@ -6,6 +6,7 @@ export type OverlayDismissalReason = 'escape' | 'outside';
 
 export interface OverlayOptions {
   readonly parentId: OwnershipId | null;
+  readonly scopeId?: symbol;
   readonly kind: OverlayKind;
   readonly dismissOnEscape: boolean;
   readonly dismissOnOutside: boolean;
@@ -66,6 +67,12 @@ export function createOverlayCoordinator(): OverlayCoordinator {
       if (snapshot.kind === 'passive' && (snapshot.dismissOnEscape || snapshot.dismissOnOutside)) {
         throw new Error('Passive overlays cannot own dismissal.');
       }
+      if (
+        snapshot.parentId !== null &&
+        requireEntry(snapshot.parentId).options.scopeId !== snapshot.scopeId
+      ) {
+        throw new Error('Overlay parent belongs to another ownership scope.');
+      }
       const id = ownership.register(snapshot.parentId);
       entries.set(id, { options: snapshot, interactionEnabled: true });
       visual.add(id);
@@ -92,8 +99,14 @@ export function createOverlayCoordinator(): OverlayCoordinator {
       // Registration order defines interaction precedence; visual promotion does not.
       const ordered = [...entries.keys()].reverse();
       const modal = ordered.find((id) => requireEntry(id).options.kind === 'modal');
+      // A recognized path selects its application scope unless a document-wide modal is active.
+      const known = path.find((id) => entries.has(id));
+      const scope = known === undefined ? undefined : requireEntry(known).options.scopeId;
       const candidates = ordered.filter(
-        (id) => (modal === undefined || within(id, modal)) && eligible(id),
+        (id) =>
+          (modal !== undefined
+            ? within(id, modal)
+            : known === undefined || requireEntry(id).options.scopeId === scope) && eligible(id),
       );
       const candidateSet = new Set(candidates);
       const targeted = path.find((id) => candidateSet.has(id));

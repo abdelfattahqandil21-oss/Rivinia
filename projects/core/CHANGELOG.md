@@ -12,3 +12,4 @@
 - Add ordered collection registration, pure typeahead, latest-operation cancellation and owned media-query observation.
 - Add an opt-in bounded metadata-only diagnostic trace.
 - Harden retired resource, collection and fixed-position handles; return detached position snapshots.
+- Isolate explicit overlay ownership scopes and observe detached document and open-shadow participants.

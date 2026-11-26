@@ -18,7 +18,11 @@ Registration does not move, show, position or hide the panel.
 A private WeakMap associates one coordinator and listener scope with
 each live document. Document participants share the modal barrier;
 logical independent roots remain distinct. Parent identities must
-belong to the same document coordinator. Duplicate panel registration,
+belong to the same document coordinator and ownership scope.
+Consumers may provide a stable application-owned `scopeId` symbol;
+all children must supply the same symbol as their parent. Omitted IDs
+share the default document scope. The modal barrier and unknown-path
+fallback remain document-wide. Duplicate panel registration,
 detached participants, foreign origins and closed shadow roots are
 rejected. An origin may be shared; a panel match precedes origin
 matches at the same path node, followed by newest registration order.
@@ -52,8 +56,18 @@ notification does not prevent the others; failures are aggregated.
 The handle does not own the panel DOM or a domain close result.
 
 Consumers must dispose explicitly on owner destruction. Disconnected
-participants are also retired on the next eligible Escape or pointer
-interaction; this is not a live DOM observer or immediate detach gate.
+participants are also retired at a MutationObserver delivery or on the
+next eligible Escape or pointer interaction, whichever detects removal
+first. One observer watches document child-list changes and one shared
+observer per needed open shadow root observes physical ancestry. Roots
+are refreshed after registration, removal and mutation delivery.
+Same-turn detach and reattach in the same document is preserved.
+Moving into a closed root is terminal when detected. Observers are
+released when unused; callbacks report cleanup failures after all
+currently disconnected entries have been considered. Explicit owner
+disposal is still required for logical destruction with connected DOM.
+This does not own an independent positioning handle; consumers must
+compose both handles in the domain lifetime.
 
 ## Deferred
 
