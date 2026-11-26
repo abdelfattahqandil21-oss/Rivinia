@@ -11,19 +11,19 @@ documentation, contributors, and automated agents.
 | ID | Group | Status |
 | --- | --- | --- |
 | CV-01 | [Documentation](documentation/organization.md) | Defined |
-| CV-02 | Naming | Planned |
-| CV-03 | TypeScript | Planned |
-| CV-04 | Angular | Planned |
-| CV-05 | API contracts and visibility | Planned |
-| CV-06 | Lifecycle | Planned |
-| CV-07 | State management | Planned |
-| CV-08 | Error handling | Planned |
-| CV-09 | Dependencies and imports | Planned |
-| CV-10 | Styling | Planned |
-| CV-11 | Accessibility and RTL | Planned |
-| CV-12 | Performance and memory | Planned |
-| CV-13 | Testing | Planned |
-| CV-14 | Automated enforcement | Planned |
+| CV-02 | [Naming](naming/README.md) | Defined |
+| CV-03 | [TypeScript](typescript/README.md) | Defined |
+| CV-04 | [Angular](angular/README.md) | Defined |
+| CV-05 | [API contracts and visibility](contracts/README.md) | Defined |
+| CV-06 | [Lifecycle](lifecycle/README.md) | Defined |
+| CV-07 | [State management](state/README.md) | Defined |
+| CV-08 | [Error handling](errors/README.md) | Defined |
+| CV-09 | [Dependencies and imports](dependencies/README.md) | Defined |
+| CV-10 | [Styling](styling/README.md) | Defined |
+| CV-11 | [Accessibility and RTL](accessibility/README.md) | Defined |
+| CV-12 | [Performance and memory](performance/README.md) | Defined |
+| CV-13 | [Testing](testing/README.md) | Defined |
+| CV-14 | [Automated enforcement](enforcement/README.md) | Defined |
 
 ## Convention contract
 
