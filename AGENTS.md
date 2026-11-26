@@ -17,6 +17,7 @@ development workflows.
 - [V2 rebuild policy](docs/governance/policies/rebuild.md)
 - [Historical reference](docs/reference/README.md)
 - [Engineering conventions](docs/conventions/README.md)
+- [Ecosystem architecture](docs/architecture/README.md)
 
 Read applicable conventions, architecture, specifications,
 and decisions before performing the associated work.
