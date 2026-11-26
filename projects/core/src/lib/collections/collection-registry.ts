@@ -18,6 +18,30 @@ export interface CollectionRegistry<TKey extends CollectionKey, TValue> {
   clear(): void;
 }
 
+interface RegistrationActions<TValue> {
+  update(value: TValue): void;
+  remove(): void;
+}
+
+function createRegistration<TValue>(
+  actions: RegistrationActions<TValue> | undefined,
+): CollectionRegistration<TValue> {
+  return {
+    get disposed() {
+      return actions === undefined;
+    },
+    update(value) {
+      if (actions === undefined) throw new Error('Collection registration is disposed.');
+      actions.update(value);
+    },
+    dispose() {
+      const current = actions;
+      actions = undefined;
+      current?.remove();
+    },
+  };
+}
+
 /** Explicit ordering and registration identity; values remain caller-owned. */
 export function createCollectionRegistry<TKey extends CollectionKey, TValue>(): CollectionRegistry<
   TKey,
@@ -37,21 +61,14 @@ export function createCollectionRegistry<TKey extends CollectionKey, TValue>(): 
       if (typeof key === 'number' && !Number.isFinite(key))
         throw new RangeError('Collection keys must be finite.');
       if (entries.has(key)) throw new Error('Duplicate collection key.');
-      let disposed = false;
-      const handle: CollectionRegistration<TValue> = {
-        get disposed() {
-          return disposed;
-        },
+      const handle = createRegistration<TValue>({
         update(next) {
-          if (disposed) throw new Error('Collection registration is disposed.');
           entry.value = next;
         },
-        dispose() {
-          if (disposed) return;
-          disposed = true;
+        remove() {
           if (entries.get(key) === entry) entries.delete(key);
         },
-      };
+      });
       const entry: Entry = { value, handle };
       entries.set(key, entry);
       return handle;

@@ -51,6 +51,25 @@ describe('CORE-RES-001 through CORE-RES-003: resource scope', () => {
     expect(calls).toBe(1);
   });
 
+  it('retires a failing independent handle before invoking its cleanup', () => {
+    const scope = createResourceScope();
+    const failing = scope.own(() => {
+      throw new Error('failure');
+    });
+    let siblingReleased = false;
+    scope.own(() => {
+      siblingReleased = true;
+    });
+    expect(() => {
+      failing.dispose();
+    }).toThrow('failure');
+    expect(failing.disposed).toBe(true);
+    failing.dispose();
+    expect(siblingReleased).toBe(false);
+    scope.dispose();
+    expect(siblingReleased).toBe(true);
+  });
+
   it('continues cleanup and aggregates failures', () => {
     const scope = createResourceScope();
     let cleaned = false;

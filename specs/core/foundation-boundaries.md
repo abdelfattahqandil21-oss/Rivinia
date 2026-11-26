@@ -88,3 +88,14 @@ Consumer integration and runtime verification remain pending. No storage, virtua
 - [Bounded diagnostic trace](diagnostics/trace-contract.md)
 
 Opt-in recorder only; no automatic instrumentation or inspector. Requirement coverage and consumer adoption remain pending.
+
+## C09a lifetime hardening
+
+The C01–C08 baseline 60142c7 passed its reported Build gates. Retired resource
+and collection handles clear their cleanup or registration actions before
+executing terminal callbacks. Fixed-position handles release their connection
+actions and retain only a detached last-position value after retirement.
+Returned position results are detached value snapshots. Public signatures
+are unchanged. Regression tests are prepared, not runtime-verified.
+Application scope, detach detection, consumer integration and unified
+verification remain pending. This does not imply measured heap retention.

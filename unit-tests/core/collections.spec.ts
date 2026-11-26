@@ -32,6 +32,19 @@ describe('collection registration', () => {
     second.dispose();
     expect(registry.entries()).toEqual([]);
   });
+  it('clears old registrations without affecting replacement values', () => {
+    const registry = createCollectionRegistry<string, { label: string }>();
+    const old = registry.register('a', { label: 'old' });
+    registry.clear();
+    const replacement = registry.register('a', { label: 'new' });
+    expect(old.disposed).toBe(true);
+    expect(() => {
+      old.update({ label: 'stale' });
+    }).toThrow('disposed');
+    old.dispose();
+    expect(registry.find('a')?.value.label).toBe('new');
+    expect(replacement.disposed).toBe(false);
+  });
   it('rejects duplicate and non-finite keys', () => {
     const registry = createCollectionRegistry<number, string>();
     registry.register(0, 'zero');

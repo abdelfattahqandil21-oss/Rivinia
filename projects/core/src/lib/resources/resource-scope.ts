@@ -7,6 +7,20 @@ export interface ResourceScope extends ResourceHandle {
   own(cleanup: () => void): ResourceHandle;
 }
 
+/** A retired handle retains neither its cleanup nor the owning scope. */
+function createResourceHandle(cleanup: (() => void) | undefined): ResourceHandle {
+  return {
+    get disposed() {
+      return cleanup === undefined;
+    },
+    dispose() {
+      const release = cleanup;
+      cleanup = undefined;
+      release?.();
+    },
+  };
+}
+
 export function createResourceScope(): ResourceScope {
   let disposed = false;
   const registrations = new Set<ResourceHandle>();
@@ -17,18 +31,10 @@ export function createResourceScope(): ResourceScope {
     },
     own(cleanup) {
       if (disposed) throw new Error('Cannot register a resource on a disposed scope.');
-      let released = false;
-      const handle: ResourceHandle = {
-        get disposed() {
-          return released;
-        },
-        dispose() {
-          if (released) return;
-          released = true;
-          registrations.delete(handle);
-          cleanup();
-        },
-      };
+      const handle = createResourceHandle(() => {
+        registrations.delete(handle);
+        cleanup();
+      });
       registrations.add(handle);
       return handle;
     },

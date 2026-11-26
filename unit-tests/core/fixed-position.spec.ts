@@ -97,6 +97,27 @@ describe('fixed positioning connection', () => {
     expect(anchor).toHaveBeenCalledTimes(1);
   });
 
+  it('retains a detached last-position snapshot after terminal retirement', () => {
+    const { options, anchor } = fixture();
+    const handle = connectFixedPosition(options);
+    handles.push(handle);
+    const first = handle.position;
+    const second = handle.position;
+    expect(second).toEqual(first);
+    expect(second).not.toBe(first);
+    expect(second.overflow).not.toBe(first.overflow);
+    anchor.mockReturnValue(new DOMRect(60, 70, 40, 10));
+    const updated = handle.update();
+    handle.dispose();
+    expect(handle.position).toEqual(updated);
+    expect(handle.position).not.toBe(updated);
+    expect(handle.disposed).toBe(true);
+    expect(() => handle.update()).toThrow('disposed');
+    handle.requestUpdate();
+    handle.dispose();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+  });
+
   it('retires a detached origin on the next update', () => {
     const { origin, options } = fixture();
     const handle = connectFixedPosition(options);

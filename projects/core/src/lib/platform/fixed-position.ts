@@ -26,6 +26,58 @@ export interface FixedPositionHandle extends ResourceHandle {
   requestUpdate(): void;
 }
 
+interface PositionActions {
+  update(): PositionResult;
+  requestUpdate(): void;
+  dispose(): void;
+}
+
+interface PositionPublication {
+  readonly handle: FixedPositionHandle;
+  publish(position: PositionResult): void;
+  retire(): void;
+}
+
+function copyPosition(position: PositionResult): PositionResult {
+  return { ...position, overflow: { ...position.overflow } };
+}
+
+/** Retain only the last value snapshot after terminal cleanup. */
+function createPositionPublication(
+  initial: PositionResult,
+  actions: PositionActions | undefined,
+): PositionPublication {
+  let latest = copyPosition(initial);
+  return {
+    handle: {
+      get disposed() {
+        return actions === undefined;
+      },
+      get position() {
+        return copyPosition(latest);
+      },
+      update() {
+        if (actions === undefined) throw new Error('Positioning connection is disposed.');
+        return copyPosition(actions.update());
+      },
+      requestUpdate() {
+        actions?.requestUpdate();
+      },
+      dispose() {
+        const current = actions;
+        actions = undefined;
+        current?.dispose();
+      },
+    },
+    publish(position) {
+      latest = copyPosition(position);
+    },
+    retire() {
+      actions = undefined;
+    },
+  };
+}
+
 const connectedPanels = new WeakSet<HTMLElement>();
 const ownedStyles = ['left', 'top', 'right', 'bottom'] as const;
 
@@ -201,6 +253,7 @@ export function connectFixedPosition(options: FixedPositionOptions): FixedPositi
       pending?.dispose();
       pending = undefined;
       position = apply(measure());
+      publication.publish(position);
       return position;
     } catch (error) {
       throw releaseAfterFailure(error);
@@ -250,17 +303,15 @@ export function connectFixedPosition(options: FixedPositionOptions): FixedPositi
   } catch (error) {
     throw releaseAfterFailure(error);
   }
-  return {
-    get disposed() {
-      return scope.disposed;
-    },
-    get position() {
-      return position;
-    },
+  const publication = createPositionPublication(position, {
     update,
     requestUpdate,
     dispose() {
       scope.dispose();
     },
-  };
+  });
+  scope.own(() => {
+    publication.retire();
+  });
+  return publication.handle;
 }
