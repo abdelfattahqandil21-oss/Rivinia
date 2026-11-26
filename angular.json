@@ -24,6 +24,23 @@
         }
       }
     },
+    "http": {
+      "projectType": "library",
+      "root": "projects/http",
+      "sourceRoot": "projects/http/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/http/tsconfig.lib.json",
+            "outputPath": "dist/http",
+            "compilationMode": "partial",
+            "deleteOutputPath": true,
+            "assets": ["projects/http/CHANGELOG.md"]
+          }
+        }
+      }
+    },
     "i18n": {
       "projectType": "library",
       "root": "projects/i18n",

@@ -1,0 +1,22 @@
+{
+  "name": "@rivinia/http",
+  "version": "2.0.0-alpha.2",
+  "license": "MIT",
+  "description": "Explicit HTTP operation coordination for Angular.",
+  "sideEffects": false,
+  "dependencies": {
+    "tslib": "^2.8.1"
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.3.0",
+    "@angular/common": "^22.3.0",
+    "rxjs": "^7.8.0"
+  },
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./operation": "./src/operation/public-api.ts",
+    "./events": "./src/events/public-api.ts",
+    "./reactive": "./src/reactive/public-api.ts",
+    "./tracking": "./src/tracking/public-api.ts"
+  }
+}
