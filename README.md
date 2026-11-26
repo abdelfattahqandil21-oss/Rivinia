@@ -69,6 +69,12 @@ Existing published versions remain available.
 
 - [Historical reference](docs/reference/README.md)
 - [Project governance](docs/governance/README.md)
+- [Engineering conventions](docs/conventions/README.md)
+- [Architecture](docs/architecture/README.md)
+- [Specifications](specs/README.md)
+- [Testing](docs/testing/README.md)
+- [Release engineering](docs/releases/README.md)
+- [Community](docs/community/README.md)
 - [Agent instructions](AGENTS.md)
 
 ## Contributors

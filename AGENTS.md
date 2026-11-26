@@ -19,7 +19,10 @@ development workflows.
 - [Engineering conventions](docs/conventions/README.md)
 - [Ecosystem architecture](docs/architecture/README.md)
 - [Architecture decisions](docs/decisions/README.md)
-- [Core specifications](specs/core/README.md)
+- [Library specifications](specs/README.md)
+- [Testing architecture](docs/testing/README.md)
+- [Engineering workflow](docs/engineering/README.md)
+- [Release engineering](docs/releases/README.md)
 
 Read applicable conventions, architecture, specifications,
 and decisions before performing the associated work.
