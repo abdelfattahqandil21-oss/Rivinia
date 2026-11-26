@@ -1,0 +1,17 @@
+packages:
+  - '.'
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+strictPeerDependencies: true
+autoInstallPeers: false
+engineStrict: true
+saveExact: true
+
+# Temporary Angular Build native-only OXC workaround: upstream WASI peer conflict.
+# Remove after upstream fix and revalidate the strict graph.
+overrides:
+  '@angular/build@22.3.0>@oxc-parser/binding-wasm32-wasi:optional': '-'
