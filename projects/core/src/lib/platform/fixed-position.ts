@@ -1,4 +1,10 @@
-import { composedParent } from './composed-dom';
+import {
+  assertAxisAligned,
+  elementAncestors,
+  measureInsetMapping,
+  resolveClippingBounds,
+} from './coordinate-context';
+import type { InsetMapping } from './coordinate-context';
 import { computePosition } from './compute-position';
 import type { GeometryRect, PositionOptions, PositionResult } from './compute-position';
 import { createResourceScope } from '../resources/resource-scope';
@@ -9,6 +15,8 @@ export interface FixedPositionOptions extends Omit<PositionOptions, 'anchor' | '
   readonly origin: Element;
   readonly panel: HTMLElement;
   readonly getBounds?: () => GeometryRect;
+  readonly coordinateMode?: 'viewport' | 'calibrated';
+  readonly clipToOriginAncestors?: boolean;
   readonly onError: (error: unknown) => void;
 }
 
@@ -20,22 +28,6 @@ export interface FixedPositionHandle extends ResourceHandle {
 
 const connectedPanels = new WeakSet<HTMLElement>();
 const ownedStyles = ['left', 'top', 'right', 'bottom'] as const;
-
-function isElement(node: Node): node is Element {
-  return node.nodeType === 1;
-}
-
-function ancestors(element: Element): Element[] {
-  const result: Element[] = [];
-  let node = composedParent(element);
-  while (node !== null) {
-    if (isElement(node)) {
-      result.push(node);
-    }
-    node = composedParent(node);
-  }
-  return result;
-}
 
 function nonDefault(
   style: CSSStyleDeclaration,
@@ -96,13 +88,14 @@ export function connectFixedPosition(options: FixedPositionOptions): FixedPositi
   if (connectedPanels.has(panel)) throw new Error('Panel already has a positioning connection.');
   if (typeof view.ResizeObserver !== 'function')
     throw new Error('ResizeObserver is required for automatic positioning.');
-  const originAncestors = ancestors(origin);
-  const panelAncestors = ancestors(panel);
+  const originAncestors = elementAncestors(origin);
+  const panelAncestors = elementAncestors(panel);
   const scope = createResourceScope();
   let pending: ResourceHandle | undefined;
+  let mapping: InsetMapping | undefined;
 
   function checkAncestors(element: Element, expected: readonly Element[]): void {
-    const current = ancestors(element);
+    const current = elementAncestors(element);
     if (
       current.length !== expected.length ||
       current.some((item, index) => item !== expected[index])
@@ -131,13 +124,20 @@ export function connectFixedPosition(options: FixedPositionOptions): FixedPositi
       ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'].some((key) =>
         nonDefault(style, key, ['0px', '0']),
       ) ||
-      panelAncestors.some((element) => changesFixedContext(view.getComputedStyle(element)))
+      (options.coordinateMode !== 'calibrated' &&
+        panelAncestors.some((element) => changesFixedContext(view.getComputedStyle(element))))
     ) {
       throw new Error('Unsupported fixed positioning context.');
     }
+    if (options.coordinateMode === 'calibrated') {
+      assertAxisAligned(view, panelAncestors);
+      mapping = measureInsetMapping(panel);
+    }
     const anchor = origin.getBoundingClientRect();
     const rect = panel.getBoundingClientRect();
-    const bounds = options.getBounds?.() ?? viewportBounds(view, document);
+    const available = options.getBounds?.() ?? viewportBounds(view, document);
+    const bounds =
+      options.clipToOriginAncestors === true ? resolveClippingBounds(origin, available) : available;
     return computePosition({
       ...options,
       anchor,
@@ -152,8 +152,22 @@ export function connectFixedPosition(options: FixedPositionOptions): FixedPositi
     if (scope.disposed) throw new Error('Positioning connection is disposed.');
     panel.style.setProperty('right', 'auto');
     panel.style.setProperty('bottom', 'auto');
-    panel.style.setProperty('left', `${String(result.x)}px`);
-    panel.style.setProperty('top', `${String(result.y)}px`);
+    const x = mapping === undefined ? result.x : (result.x - mapping.x) / mapping.scaleX;
+    const y = mapping === undefined ? result.y : (result.y - mapping.y) / mapping.scaleY;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('Non-finite fixed insets.');
+    panel.style.setProperty('left', `${String(x)}px`);
+    panel.style.setProperty('top', `${String(y)}px`);
+    if (mapping !== undefined) {
+      const actual = panel.getBoundingClientRect();
+      if (
+        ![actual.x, actual.y, actual.width, actual.height].every(Number.isFinite) ||
+        Math.abs(actual.x - result.x) > 0.5 ||
+        Math.abs(actual.y - result.y) > 0.5 ||
+        Math.abs(actual.width - mapping.width) > 0.05 ||
+        Math.abs(actual.height - mapping.height) > 0.05
+      )
+        throw new Error('Calibrated insets did not reach the requested viewport position.');
+    }
     return result;
   }
 

@@ -42,3 +42,6 @@ export type {
 export { raiseManualPopover } from './lib/overlay/manual-popover';
 export { connectFixedPosition } from './lib/platform/fixed-position';
 export type { FixedPositionOptions, FixedPositionHandle } from './lib/platform/fixed-position';
+export { resolveClippingBounds } from './lib/platform/coordinate-context';
+export { focusFirstEligible } from './lib/interaction/focus';
+export { acquireScrollLock, revealInScrollContainer } from './lib/interaction/scroll';

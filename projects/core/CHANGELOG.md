@@ -8,3 +8,4 @@
 - Add document-scoped overlay registrations, shared event listeners and pointer gesture dismissal requests.
 - Integrate native dialog cancel and close events; add explicit manual popover promotion.
 - Add explicit fixed-panel positioning with owned, coalesced browser updates.
+- Add opt-in calibrated positioning and rectangular clipping bounds, explicit focus selection and reference-counted scroll locking and reveal.

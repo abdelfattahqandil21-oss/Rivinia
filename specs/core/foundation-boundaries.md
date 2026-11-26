@@ -67,3 +67,10 @@ Real-browser top-layer verification and DOM positioning remain pending.
 - [Fixed DOM positioning](platform/fixed-position-contract.md)
 
 Transform conversion, clipping discovery and real-browser verification remain pending.
+
+## C04d-2 coordinate conversion and C05 interaction
+
+- [Coordinate conversion and clipping](platform/coordinate-contract.md)
+- [Focus and scroll contracts](interaction/contracts.md)
+
+These opt-in mechanisms have restricted geometry and interaction contracts. Real-browser verification and domain integration remain pending.
