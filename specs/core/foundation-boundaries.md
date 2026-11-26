@@ -43,3 +43,9 @@ Runtime verification and final package readiness remain pending.
 - [Pure positioning](platform/geometry-contract.md)
 
 DOM positioning, observation and overlay integration remain pending.
+
+## C04a coordination
+
+- [Logical overlay coordination](overlay/coordination-contract.md)
+
+Browser integration and runtime verification remain pending.

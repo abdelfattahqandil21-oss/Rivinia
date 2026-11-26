@@ -25,3 +25,11 @@ export type {
   PositionOverflow,
   PositionResult,
 } from './lib/platform/compute-position';
+export { createOverlayCoordinator } from './lib/overlay/overlay-coordinator';
+export type {
+  OverlayKind,
+  OverlayDismissalReason,
+  OverlayOptions,
+  OverlaySnapshot,
+  OverlayCoordinator,
+} from './lib/overlay/overlay-coordinator';
