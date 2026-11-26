@@ -20,3 +20,19 @@ See:
 - [Resources](resources/contracts.md)
 - [Ownership](ownership/contracts.md)
 - [Navigation](collections/navigation-contract.md)
+
+## First slice implementation decision
+
+The first slice admits the documented platform, composed DOM, resource scope,
+ownership tree and navigation signatures for implementation. The remaining
+capabilities retain their proposed status. All admitted primitives use a single
+explicit root export surface until packed-consumer evidence justifies changes.
+No Angular runtime peer is required by this pure/native slice.
+
+Resource scope terminal cleanup always throws AggregateError when one or more
+owned callbacks fail; independent handle disposal propagates its callback error.
+Registration after disposal and stale ownership parents throw Error. Duplicate
+collection keys throw Error; non-finite numeric keys throw RangeError. Composed
+traversal visits a shadow root before its host and follows exposed assigned slots.
+
+Runtime verification and final package readiness remain pending.

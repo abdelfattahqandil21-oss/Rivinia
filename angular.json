@@ -2,8 +2,27 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "pnpm"
+    "packageManager": "pnpm",
+    "analytics": false
   },
   "newProjectRoot": "projects",
-  "projects": {}
+  "projects": {
+    "core": {
+      "projectType": "library",
+      "root": "projects/core",
+      "sourceRoot": "projects/core/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/core/tsconfig.lib.json",
+            "outputPath": "dist/core",
+            "compilationMode": "partial",
+            "deleteOutputPath": true,
+            "assets": ["projects/core/CHANGELOG.md"]
+          }
+        }
+      }
+    }
+  }
 }
