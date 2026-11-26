@@ -82,3 +82,9 @@ These opt-in mechanisms have restricted geometry and interaction contracts. Real
 - [Media query observation](environment/media-query-contract.md)
 
 Consumer integration and runtime verification remain pending. No storage, virtualization, HTTP orchestration or breakpoint policy is admitted by this slice.
+
+## C08 diagnostics
+
+- [Bounded diagnostic trace](diagnostics/trace-contract.md)
+
+Opt-in recorder only; no automatic instrumentation or inspector. Requirement coverage and consumer adoption remain pending.

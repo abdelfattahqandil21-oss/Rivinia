@@ -10,3 +10,4 @@
 - Add explicit fixed-panel positioning with owned, coalesced browser updates.
 - Add opt-in calibrated positioning and rectangular clipping bounds, explicit focus selection and reference-counted scroll locking and reveal.
 - Add ordered collection registration, pure typeahead, latest-operation cancellation and owned media-query observation.
+- Add an opt-in bounded metadata-only diagnostic trace.

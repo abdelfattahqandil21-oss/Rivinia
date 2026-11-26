@@ -62,3 +62,12 @@ export { createLatestOperation } from './lib/operations/latest-operation';
 export type { OperationHandle, LatestOperation } from './lib/operations/latest-operation';
 export { observeMediaQuery } from './lib/environment/media-query';
 export type { MediaQueryHandle } from './lib/environment/media-query';
+export { createDiagnosticTrace } from './lib/diagnostics/diagnostic-trace';
+export type {
+  DiagnosticArea,
+  DiagnosticEvent,
+  DiagnosticInput,
+  DiagnosticEntry,
+  DiagnosticSnapshot,
+  DiagnosticTrace,
+} from './lib/diagnostics/diagnostic-trace';
