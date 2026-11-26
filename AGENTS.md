@@ -16,6 +16,7 @@ development workflows.
 - [Development lifecycle](docs/governance/lifecycle/sdlc.md)
 - [V2 rebuild policy](docs/governance/policies/rebuild.md)
 - [Historical reference](docs/reference/README.md)
+- [Engineering conventions](docs/conventions/README.md)
 
 Read applicable conventions, architecture, specifications,
 and decisions before performing the associated work.
