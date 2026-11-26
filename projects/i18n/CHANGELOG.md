@@ -1,0 +1,6 @@
+# Changelog
+
+## 2.0.0-alpha.2 (unreleased)
+
+- Rebuild the language model, bounded MF1 message engine and typed loader contracts.
+- Add validated immutable dictionaries and per-owner fetch generations.
