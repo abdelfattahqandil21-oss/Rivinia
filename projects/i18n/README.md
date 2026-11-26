@@ -2,7 +2,7 @@
 
 Angular-first localization. The initial I02/I03 implementation owns the
 language model, dictionary normalization, message formatting and loader contracts.
-Angular providers, switching and SSR policy are implemented candidates; UI and tooling remain pending.
+Angular providers, switching, SSR policy, setup tooling and optional toggle/trigger are implemented candidates. Select integration remains pending.
 No runtime verification or release authorization yet.
 
 ## Reactive runtime

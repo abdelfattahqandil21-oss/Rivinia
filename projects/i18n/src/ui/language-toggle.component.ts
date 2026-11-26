@@ -27,9 +27,9 @@ import { resolveLanguageDisplayName, resolveToggleTarget } from './language-view
   templateUrl: './language-toggle.component.html',
   styleUrl: './language-toggle.component.css',
   host: {
-    '[attr.data-busy]': 'target() && isBusy() ? "" : null',
-    '[attr.data-disabled]': 'target() && disabled() ? "" : null',
-    '[attr.data-languages]': 'target() ? (languageCount() === 2 ? "2" : "many") : null',
+    '[attr.data-rv-busy]': 'target() && isBusy() ? "" : null',
+    '[attr.data-rv-disabled]': 'target() && disabled() ? "" : null',
+    '[attr.data-rv-languages]': 'target() ? (languageCount() === 2 ? "2" : "many") : null',
   },
 })
 export class RiviniaLanguageToggleComponent<L extends string = string> {

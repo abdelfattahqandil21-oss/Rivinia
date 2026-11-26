@@ -182,4 +182,106 @@ describe('reactive language owner', () => {
     expect(i18n.currentLanguage()).toBe('ar');
     i18n.dispose();
   });
+  it('publishes an active refresh without taking ownership of a newer switch', async () => {
+    const refresh = deferred();
+    const target = deferred();
+    let englishLoads = 0;
+    const i18n = create({
+      loader: customLoader<Id>((id) => {
+        if (id === 'ar') return target.promise;
+        englishLoads += 1;
+        return englishLoads === 1 ? Promise.resolve({ 'app.title': 'Before' }) : refresh.promise;
+      }),
+    });
+    await i18n.initialize();
+    const reloading = i18n.reload('en');
+    const switching = i18n.switchLanguage('ar');
+    refresh.resolve({ 'app.title': 'After' });
+    expect((await reloading).status).toBe('loaded');
+    expect(i18n.currentLanguage()).toBe('en');
+    expect(i18n.translate('app.title')).toBe('After');
+    expect(i18n.pendingLanguage()).toBe('ar');
+    expect(i18n.loadingState()).toBe('loading');
+    target.resolve(null);
+    expect((await switching).status).toBe('failed');
+    expect(i18n.translate('app.title')).toBe('After');
+    expect(i18n.loadingState()).toBe('error');
+    i18n.dispose();
+  });
+  it('publishes an instant target refresh after its original switch is superseded', async () => {
+    const previous = deferred();
+    const refreshed = deferred();
+    let arabicLoads = 0;
+    const i18n = create({
+      loader: customLoader<Id>((id) => {
+        if (id !== 'ar') return Promise.resolve({ 'app.title': 'English' });
+        arabicLoads += 1;
+        return arabicLoads === 1 ? previous.promise : refreshed.promise;
+      }),
+    });
+    await i18n.initialize();
+    const switching = i18n.switchLanguage('ar', { strategy: 'instant' });
+    // Allow the original load to start before invalidating its generation.
+    for (let turn = 0; turn < 10 && arabicLoads === 0; turn += 1) await Promise.resolve();
+    expect(arabicLoads).toBe(1);
+    const reloading = i18n.reload('ar');
+    expect((await switching).status).toBe('superseded');
+    refreshed.resolve({ 'app.title': 'مرحبا' });
+    expect((await reloading).status).toBe('loaded');
+    expect(i18n.currentLanguage()).toBe('ar');
+    expect(i18n.translate('app.title')).toBe('مرحبا');
+    previous.resolve({ 'app.title': 'Old' });
+    i18n.dispose();
+  });
+  it('preserves a request-visible cookie during deferred browser startup without transfer', async () => {
+    const key = 'rivinia.i09.cookie';
+    document.cookie = `${key}=ar; Path=/`;
+    const i18n = create({
+      storageStrategy: 'cookie',
+      storageKey: key,
+      deferBrowserPreference: true,
+      loader: inlineLoader<Id>({ ar: { 'app.title': 'مرحبا' } }),
+    });
+    try {
+      await i18n.initialize();
+      expect(i18n.currentLanguage()).toBe('ar');
+      expect(i18n.translate('app.title')).toBe('مرحبا');
+    } finally {
+      i18n.dispose();
+      document.cookie = `${key}=; Path=/; Max-Age=0`;
+    }
+  });
+  it('settles missing-key reporting after a superseding fallback reload fails', async () => {
+    const fallback = deferred();
+    const refreshed = deferred();
+    const reports: string[] = [];
+    let fallbackLoads = 0;
+    const i18n = create({
+      fallbackLanguage: 'ar',
+      onMissingKey: ({ key }) => {
+        reports.push(key);
+      },
+      loader: customLoader<Id>((id) => {
+        if (id !== 'ar') return Promise.resolve({});
+        fallbackLoads += 1;
+        return fallbackLoads === 1 ? fallback.promise : refreshed.promise;
+      }),
+    });
+    const initialization = i18n.initialize();
+    // Wait until the fallback load actually starts.
+    for (let turn = 0; turn < 10 && fallbackLoads === 0; turn += 1) await Promise.resolve();
+    expect(fallbackLoads).toBe(1);
+    const reloading = i18n.reload('ar');
+    await initialization;
+    expect(i18n.translate('app.save')).toBe('app.save');
+    await Promise.resolve();
+    expect(reports).toEqual([]);
+    refreshed.resolve(null);
+    expect((await reloading).status).toBe('failed');
+    expect(i18n.translate('app.save')).toBe('app.save');
+    await Promise.resolve();
+    expect(reports).toEqual(['app.save']);
+    fallback.resolve({});
+    i18n.dispose();
+  });
 });

@@ -93,7 +93,9 @@ export class RiviniaI18n<L extends string = string> {
     const initial =
       transferred?.active ??
       this.model.resolveStartup(
-        this.reconcilePending ? undefined : this.preference(),
+        this.reconcilePending && config.storageStrategy !== 'cookie'
+          ? undefined
+          : this.preference(),
         this.reconcilePending ? [] : this.detected(),
       );
     this.store = createDictionaryStore(
@@ -184,6 +186,21 @@ export class RiviniaI18n<L extends string = string> {
         callback(id, error);
       });
   }
+  private publishDictionary(id: L, result: DictionaryLoadResult): void {
+    if (this.disposed) return;
+    if (result.status === 'loaded' && this.store.read(id) === result.dictionary) {
+      if (id === this.currentLanguage()) {
+        this.committed.set({ id, dictionary: result.dictionary });
+        this.activeSettled.set(true);
+      }
+      if (id === this.model.fallbackLanguage) {
+        this.fallback.set(result.dictionary);
+        this.fallbackSettled.set(true);
+      }
+    } else if (result.status === 'failed' && id === this.model.fallbackLanguage) {
+      this.fallbackSettled.set(true);
+    }
+  }
   private async loadFallback(): Promise<void> {
     const id = this.model.fallbackLanguage;
     if (id === undefined) {
@@ -192,10 +209,8 @@ export class RiviniaI18n<L extends string = string> {
     }
     const result = await this.store.load(id);
     if (this.disposed) return;
-    if (result.status === 'loaded' && this.store.read(id) === result.dictionary)
-      this.fallback.set(result.dictionary);
+    this.publishDictionary(id, result);
     if (result.status === 'failed') this.reportError(id, result.error);
-    if (result.status === 'loaded' || result.status === 'failed') this.fallbackSettled.set(true);
   }
   initialize(): Promise<void> {
     if (this.initialization !== undefined) return this.initialization;
@@ -213,6 +228,7 @@ export class RiviniaI18n<L extends string = string> {
       if (this.revision === revision && this.intent === undefined) this.loading.set('loading');
       const [result] = await Promise.all([this.store.load(id), this.loadFallback()]);
       if (this.disposed) return;
+      this.publishDictionary(id, result);
       if (this.revision === revision && this.intent === undefined) this.applyLoad(id, result);
       this.initialized.set(true);
     })();
@@ -276,15 +292,12 @@ export class RiviniaI18n<L extends string = string> {
         };
       this.intent = undefined;
       this.pending.set(null);
+      this.publishDictionary(id, result);
       if (result.status === 'loaded' && this.store.read(id) === result.dictionary) {
         this.commit(id, result.dictionary, persist);
         this.activeSettled.set(true);
         this.loading.set('idle');
         this.error.set(null);
-        if (id === this.model.fallbackLanguage) {
-          this.fallback.set(result.dictionary);
-          this.fallbackSettled.set(true);
-        }
         return { status: wasActive ? 'unchanged' : 'switched', requested: id, active: id };
       }
       if (result.status === 'failed') {
@@ -330,11 +343,8 @@ export class RiviniaI18n<L extends string = string> {
   }
   async loadTranslations(id: L): Promise<DictionaryLoadResult> {
     const result = await this.store.load(id);
+    this.publishDictionary(id, result);
     if (!this.disposed && result.status === 'loaded' && this.store.read(id) === result.dictionary) {
-      if (id === this.model.fallbackLanguage) {
-        this.fallback.set(result.dictionary);
-        this.fallbackSettled.set(true);
-      }
       if (id === this.currentLanguage() && this.intent === undefined) this.applyLoad(id, result);
     }
     if (!this.disposed && result.status === 'failed') this.reportError(id, result.error);
@@ -343,14 +353,11 @@ export class RiviniaI18n<L extends string = string> {
   async reload(id: L = this.currentLanguage()): Promise<DictionaryLoadResult> {
     const revision = this.revision;
     const result = await this.store.reload(id);
+    this.publishDictionary(id, result);
     if (
       !this.disposed &&
       (result.status !== 'loaded' || this.store.read(id) === result.dictionary)
     ) {
-      if (id === this.model.fallbackLanguage && result.status === 'loaded') {
-        this.fallback.set(result.dictionary);
-        this.fallbackSettled.set(true);
-      }
       if (this.revision === revision && id === this.currentLanguage() && this.intent === undefined)
         this.applyLoad(id, result);
       else if (result.status === 'failed') this.reportError(id, result.error);

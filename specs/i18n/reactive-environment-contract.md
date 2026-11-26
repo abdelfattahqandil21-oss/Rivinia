@@ -53,3 +53,14 @@ Prepared tests cover reselect, stale intent, instant dictionary consistency,
 fallback locale, disposal, transfer, cookie and browser preference reconciliation.
 Angular DI, actual SSR serialization/hydration, concurrent reload and consumer
 package behavior remain obligations of unified runtime verification.
+
+## I09a content publication and cookie reconciliation
+
+A validated latest cache snapshot may update the currently committed dictionary
+without changing its language, direction, persistence, pending intent or loading
+status. This includes a refresh that completes during a different preload-first
+switch. Operation status remains guarded by the switch revision. A failed
+fallback load settles the relevant lookup source even when it superseded the
+initial fallback load. Deferred browser preference does not suppress a
+request-visible cookie when no transfer payload is present. These corrections
+are implementation candidates until regression tests execute.
