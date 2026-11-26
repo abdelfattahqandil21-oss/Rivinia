@@ -1,0 +1,16 @@
+{
+  "name": "@rivinia/theme",
+  "version": "2.0.0-alpha.2",
+  "description": "CSS-first shared Rivinia design tokens.",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "style": "./theme.css",
+      "default": "./src/public-api.ts"
+    },
+    "./theme.css": "./theme.css",
+    "./gold.css": "./gold.css"
+  }
+}

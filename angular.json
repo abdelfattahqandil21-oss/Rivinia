@@ -47,6 +47,27 @@
           }
         }
       }
+    },
+    "theme": {
+      "projectType": "library",
+      "root": "projects/theme",
+      "sourceRoot": "projects/theme/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/theme/tsconfig.lib.json",
+            "outputPath": "dist/theme",
+            "compilationMode": "partial",
+            "deleteOutputPath": true,
+            "assets": [
+              "projects/theme/CHANGELOG.md",
+              "projects/theme/theme.css",
+              "projects/theme/gold.css"
+            ]
+          }
+        }
+      }
     }
   }
 }

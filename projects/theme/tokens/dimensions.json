@@ -1,0 +1,85 @@
+{
+  "shared": {
+    "radius-none": 0,
+    "radius-xs": 0.125,
+    "radius-sm": 0.25,
+    "radius-md": 0.5,
+    "radius-lg": 0.75,
+    "radius-xl": 1,
+    "radius-full": 999,
+    "space-0": 0.0,
+    "space-1": 0.25,
+    "space-2": 0.5,
+    "space-3": 0.75,
+    "space-4": 1.0,
+    "space-5": 1.25,
+    "space-6": 1.5,
+    "space-8": 2.0,
+    "space-10": 2.5,
+    "space-12": 3.0,
+    "font-size-xs": 0.75,
+    "font-size-sm": 0.875,
+    "font-size-md": 1,
+    "font-size-lg": 1.125,
+    "font-size-xl": 1.25,
+    "font-weight-normal": 400,
+    "font-weight-medium": 500,
+    "font-weight-semibold": 600,
+    "font-weight-bold": 700,
+    "font-family": "system-ui, -apple-system, 'Segoe UI', sans-serif",
+    "font-family-mono": "ui-monospace, SFMono-Regular, Consolas, monospace",
+    "line-height-tight": 1.25,
+    "line-height-normal": 1.5,
+    "line-height-relaxed": 1.75,
+    "focus-width": 2,
+    "focus-offset": 2,
+    "opacity-disabled": 0.55,
+    "motion-duration-fast": 120,
+    "motion-duration-normal": 180,
+    "motion-duration-slow": 280,
+    "motion-easing-standard": "cubic-bezier(0.2, 0, 0, 1)"
+  },
+  "density": {
+    "compact": {
+      "height-sm": 1.75,
+      "height-md": 2,
+      "height-lg": 2.5,
+      "padding-inline": 0.5,
+      "padding-block": 0.25,
+      "gap": 0.375
+    },
+    "comfortable": {
+      "height-sm": 2,
+      "height-md": 2.5,
+      "height-lg": 3,
+      "padding-inline": 0.75,
+      "padding-block": 0.5,
+      "gap": 0.5
+    },
+    "spacious": {
+      "height-sm": 2.5,
+      "height-md": 3,
+      "height-lg": 3.5,
+      "padding-inline": 1,
+      "padding-block": 0.625,
+      "gap": 0.75
+    }
+  },
+  "shape": {
+    "rounded": 0.5,
+    "square": 0,
+    "pill": 999
+  },
+  "shadows": {
+    "light": {
+      "sm": [0, 2, 8, 0, 0.12],
+      "md": [0, 16, 48, 0, 0.22],
+      "lg": [0, 24, 64, 0, 0.28]
+    },
+    "dark": {
+      "sm": [0, 2, 8, 0, 0.35],
+      "md": [0, 16, 48, 0, 0.6],
+      "lg": [0, 24, 64, 0, 0.7]
+    }
+  }
+}
