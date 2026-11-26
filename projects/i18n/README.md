@@ -18,3 +18,10 @@ Runtime and consumer verification remain pending.
 Use `ng add @rivinia/i18n` for conventional standalone applications, or
 `npx rivinia-i18n-keys init` to generate a typed definition. The CLI supports
 `--check` and `--parity`. Custom workspace layouts require manual setup.
+
+## Optional language controls
+
+Import `RiviniaLanguageToggleComponent` and `RiviniaLanguageTriggerDirective`
+from `@rivinia/i18n/ui`. The managed toggle requests a confirmed preload-first
+switch; presentational mode emits without mutating the owner. Select integration
+remains pending. Runtime and packed consumer verification are not yet complete.

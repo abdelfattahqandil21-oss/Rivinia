@@ -8,3 +8,5 @@
 - Add scoped Angular language facade, typed providers, reactive translation, switch results and explicit SSR preference/transfer policy.
 
 - Add standalone setup schematic and typed-key CLI with runtime-aligned dictionary and ICU analysis.
+
+- Add optional language toggle and custom trigger template entry point.

@@ -1,0 +1,42 @@
+@if (target(); as targetLanguage) {
+  <button
+    type="button"
+    class="rv-language-toggle__button"
+    [attr.aria-label]="accessibleName()"
+    [attr.lang]="targetLanguage.locale ?? targetLanguage.id"
+    [attr.dir]="targetLanguage.dir ?? 'auto'"
+    [attr.aria-busy]="isBusy() ? 'true' : null"
+    [attr.aria-disabled]="blocked() ? 'true' : null"
+    [disabled]="disabled()"
+    (click)="activate(targetLanguage.id)"
+  >
+    <span class="rv-language-toggle__icon" aria-hidden="true">
+      @if (icon(); as iconTemplate) {
+        <ng-container [ngTemplateOutlet]="iconTemplate" />
+      } @else {
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <ellipse cx="12" cy="12" rx="4" ry="9" />
+          <path d="M3 12h18" />
+        </svg>
+      }
+    </span>
+    @if (trigger(); as custom) {
+      @if (context(); as templateContext) {
+        <ng-container
+          [ngTemplateOutlet]="custom.template"
+          [ngTemplateOutletContext]="templateContext"
+        />
+      }
+    } @else {
+      <span class="rv-language-toggle__name">{{ name() }}</span>
+    }
+  </button>
+}
