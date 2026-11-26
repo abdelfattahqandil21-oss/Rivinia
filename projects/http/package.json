@@ -17,6 +17,7 @@
     "./operation": "./src/operation/public-api.ts",
     "./events": "./src/events/public-api.ts",
     "./reactive": "./src/reactive/public-api.ts",
-    "./tracking": "./src/tracking/public-api.ts"
+    "./tracking": "./src/tracking/public-api.ts",
+    "./query": "./src/query/public-api.ts"
   }
 }

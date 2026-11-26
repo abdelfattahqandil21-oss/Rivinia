@@ -147,7 +147,8 @@ export function createRiviniaOperation<I, T>(
   }
 
   function finish(record: Record, result: OperationResult<T>): void {
-    if (record.terminal) return;
+    // Disposal owns terminal settlement, including emissions from disposal hooks.
+    if (record.terminal || disposed) return;
     transaction(() => {
       const cleanup = detach(record, result);
       promoteQueued();

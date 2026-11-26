@@ -1,6 +1,6 @@
 # HTTP H04 — Optional bounded shared reads
 
-Status: separately proposed. H02/H03 approval does NOT admit H04. Owner must explicitly authorize H04 after reviewing H02/H03 Build evidence and this contract. If no authorization, leave /query absent, record conditional HTTP-QRY obligations as deferred; do not advertise them. This narrows [architecture-design.md](architecture-design.md). No operation calls use shared registry automatically. No stale-while-revalidate, optimistic updates, server persistence, background refetch, global provider, network policy or automatic invalidation. Observable-native and manual fetch, browser only. Native httpResource remains recommended for SSR reads. The term query here is data identity, not HTTP QUERY verb.
+Status: admitted for Build by explicit H04 authorization against H02/H03 baseline ac5ead2. Runtime acceptance remains pending. This narrows [architecture-design.md](architecture-design.md). No operation calls use shared registry automatically. No stale-while-revalidate, optimistic updates, server persistence, background refetch, global provider, network policy or automatic invalidation. Observable-native and manual fetch, browser only. Native httpResource remains recommended for SSR reads. The term query here is data identity, not HTTP QUERY verb.
 
 ## Files and public contracts
 

@@ -360,3 +360,38 @@ describe('operation ownership and scheduling', () => {
     expect(samples).toBe(1);
   });
 });
+
+it('does not accept source results during disposal hooks', async () => {
+  const source = new Subject<number>();
+  const execute = vi.fn((input: number) => (input === 1 ? source : of(input)));
+  const operation = create({
+    concurrency: 'concat',
+    execute,
+  });
+
+  const running = operation.start(1);
+  const queued = operation.start(2);
+
+  operation.onDispose(() => {
+    source.next(100);
+    queued.cancel();
+  });
+
+  operation.dispose();
+
+  expect(await running.result).toEqual({
+    status: 'cancelled',
+    reason: 'destroyed',
+  });
+  expect(await queued.result).toEqual({
+    status: 'cancelled',
+    reason: 'destroyed',
+  });
+
+  expect(execute.mock.calls).toEqual([[1]]);
+  expect(source.observed).toBe(false);
+  expect(operation.pendingCount()).toBe(0);
+  expect(operation.queuedCount()).toBe(0);
+  expect(operation.summary()).toBeUndefined();
+  expect(operation.displayData()).toBeUndefined();
+});

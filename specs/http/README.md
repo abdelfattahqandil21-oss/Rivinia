@@ -186,10 +186,10 @@ Review and approve [operation-centric architecture](architecture-design.md). Nat
 
 - [H02 implementation and naming contract](implementation-contract.md)
 - [H03 reactive and tracking contract](reactive-tracking-contract.md)
-- [H04 separate shared-query proposal](shared-query-contract.md)
+- [H04 admitted shared-query contract](shared-query-contract.md)
 - [Acceptance, research and Build gates](implementation-acceptance.md)
 
-H02/H03 require explicit owner instruction; H04 remains separately gated.
+H02/H03 are committed; H04 is explicitly admitted for Build. No runtime acceptance is asserted.
 
 ## Implementation gate
 

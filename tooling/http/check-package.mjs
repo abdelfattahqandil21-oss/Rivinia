@@ -51,6 +51,22 @@ const entries = {
     types: ['ActivitySource', 'RiviniaActivity', 'HttpTrackingOptions'],
     imports: ['@angular/core', '@angular/common/http', 'rxjs'],
   },
+  './query': {
+    runtime: ['defineRiviniaQuery', 'createRiviniaQueryRegistry'],
+    types: [
+      'QueryKeyPart',
+      'QueryKey',
+      'QueryRetentionOptions',
+      'QueryDefinitionOptions',
+      'RiviniaQueryDefinition',
+      'QueryState',
+      'QueryFetchDecision',
+      'RiviniaQueryHandle',
+      'QueryRegistryOptions',
+      'RiviniaQueryRegistry',
+    ],
+    imports: ['@angular/core', '@angular/common', '@rivinia/http/operation'],
+  },
   './events': {
     runtime: ['selectRiviniaHttpResponse'],
     types: ['HttpResponseSelectionOptions'],

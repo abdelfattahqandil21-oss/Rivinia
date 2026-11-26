@@ -11,8 +11,9 @@ Unreleased 2.0.0-alpha.2 candidate for Angular 22.3 and RxJS 7. Use Angular Http
 | `@rivinia/http/events` | Select the first final native HttpResponse from an event stream. |
 | `@rivinia/http/reactive` | Opt-in browser signal or Observable bindings. |
 | `@rivinia/http/tracking` | Explicit activity aggregation and optional Angular interceptor. |
+| `@rivinia/http/query` | Browser-only explicit scoped reads, in-flight sharing and optional bounded retention. |
 
-Shared query, deduplication and cache are not implemented in this candidate. No automatic request, retry, token injection, response unwrapping or cache is installed.
+Shared queries are opt-in through the query entry point. No automatic request, retry, token injection, response unwrapping or cache is installed.
 
 ## Manual execution
 
@@ -59,6 +60,48 @@ Use Angular `http.query(...)` directly. QUERY support depends on server, proxy a
 `connectRiviniaOperation(operation, source, options)` is explicit, browser-only in this alpha. A signal binding skips the first effect sample unless `initial: true`; Observable bindings consume real emissions. Optional `debounceMs` and `equal` control admission. Consumer callbacks run outside dependency tracking. A reentrant comparator must not overwrite a newer observation with an older sample. Disconnect cancels binding-owned work only; the chosen shared operation strategy may still supersede manual submissions. Native Angular resources remain available for reactive reads and SSR.
 
 `createRiviniaActivity([operationA, operationB])` aggregates explicit sources. For native HTTP activity use `provideRiviniaHttpTracking({ groups: ['uploads'] })` together with Angular `provideHttpClient(withInterceptors([riviniaHttpTrackingInterceptor]))`. Inject `RiviniaHttpActivity` to read counts. Use the exported HttpContext tokens for skip/group selection. Tracking is injector-scoped, does not retain payloads, and does not register an interceptor automatically. Retry outside tracking counts separate subscriptions; retry inside tracking counts one tracked subscription. Avoid aggregating both an operation and its own native request unless double counting is intended.
+
+## Optional shared reads
+
+The query registry is browser-only. Create it in an injection context (or pass an injector), and share that instance only within the intended application identity scope. Define each loader once with `defineRiviniaQuery`; the definition object and canonical primitive tuple identify entries. Acquiring does not fetch. Release each handle when its observer is destroyed.
+
+```ts
+import { HttpClient } from '@angular/common/http';
+import { DestroyRef, inject } from '@angular/core';
+import { createRiviniaQueryRegistry, defineRiviniaQuery } from '@rivinia/http/query';
+
+class ReferenceDataService {
+  private readonly http = inject(HttpClient);
+  readonly registry = createRiviniaQueryRegistry();
+  readonly governorates = defineRiviniaQuery({
+    load: (key: readonly [string, string]) => this.http.get<unknown>('/api/governorates', {
+      params: { tenant: key[0], locale: key[1] },
+    }),
+    retention: { staleTime: 60_000, gcTime: 300_000 },
+  });
+
+  clearIdentity() {
+    this.registry.clear();
+  }
+}
+
+class GovernorateReader {
+  private readonly service = inject(ReferenceDataService);
+  readonly handle = this.service.registry.acquire(this.service.governorates, ['tenant-id', 'ar']);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.handle.release());
+  }
+
+  load() {
+    return this.handle.fetch();
+  }
+}
+```
+
+`fetch()` joins an identical pending generation, or starts fresh work unless explicit retention permits a fresh hit. `refresh()` supersedes pending work even within a full capacity slot. `invalidate()` cancels and clears without refetching. `release()` permanently detaches that handle; final release aborts pending work. Successful inactive entries are retained only with explicit positive `gcTime`. Defaults: 128 entries, 16 concurrent generations (clamped to entry limit), 256 observers. Capacity failure never evicts active entries. No automatic background refetch, stale timers, persistent storage, or implicit mutation invalidation. No request or timer is activated by SSR. Use native `httpResource` for SSR reads.
+
+Use explicit opaque scope identifiers, not credentials, and clear the registry when identity or permissions change. Sharing is not an authorization boundary. Retention limits count resources, not payload bytes. Native browser/proxy/interceptor caching is independent. Payloads are held by reference; treat them as immutable. Query state settles in a promise microtask. `QUERY` is a separate native HTTP verb.
 
 ## URLs and migration
 
