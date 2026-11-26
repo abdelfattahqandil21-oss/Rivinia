@@ -1,98 +1,69 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/rivinia-abstract-mark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/rivinia-abstract-mark-light.svg" />
-    <img src="./assets/rivinia-abstract-mark-light.svg" alt="Rivinia" width="390" />
-  </picture>
-</p>
+# Rivinia — Angular libraries
 
-# Rivinia
+**Build your Angular UI one small piece at a time.** Rivinia provides reusable behavior and optional ready-made controls for menus, forms, tables, dates, notifications, localization, and common application setup.
 
-Rivinia is a workspace of Angular libraries for application infrastructure and
-reusable UI behavior. The eleven packages below release together as one
-synchronized `1.x` line (group `rivinia-1.0`). Install and configure only the
-package your application needs; each package README is the detailed consumer
-reference for its public API.
+> **V2 release status (source snapshot `0f3c63e`, 2026-11-23):** Eleven packages have source manifest version `2.0.0-alpha.1`. `@rivinia/forms` is a twelfth experimental source project at `0.0.0` with `private: true` and is not in the synchronized release group. **This repository documentation is a V2 candidate; it does not mean V2 is published on npm.** Plain `npm install @rivinia/...` can install V1 until an approved V2 publication.
 
-Published packages target Angular 22. All eleven packages are currently published at `1.0.4` on npm (registry checked
-on 2026-11-07). “Workspace” shows each package manifest version; `Latest on npm` shows the registry version.
+## Choose a library
 
-## Start here (humans)
+| Package | What it helps you do | Workspace | Status in this source |
+| --- | --- | --- | --- |
+| [`@rivinia/popup`](./projects/popup/README.md) | Position and dismiss floating panels | 2.0.0-alpha.1 | V2 candidate · release gate signed off |
+| [`@rivinia/theme`](./projects/theme/README.md) | Share CSS colors, spacing, and theme mode | 2.0.0-alpha.1 | V2 candidate · release gate signed off |
+| [`@rivinia/env`](./projects/env/README.md) | Set up Angular environment files once | 2.0.0-alpha.1 | V2 candidate · release gate signed off |
+| [`@rivinia/http`](./projects/http/README.md) | Send typed Angular HTTP requests | 2.0.0-alpha.1 | V2 candidate · release gate signed off |
+| [`@rivinia/i18n`](./projects/i18n/README.md) | Translate text and manage RTL languages | 2.0.0-alpha.1 | V2 candidate · partial approval only |
+| [`@rivinia/select`](./projects/select/README.md) | Search and choose one or more values | 2.0.0-alpha.1 | V2 candidate · baseline verified, sign-off pending |
+| [`@rivinia/menu`](./projects/menu/README.md) | Build keyboard-friendly action menus | 2.0.0-alpha.1 | V2 candidate · sign-off pending |
+| [`@rivinia/datepicker`](./projects/datepicker/README.md) | Pick dates and times | 2.0.0-alpha.1 | V2 candidate · sign-off pending |
+| [`@rivinia/modal`](./projects/modal/README.md) | Open dialogs with optional typed results | 2.0.0-alpha.1 | V2 candidate · sign-off pending |
+| [`@rivinia/toast`](./projects/toast/README.md) | Show notifications and actions | 2.0.0-alpha.1 | V2 candidate · sign-off pending |
+| [`@rivinia/table`](./projects/table/README.md) | Display and manage data grids | 2.0.0-alpha.1 | V2 candidate · sign-off pending |
+| [`@rivinia/forms`](./projects/forms/README.md) | Native-first form inputs and controls | 0.0.0 | **Private experiment, not release-ready** |
+## Beginner — use your first Rivinia control
 
-New contributors: see [Contributing](./CONTRIBUTING.md) for setup and the usual
-checks. For package documentation, engineering policy, and historical records,
-use the [documentation map](./docs/README.md). To report a vulnerability, see
-[Security](./SECURITY.md).
+1. Create an Angular 22 application with the Angular CLI.
+2. Open the README of the library you need.
+3. Follow its **Before you start**, **Install**, and **Beginner** sections.
+4. Copy the Angular component example. Add its provider or global CSS only if required.
+5. Run your application and verify behavior with keyboard and mouse.
 
-## Packages
+**Example:** Need a simple dropdown? Go to [Select → your first example](projects/select/README.md#beginner--your-first-example). Need only a color system? Start with [Theme](projects/theme/README.md).
 
-The workspace column shows each package manifest version. `Latest on npm` is the
-version published to the registry.
+## Intermediate — combine libraries
 
-| Package                                                  | Latest on npm                                              | Workspace | `ng add` | Use it for                                                                                      |
-| -------------------------------------------------------- | ---------------------------------------------------------- | --------- | -------- | ----------------------------------------------------------------------------------------------- |
-| [`@rivinia/http`](./projects/http/README.md)             | [1.0.4](https://www.npmjs.com/package/@rivinia/http)       | 2.0.0-alpha.1 | Yes      | Typed `HttpClient` methods, response-envelope unwrapping, and `httpResource` integration.       |
-| [`@rivinia/toast`](./projects/toast/README.md)           | [1.0.4](https://www.npmjs.com/package/@rivinia/toast)      | 2.0.0-alpha.1 | Yes      | A headless signal-based notification queue with timers and actions.                             |
-| [`@rivinia/modal`](./projects/modal/README.md)           | [1.0.4](https://www.npmjs.com/package/@rivinia/modal)      | 2.0.0-alpha.1 | Yes      | Headless modal coordination, stacking/queuing, and typed results.                               |
-| [`@rivinia/i18n`](./projects/i18n/README.md)             | [1.0.4](https://www.npmjs.com/package/@rivinia/i18n)      | 2.0.0-alpha.1 | Yes      | Language state, direction, SSR-safe loaders, ICU plurals, and typed keys.                       |
-| [`@rivinia/env`](./projects/env/README.md)               | [1.0.4](https://www.npmjs.com/package/@rivinia/env)        | 2.0.0-alpha.1 | Yes      | Typed application environment configuration (dev/staging/prod).                                 |
-| [`@rivinia/menu`](./projects/menu/README.md)             | [1.0.4](https://www.npmjs.com/package/@rivinia/menu)       | 2.0.0-alpha.1 | No       | Headless menu behavior, keyboard navigation, and its optional ready-made UI.                    |
-| [`@rivinia/popup`](./projects/popup/README.md)           | [1.0.4](https://www.npmjs.com/package/@rivinia/popup)      | 2.0.0-alpha.1 | No       | Internal headless positioning and dismissal mechanics shared by Rivinia popups.                 |
-| [`@rivinia/select`](./projects/select/README.md)         | [1.0.4](https://www.npmjs.com/package/@rivinia/select)     | 2.0.0-alpha.1 | No       | Headless single/multi selection, search filtering, and optional UI at `@rivinia/select/ui`.     |
-| [`@rivinia/theme`](./projects/theme/README.md)           | [1.0.4](https://www.npmjs.com/package/@rivinia/theme)      | 2.0.0-alpha.1 | No       | Shared design tokens for Rivinia component colors, shapes, and typography.                      |
-| [`@rivinia/datepicker`](./projects/datepicker/README.md) | [1.0.4](https://www.npmjs.com/package/@rivinia/datepicker) | 2.0.0-alpha.1 | No       | Headless Gregorian date/time picker: month grid, time zones and DST, keyboard navigation, RTL.  |
-| [`@rivinia/table`](./projects/table/README.md)           | [1.0.4](https://www.npmjs.com/package/@rivinia/table)      | 2.0.0-alpha.1 | No       | Headless table: typed columns, sorting, filtering, pagination, selection, and row/column spans. |
+The packages are modular. Use only the features you need:
 
-The `i18n-e2e` and `menu-e2e` projects are test harness applications that
-serve the Playwright suites; they are not packages and are never published.
-`pnpm check:docs` fails when a package is missing from this table or when the
-version column drifts from its manifest.
+- The ready-made Select and Menu use `@rivinia/popup` as a runtime dependency.
+- `@rivinia/theme` is a shared CSS contract. The component libraries have their own fallbacks.
+- `@rivinia/i18n/ui` provides a two-language toggle. `@rivinia/i18n/select` has an optional peer relationship with Select and is pending V2 sign-off.
+- `@rivinia/forms` is **not** part of the eleven-member synchronized release group yet.
 
-For architecture, feature specifications, testing, release workflows, and
-historical reports, start at the [documentation map](./docs/README.md).
+## Advanced — work with headless APIs
 
-## Install and configure
+Several libraries separate a core/headless controller from `/ui` components. The entry points are listed in their package READMEs and `src/public-api.ts` files. The main purpose of this separation is to let you supply your own markup without importing an optional ready-made component.
 
-Install only the package(s) you plan to use. For example:
+## Deep — development and pre-release verification
 
-```bash
-npm install @rivinia/http
-ng add @rivinia/http
-```
-
-`ng add` applies that package's documented project setup. For packages without
-an `ng add` schematic, follow the manual setup in that package's README.
-Package-specific guides cover imports, providers, options, value types, and
-common behavior.
-
-## Work in this repository
-
-This monorepo uses pnpm. From its root:
+**This is a pnpm workspace.** From the repository root, install dependencies and inspect an individual package:
 
 ```bash
 pnpm install
-pnpm build:http
-pnpm exec ng test http --watch=false
-pnpm check:docs
+pnpm exec ng build select
+pnpm exec ng test select --watch=false
+pnpm run check:docs
+pnpm run check:governance
 ```
 
-Build aliases exist for http, toast, i18n, modal, env, menu, select, theme, and
-datepicker. Table has no alias; build it with `pnpm exec ng build table`.
-HTTP, toast, modal, i18n, and env builds also compile their `ng add`
-schematics; `pnpm test:schematics` runs those suites. Run Angular package unit
-tests with `pnpm exec ng test <project-name> --watch=false`, for example
-`pnpm exec ng test select --watch=false`. Theme uses `pnpm test:theme`.
-The browser suites build first:
-`npx ng build i18n && npx ng build i18n-e2e --configuration csr`, then
-`npx playwright test --config e2e/configs/i18n.config.ts`.
+For an unpublished V2 consumer, build the required packages, inspect the `dist/<package>` contents, create npm tarballs, and install the tarballs into a **fresh Angular 22 application**. Do not treat the source build, symlinked workspace, or currently published V1 npm version as proof that a V2 consumer install works.
 
-See [Contributors](./CONTRIBUTORS.md) for acknowledgments.
+## Release policy
 
-## Release safety
+- The `release-groups.json` source presently defines **eleven** synchronized packages under the historical ID `rivinia-1.0`. Group admission of Forms requires a separately approved change, including its private flag, version, peer ranges, packaging, and consumer tests.
+- Per-library `READY_FOR_DEPLOY` is **not** permission to publish. Final synchronized release tests and explicit owner approval are still required.
+- Review and approve package versions and internal dependency ranges before tagging, merging, or publishing. No version bump is performed by documentation work.
+- Read [Release gates](docs/engineering/release-v2/RELEASE-2-CHECKLIST.md), [Readiness tracker](docs/engineering/LIBRARY-READINESS.md), and [Versioning policy](docs/engineering/VERSIONING.md).
 
-Building a workspace package is not the same as publishing it. Do not publish
-without confirming the package name, version, access, and inspected tarball;
-follow the release gates in [`AGENTS.md`](./AGENTS.md) and the decisions in
-[`docs/decisions/README.md`](./docs/decisions/README.md); the stable entry point is
-[`docs/DECISIONS.md`](./docs/DECISIONS.md). Releases are tagged on `main` as
-`<package>/v<semver>` (for example `i18n/v1.0.4`); tags are immutable.
+## Support and contribution
+
+[Contributing](CONTRIBUTING.md) · [Documentation map](docs/README.md) · [Security policy](SECURITY.md) · [License](LICENSE)

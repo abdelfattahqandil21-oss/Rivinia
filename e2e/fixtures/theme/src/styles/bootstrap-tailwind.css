@@ -1,4 +1,0 @@
-@import 'bootstrap/dist/css/bootstrap.css';
-@import 'tailwindcss' source('..');
-@import '../../../../../dist/theme/styles/bootstrap.css';
-@reference '../../../../../dist/theme/styles/tailwind.css';

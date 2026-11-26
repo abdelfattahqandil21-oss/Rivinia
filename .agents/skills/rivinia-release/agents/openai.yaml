@@ -1,6 +1,0 @@
-interface:
-  display_name: "Rivinia release"
-  short_description: "Verify and release Rivinia packages"
-
-policy:
-  allow_implicit_invocation: false
