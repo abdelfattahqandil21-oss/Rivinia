@@ -13,3 +13,29 @@ it('uses immediate commit without a browser and refuses disposed motion', async 
   expect(controller.mode()).toBe('dark');
   controller.dispose();
 });
+
+it('rejects a foreign document controller without committing its mode', async () => {
+  const foreign = document.implementation.createHTMLDocument('foreign');
+  const controller = new RiviniaThemeController(foreign, false, { target: 'document' });
+  const motion = new RiviniaThemeMotion(document, false);
+  try {
+    expect(await motion.run(controller, 'dark')).toBe('failed');
+    expect(controller.mode()).toBe('light');
+    expect(foreign.documentElement.getAttribute('data-rv-theme')).toBe('light');
+  } finally {
+    motion.dispose();
+    controller.dispose();
+  }
+});
+
+it('rejects a disposed controller without committing', async () => {
+  const controller = new RiviniaThemeController(document, false);
+  controller.dispose();
+  const motion = new RiviniaThemeMotion(document, false);
+  try {
+    expect(await motion.run(controller, 'dark')).toBe('failed');
+    expect(controller.mode()).toBe('light');
+  } finally {
+    motion.dispose();
+  }
+});

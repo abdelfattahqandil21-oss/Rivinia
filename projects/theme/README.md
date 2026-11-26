@@ -37,7 +37,7 @@ specific scope. Unlayered declarations win over layered defaults on the same
 element. Recheck on-primary and other contrast pairs after changing colors.
 Components own their CSS and keep standalone fallbacks.
 
-The adapters, schematic and optional Angular runtime are subsequent slices.
+The styling adapters, schematic and optional Angular runtime are described below.
 Current build artifacts and prepared checks are not release authorization or
 proof of packed consumer/browser behavior.
 

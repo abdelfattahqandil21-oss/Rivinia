@@ -35,7 +35,8 @@ invalidates it. Used by Motion; no deferred consumer business callbacks are queu
 The native button directive requires an application-supplied accessible label and
 cycles at least two unique modes. Toggle supports single and segmented controls,
 managed or presentational (`managed=false`), size, shape, outline/solid, label and
-optional icon templates. Managed emits after accepted synchronous mode change;
+optional icon templates. Managed requires a controller; without one it disables activation and emits nothing.
+Managed emits after accepted synchronous mode change;
 presentational emits a request without mutation. Segmented mode uses roving tabindex
 and logical arrows, Home/End. Icon templates must not contain interactive controls.
 The application can connect presentational modeChange to Motion explicitly; default
@@ -43,7 +44,10 @@ Toggle never imports or injects Motion. Focus/accessibility and hydration remain
 browser verification obligations. Labels are localizable by the consumer.
 
 `RiviniaThemeMotion.run(controller, mode)` returns applied, superseded, disposed or
-failed. The supplied controller must belong to the same document. One pending
+failed. `canChangeModeIn(document)` checks live controller/document identity and
+rejects a target adopted by another document. Motion rejects a foreign or disposed
+controller and invalid mode with failed before reserving intent or cancelling a
+valid pending operation. One pending
 Rivinia operation per document; a newer operation skips the old snapshot and applies
 immediately. Deferred native callbacks cannot commit after a newer direct mode intent
 or disposal. Unsupported/hidden/reduced-motion contexts apply synchronously. Motion

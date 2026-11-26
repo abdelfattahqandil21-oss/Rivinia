@@ -3,7 +3,7 @@
     <button
       type="button"
       class="rv-theme-option"
-      [disabled]="disabled()"
+      [disabled]="isDisabled()"
       [attr.aria-label]="labels().switchTo + ' ' + labels()[mode]"
       (click)="choose(mode)"
     >
@@ -22,7 +22,7 @@
         [attr.data-rv-mode]="mode"
         [attr.aria-checked]="selected() === mode"
         [attr.tabindex]="tabStop() === mode ? 0 : -1"
-        [disabled]="disabled()"
+        [disabled]="isDisabled()"
         (click)="choose(mode)"
       >
         <ng-container [ngTemplateOutlet]="iconFor(mode) ?? null" />

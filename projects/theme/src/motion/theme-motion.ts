@@ -6,7 +6,7 @@ import {
   makeEnvironmentProviders,
   type EnvironmentProviders,
 } from '@angular/core';
-import { type RiviniaThemeController, type ThemeMode } from '@rivinia/theme/headless';
+import { isThemeMode, type RiviniaThemeController, type ThemeMode } from '@rivinia/theme/headless';
 
 export type ThemeMotionResult = 'applied' | 'superseded' | 'disposed' | 'failed';
 interface PendingMotion {
@@ -25,6 +25,8 @@ export class RiviniaThemeMotion {
 
   run(controller: RiviniaThemeController, mode: ThemeMode): Promise<ThemeMotionResult> {
     if (this.disposed) return Promise.resolve('disposed');
+    if (!isThemeMode(mode) || !controller.canChangeModeIn(this.document))
+      return Promise.resolve('failed');
     const commit = controller.prepareModeChange(mode);
     const previous = pendingByDocument.get(this.document);
     previous?.cancel();

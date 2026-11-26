@@ -55,6 +55,9 @@ export class RiviniaThemeToggleComponent {
   private readonly manager = computed(() =>
     this.managed() ? (this.controller() ?? this.injected) : null,
   );
+  protected readonly isDisabled = computed(
+    () => this.disabled() || (this.managed() && this.manager() === null),
+  );
   protected readonly selected = computed(() => this.manager()?.mode() ?? this.current());
   protected readonly available = computed(() => [...new Set(this.modes().filter(isThemeMode))]);
   protected readonly next = computed(() => {
@@ -70,13 +73,13 @@ export class RiviniaThemeToggleComponent {
     return this.icons().find((icon) => icon.mode() === mode)?.template;
   }
   protected choose(mode: ThemeMode): void {
-    if (this.disabled() || !this.available().includes(mode) || mode === this.selected()) return;
+    if (this.isDisabled() || !this.available().includes(mode) || mode === this.selected()) return;
     const manager = this.manager();
     if (manager && !manager.setMode(mode)) return;
     this.modeChange.emit(mode);
   }
   protected handleKeys(event: KeyboardEvent): void {
-    if (this.disabled() || event.defaultPrevented) return;
+    if (this.isDisabled() || event.defaultPrevented) return;
     const target = event.currentTarget;
     const view = this.document.defaultView;
     if (!view || !(target instanceof view.HTMLButtonElement)) return;

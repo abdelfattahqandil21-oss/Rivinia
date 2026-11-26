@@ -6,36 +6,46 @@
 .rv-language-toggle__button {
   display: inline-flex;
   align-items: center;
-  gap: var(--rv-i18n-toggle-gap, 0.5rem);
-  padding: var(--rv-i18n-toggle-padding, 0.5rem 0.75rem);
+  gap: var(--rv-i18n-toggle-gap, var(--rv-control-gap, 0.5rem));
+  padding: var(
+    --rv-i18n-toggle-padding,
+    var(--rv-control-padding-block, 0.5rem) var(--rv-control-padding-inline, 0.75rem)
+  );
   max-inline-size: 100%;
-  min-block-size: 2.5rem;
+  box-sizing: border-box;
+  min-block-size: var(--rv-i18n-toggle-height, var(--rv-control-height-md, 2.5rem));
   font: inherit;
   color: var(--rv-i18n-toggle-fg, var(--rv-color-text, currentColor));
   background-color: var(--rv-i18n-toggle-bg, var(--rv-color-surface, transparent));
   border: 1px solid var(--rv-i18n-toggle-border, var(--rv-color-border, currentColor));
-  border-radius: var(--rv-i18n-toggle-radius, var(--rv-radius-md, 0.5rem));
+  border-radius: var(--rv-i18n-toggle-radius, var(--rv-control-radius, 0.5rem));
   cursor: pointer;
 }
 .rv-language-toggle__button:not([aria-disabled='true']):hover {
   background-color: var(
     --rv-i18n-toggle-hover-bg,
-    color-mix(
-      in srgb,
-      currentColor 8%,
-      var(--rv-i18n-toggle-bg, var(--rv-color-surface, transparent))
+    var(
+      --rv-color-surface-hover,
+      color-mix(
+        in srgb,
+        currentColor 8%,
+        var(--rv-i18n-toggle-bg, var(--rv-color-surface, transparent))
+      )
     )
   );
 }
 .rv-language-toggle__button:focus-visible {
-  outline: var(--rv-i18n-toggle-focus-ring, 2px solid var(--rv-color-focus, currentColor));
-  outline-offset: 2px;
+  outline: var(
+    --rv-i18n-toggle-focus-ring,
+    var(--rv-focus-width, 2px) solid var(--rv-color-focus, currentColor)
+  );
+  outline-offset: var(--rv-i18n-toggle-focus-offset, var(--rv-focus-offset, 2px));
 }
 .rv-language-toggle__button[aria-disabled='true'] {
   cursor: not-allowed;
 }
 .rv-language-toggle__button:disabled {
-  opacity: var(--rv-i18n-toggle-disabled-opacity, 0.55);
+  opacity: var(--rv-i18n-toggle-disabled-opacity, var(--rv-opacity-disabled, 0.55));
 }
 .rv-language-toggle__button[aria-busy='true'] {
   cursor: progress;

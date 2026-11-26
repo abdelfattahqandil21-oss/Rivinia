@@ -109,3 +109,24 @@ for (const [name, symbols] of Object.entries(expected)) {
 console.log(
   'PASS: optional headless (4), toggle (2), motion (2) exports; no motion in headless/toggle entry artifacts',
 );
+
+const semanticNames = new Set(
+  [
+    ...readFileSync(resolve('projects/theme/theme.css'), 'utf8').matchAll(/(--rv-[a-z0-9-]+)\s*:/g),
+  ].map((match) => match[1]),
+);
+for (const [file, prefix] of [
+  ['projects/theme/src/toggle/theme-toggle.component.css', '--rv-theme-toggle-'],
+  ['projects/i18n/src/ui/language-toggle.component.css', '--rv-i18n-toggle-'],
+]) {
+  const css = readFileSync(resolve(file), 'utf8');
+  for (const match of css.matchAll(/var\(\s*(--rv-[a-z0-9-]+)/g)) {
+    const token = match[1];
+    assert.ok(
+      token.startsWith(prefix) || semanticNames.has(token),
+      `${file}: unknown token ${token}`,
+    );
+  }
+  assert.doesNotMatch(css, /!important|::ng-deep/);
+}
+console.log('PASS: theme and i18n UI token references resolve to shared or component namespaces');

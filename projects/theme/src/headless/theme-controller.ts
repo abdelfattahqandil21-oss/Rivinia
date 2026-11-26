@@ -41,7 +41,11 @@ export class RiviniaThemeController {
   private disposed = false;
   private revision = 0;
 
-  constructor(document: Document, browser: boolean, config: ThemeConfig = {}) {
+  constructor(
+    private readonly document: Document,
+    browser: boolean,
+    config: ThemeConfig = {},
+  ) {
     this.target = config.target === 'document' ? document.documentElement : config.target;
     this.view = browser ? document.defaultView : null;
     this.storageKind = config.storage ?? 'none';
@@ -144,13 +148,22 @@ export class RiviniaThemeController {
     }
   }
 
+  /** True only for a live controller associated with this document. */
+  canChangeModeIn(document: Document): boolean {
+    return (
+      !this.disposed &&
+      this.document === document &&
+      (this.target === undefined || this.target.ownerDocument === document)
+    );
+  }
+
   /** Reserve the latest intent. Returned commit is one-shot; stale commits return false. */
   prepareModeChange(mode: ThemeMode): () => boolean {
-    if (this.disposed || !isThemeMode(mode)) return () => false;
+    if (!this.canChangeModeIn(this.document) || !isThemeMode(mode)) return () => false;
     const revision = ++this.revision;
     this.explicit = true;
     return () => {
-      if (this.disposed || revision !== this.revision) return false;
+      if (!this.canChangeModeIn(this.document) || revision !== this.revision) return false;
       this.revision++;
       this.apply(mode, true);
       return true;
