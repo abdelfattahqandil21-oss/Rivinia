@@ -1,0 +1,20 @@
+{
+  "name": "@rivinia/env",
+  "version": "2.0.0-alpha.2",
+  "description": "Typed application environments and safe Angular workspace setup.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
+  "dependencies": {
+    "jsonc-parser": "3.3.1"
+  },
+  "peerDependencies": {
+    "@angular-devkit/schematics": "~22.3.0",
+    "typescript": ">=6.0.0 <6.1.0"
+  },
+  "ng-add": {
+    "save": "devDependencies"
+  }
+}

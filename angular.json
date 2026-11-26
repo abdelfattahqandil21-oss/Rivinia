@@ -78,6 +78,24 @@
           }
         }
       }
+    },
+    "env": {
+      "projectType": "library",
+      "root": "projects/env",
+      "sourceRoot": "projects/env/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/env/tsconfig.lib.json",
+            "outputPath": "dist/env",
+            "compilationMode": "partial",
+            "deleteOutputPath": true,
+            "assets": ["projects/env/CHANGELOG.md", "projects/env/LICENSE"],
+            "allowedNonPeerDependencies": ["^jsonc-parser$"]
+          }
+        }
+      }
     }
   }
 }
