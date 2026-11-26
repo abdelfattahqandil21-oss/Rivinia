@@ -1,0 +1,1 @@
+pnpm run check:governance && pnpm exec lint-staged

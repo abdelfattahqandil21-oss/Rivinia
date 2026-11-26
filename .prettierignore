@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.angular/
+coverage/
+playwright-report/
+test-results/
+.husky/_/
+pnpm-lock.yaml
+# Existing Markdown uses the documentation convention validator.
+# Markdown reformatting is a separate reviewed migration.
+**/*.md

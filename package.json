@@ -9,7 +9,13 @@
   },
   "scripts": {
     "ng": "ng",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepare": "husky",
+    "lint": "eslint \"projects/**/*.{ts,html}\" \"unit-tests/**/*.ts\" \"e2e/**/*.ts\" --no-error-on-unmatched-pattern --max-warnings=0",
+    "check:governance": "node tooling/governance/check-workspace.mjs",
+    "test:governance": "node --test tooling/governance/check-workspace.test.mjs",
+    "test:lint": "node tooling/eslint/probe.mjs",
+    "verify:static": "pnpm run check:governance && pnpm run test:governance && pnpm run lint && pnpm run test:lint && pnpm run format:check"
   },
   "dependencies": {
     "@angular/common": "22.3.0",
