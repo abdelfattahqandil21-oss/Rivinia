@@ -74,3 +74,11 @@ Transform conversion, clipping discovery and real-browser verification remain pe
 - [Focus and scroll contracts](interaction/contracts.md)
 
 These opt-in mechanisms have restricted geometry and interaction contracts. Real-browser verification and domain integration remain pending.
+
+## C06 collections and C07 operations/environment
+
+- [Collection registry and typeahead](collections/registry-typeahead-contract.md)
+- [Latest-operation ownership](operations/latest-operation-contract.md)
+- [Media query observation](environment/media-query-contract.md)
+
+Consumer integration and runtime verification remain pending. No storage, virtualization, HTTP orchestration or breakpoint policy is admitted by this slice.

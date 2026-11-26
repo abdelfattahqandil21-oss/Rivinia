@@ -45,3 +45,20 @@ export type { FixedPositionOptions, FixedPositionHandle } from './lib/platform/f
 export { resolveClippingBounds } from './lib/platform/coordinate-context';
 export { focusFirstEligible } from './lib/interaction/focus';
 export { acquireScrollLock, revealInScrollContainer } from './lib/interaction/scroll';
+export { createCollectionRegistry } from './lib/collections/collection-registry';
+export type {
+  CollectionEntry,
+  CollectionRegistration,
+  CollectionRegistry,
+} from './lib/collections/collection-registry';
+export { resolveTypeahead } from './lib/collections/resolve-typeahead';
+export type {
+  TypeaheadItem,
+  TypeaheadState,
+  TypeaheadOptions,
+  TypeaheadResult,
+} from './lib/collections/resolve-typeahead';
+export { createLatestOperation } from './lib/operations/latest-operation';
+export type { OperationHandle, LatestOperation } from './lib/operations/latest-operation';
+export { observeMediaQuery } from './lib/environment/media-query';
+export type { MediaQueryHandle } from './lib/environment/media-query';
