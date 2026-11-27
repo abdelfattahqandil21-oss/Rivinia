@@ -1,0 +1,76 @@
+@if (field.current(); as control) {
+  <div class="rv-select-actions">
+    <input
+      #origin
+      class="rv-select-search"
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      aria-autocomplete="list"
+      [attr.aria-label]="label()"
+      [attr.aria-required]="required()"
+      [attr.aria-invalid]="invalid()"
+      [disabled]="disabled()"
+      [readOnly]="readonly()"
+      [attr.aria-expanded]="ready()"
+      [attr.aria-controls]="ready() ? listId() : null"
+      [attr.aria-activedescendant]="ready() ? list()?.activeDescendant() : null"
+      [placeholder]="placeholder()"
+      [value]="control.opened() ? control.query() : control.selected().length ? summary() : ''"
+      (click)="open()"
+      (input)="onSearch($event)"
+      (compositionstart)="compositionStart()"
+      (compositionend)="compositionEnd($event)"
+      (keydown)="inputKey($event)"
+    />
+    @if (clearable()) {
+      <button
+        type="button"
+        class="rv-select-clear"
+        [disabled]="disabled() || readonly()"
+        (click)="clear()"
+      >
+        {{ clearLabel() }}
+      </button>
+    }
+  </div>
+  <div #panel class="rv-select-panel" popover="manual">
+    @if (control.opened()) {
+      <div
+        class="rv-select-list"
+        [rvListbox]="control"
+        [listboxId]="listId()"
+        [label]="label()"
+        [required]="required()"
+        [invalid]="invalid()"
+        [pending]="pending()"
+        [focusable]="false"
+        #list="rvListbox"
+        (picked)="onPick()"
+      >
+        @for (option of control.visibleOptions(); track option.key) {
+          <div
+            class="rv-select-option"
+            [rvListboxOption]="option.key"
+            [controller]="control"
+            [listboxId]="listId()"
+            [disabled]="option.disabled ?? false"
+            (picked)="onPick()"
+          >
+            <span>{{ option.label }}</span>
+            @if (control.isSelected(option.key)) {
+              <span aria-hidden="true">✓</span>
+            }
+          </div>
+        }
+      </div>
+      <div class="rv-select-status" role="status">
+        @if (pending()) {
+          {{ loadingLabel() }}
+        } @else if (control.visibleOptions().length === 0) {
+          {{ control.query() ? noResultsLabel() : emptyLabel() }}
+        }
+      </div>
+    }
+  </div>
+}

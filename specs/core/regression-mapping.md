@@ -2,7 +2,9 @@
 
 Status: IMPLEMENTED / TEST_PREPARED for admitted Core slices; regression obligations open.
 
-Current baseline: `3b6e710b8402325680ac4418eec3e44f8dbd3dc4`.
+Original regression inventory baseline: `3b6e710b8402325680ac4418eec3e44f8dbd3dc4`.
+Current design review HEAD is 72cf495a3c5397807305dd3d4135dd00f5272ae5. The earlier 60142c7 baseline in the Core index refers to earlier static gates. Both it and 3b6e710 are verified ancestors of HEAD. C10A is 56bb33f and C10B is 72cf495. Element Visibility is uncommitted over C10B.
+
 Historical baseline: `0f3c63eb447027cbfd1fd0add1a13ae43fda2d78` (historical working tree includes documentation changes; not a pristine checkout).
 Input snapshot SHA256: `c5f32f0f9c90d8cced5ef3576b4d9a5d901e27d7a7ac45ecbac9b7b5c0e0267e`.
 
@@ -17,7 +19,7 @@ Current unit destinations named by short stem refer to `unit-tests/core/<stem>.s
 | ID | Evidence and required disposition | Gate |
 | --- | --- | --- |
 | R01 | Core calibrated positioning supports independent two-dimensional translate and positive scale. C10B passed scoped unit and real-browser verification, including nested transforms and unsupported geometry rejection. Persistent regression coverage and UI consumer integration remain required. Automatic transformed clipping remains unsupported. | Before UI overlay admission |
-| R02 | Hidden/fully clipped anchor: old connection suite asserts partial visibility then full clipping, inline visibility, ancestor class and hidden attribute. Current positioning only computes bounds; DOM adapter watches child-list detach, not CSS visibility. Add scoped observation + visibility mechanism or explicit consumer composition; preserve no auto-reopen. | Before Select/Menu/Datepicker integration |
+| R02 | Hidden/fully clipped anchor: old connection suite asserts partial visibility then full clipping, inline visibility, ancestor class and hidden attribute. Current positioning only computes bounds; DOM adapter watches child-list detach, not CSS visibility. The uncommitted [visibility candidate](platform/element-visibility-contract.md) now supplies scoped observation. R02 remains BLOCKED pending contract and export approval, transformed-clipping policy and persistent consumer verification. | Before Select/Menu/Datepicker integration |
 | R03 | Core automatic direction mechanism implemented and scoped runtime-verified in C10A. Origin, ancestor, document root, body, open Shadow DOM and slot notifications passed. Persistent browser coverage and actual i18n/overlay consumer integration remain required. | Before i18n + overlay integration |
 | R04 | Sibling outside resolution: current coordinator picks latest candidate in root then returns null if path is within it; clicking newest sibling can leave older sibling open. Historical test only clicks older child; test both orders and define group policy before migration. | Before nested Menu/Select integration |
 | R05 | Pointer timing: historical mouse/pen pointerdown vs current stable pointerup for all primary pointers. Preserve non-stealing focus, deliberate drag policy and action order. Requires explicit consumer design approval, not silent removal. | Before UI overlay admission |
@@ -65,6 +67,10 @@ See [coordinate contract](platform/coordinate-contract.md).
 R01 Core mechanism verification passed within the admitted calibrated
 positioning scope. Persistent browser coverage and consumer integration
 remain open. Transformed clipping is not admitted by this change.
+
+### R02 — Element Visibility candidate
+
+See the [proposed contract](platform/element-visibility-contract.md) for reported 20/20 dedicated units, 143/143 full Core units, successful build and static verification, and 36/36 scoped browser cases. WebKit native intersection width was 0.5 with zero independently measured overlap in the transformed-clipping discrepancy. This does not establish support for transformed clipping or approval of the worktree export.
 
 ## Case-level mapping
 

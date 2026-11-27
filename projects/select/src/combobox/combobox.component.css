@@ -1,0 +1,103 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  font: inherit;
+  color: var(--rv-select-fg, var(--rv-color-text, currentColor));
+}
+.rv-select-list {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-block-size: var(--rv-select-list-max-height, 16rem);
+  overflow: auto;
+  padding: 0.25rem;
+  outline-offset: -2px;
+}
+.rv-select-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--rv-control-height-md, 2.5rem);
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--rv-radius-sm, 0.25rem);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rv-select-option[data-active] {
+  outline: 2px solid var(--rv-color-focus-ring, currentColor);
+  outline-offset: -2px;
+}
+.rv-select-option[aria-selected='true'] {
+  background: var(
+    --rv-select-selected-bg,
+    var(--rv-color-surface-selected, color-mix(in srgb, currentColor 12%, transparent))
+  );
+}
+.rv-select-option[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+.rv-select-option span:first-child {
+  flex: 1;
+  min-inline-size: 0;
+}
+.rv-select-status {
+  padding: 0.375rem 0.625rem;
+  font-size: 0.875em;
+}
+.rv-select-actions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+.rv-select-trigger,
+.rv-select-search,
+.rv-select-clear {
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--rv-select-border, var(--rv-color-border, currentColor));
+  border-radius: var(--rv-select-radius, var(--rv-control-radius, 0.5rem));
+  background: var(--rv-select-bg, var(--rv-color-surface, Canvas));
+  min-block-size: var(--rv-control-height-md, 2.5rem);
+  padding: 0.375rem 0.625rem;
+}
+.rv-select-trigger,
+.rv-select-search {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.rv-select-trigger {
+  display: flex;
+  justify-content: space-between;
+  text-align: start;
+  gap: 0.5rem;
+}
+.rv-select-panel {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0.25rem;
+  inline-size: max-content;
+  min-inline-size: min(12rem, calc(100vw - 16px));
+  max-inline-size: calc(100vw - 16px);
+  max-block-size: calc(100dvh - 16px);
+  overflow: auto;
+  background: var(--rv-select-bg, var(--rv-color-surface, Canvas));
+  color: var(--rv-select-fg, var(--rv-color-text, CanvasText));
+  border: 1px solid var(--rv-select-border, var(--rv-color-border, currentColor));
+  border-radius: var(--rv-select-radius, var(--rv-control-radius, 0.5rem));
+  box-shadow: var(--rv-select-shadow, var(--rv-shadow-md, 0 6px 20px #0002));
+}
+.rv-select-panel .rv-select-list {
+  max-block-size: min(var(--rv-select-list-max-height, 16rem), 45dvh);
+}
+:where(button, input, [role='listbox']):focus-visible {
+  outline: 2px solid var(--rv-color-focus-ring, currentColor);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .rv-select-option[aria-selected='true'] {
+    outline: 1px solid Highlight;
+  }
+}

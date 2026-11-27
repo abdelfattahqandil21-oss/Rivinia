@@ -24,6 +24,24 @@
         }
       }
     },
+    "select": {
+      "projectType": "library",
+      "root": "projects/select",
+      "sourceRoot": "projects/select/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/select/tsconfig.lib.json",
+            "outputPath": "dist/select",
+            "compilationMode": "partial",
+            "deleteOutputPath": true,
+            "allowedNonPeerDependencies": ["^@rivinia/core$"],
+            "assets": ["projects/select/CHANGELOG.md"]
+          }
+        }
+      }
+    },
     "http": {
       "projectType": "library",
       "root": "projects/http",
@@ -111,6 +129,50 @@
             "assets": ["projects/env/CHANGELOG.md", "projects/env/LICENSE"],
             "allowedNonPeerDependencies": ["^jsonc-parser$"]
           }
+        }
+      }
+    },
+    "select-consumer-e2e": {
+      "projectType": "application",
+      "root": "e2e/select-consumer",
+      "sourceRoot": "e2e/select-consumer/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/e2e/select-consumer",
+            "index": "e2e/select-consumer/src/index.html",
+            "browser": "e2e/select-consumer/src/main.ts",
+            "polyfills": [],
+            "tsConfig": "e2e/select-consumer/tsconfig.app.json",
+            "assets": [],
+            "styles": ["e2e/select-consumer/src/styles.css"],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "optimization": true,
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "development": {
+              "buildTarget": "select-consumer-e2e:build:development"
+            },
+            "production": {
+              "buildTarget": "select-consumer-e2e:build:production"
+            }
+          },
+          "defaultConfiguration": "development"
         }
       }
     }

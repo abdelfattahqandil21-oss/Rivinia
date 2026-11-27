@@ -1,0 +1,32 @@
+{
+  "name": "@rivinia/select",
+  "version": "2.0.0-alpha.2",
+  "description": "Owner-scoped selection, listbox and combobox behavior for Angular.",
+  "license": "MIT",
+  "sideEffects": false,
+  "dependencies": {
+    "@rivinia/core": "2.0.0-alpha.2",
+    "tslib": "^2.8.1"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0"
+  },
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./headless": "./src/headless/public-api.ts",
+    "./list": "./src/list/public-api.ts",
+    "./overlay": "./src/overlay/public-api.ts",
+    "./ui": "./src/ui/public-api.ts",
+    "./combobox": "./src/combobox/public-api.ts",
+    "./data": "./src/data/public-api.ts",
+    "./history": "./src/history/public-api.ts",
+    "./tree": "./src/tree/public-api.ts"
+  },
+  "peerDependenciesMeta": {
+    "@angular/forms": {
+      "optional": true
+    }
+  }
+}

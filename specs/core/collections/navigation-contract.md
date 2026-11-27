@@ -37,3 +37,12 @@ Navigation returns a candidate active identity without committing selection, act
 Keyboard mapping, selection, registration, typeahead, matching, pagination and virtualization are separate contracts. Registration and reconciliation require their own final design.
 
 See [collection requirements](README.md).
+
+## Indexed navigation candidate
+
+`createNavigationIndex(items)` validates and captures the supplied order once.
+It exposes `resolve(activeKey, direction, wrap)` with the same semantics as
+`resolveNavigation`. A new immutable collection requires a new index.
+Construction is O(n), lookup by key is expected O(1), and movement uses
+O(log n) binary search in the eligible positions. The index is owner-scoped.
+No runtime verification is claimed by this amendment.

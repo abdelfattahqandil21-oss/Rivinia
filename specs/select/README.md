@@ -22,19 +22,32 @@ workflows, persistence, and backend policy.
 
 See [Core specifications](../core/README.md).
 
-## Historical evidence
+## Design review
 
-Baseline: 0f3c63eb447027cbfd1fd0add1a13ae43fda2d78
+The existing requirement IDs below are the review baseline. The specification remains **PROPOSED**. Detailed behavior and defaults in the linked design are proposals. Decisions marked **BLOCKED** lack an approved contract or sufficient evidence.
 
-- `projects/select/src/lib/select-controller.ts`
-- `projects/select/src/lib/services/rivinia-select.ts`
-- `projects/select/headless/src/select-directives.ts`
-- `projects/select/ui/src/lib/components/popup/select-popup.ts`
-- `projects/select/ui/src/lib/components/select/select-panel.ts`
+| Document | Responsibility |
+| --- | --- |
+| [Architecture and API decisions](architecture-design.md) | Ownership, dependencies, naming, visibility and approval gates |
+| [Historical audit](historical-audit.md) | Archived behavior and disposition |
+| [Core capability audit](core-capability-audit.md) | Actual APIs, limits, evidence and integration gaps |
+| [Selection and collection](selection-contract.md) | Values, identity, registration and reconciliation |
+| [Search and loading](search-and-loading-contract.md) | Query lifecycle, remote data and pagination |
+| [Interaction and accessibility](interaction-contract.md) | Patterns, keyboard, focus, RTL and virtualization |
+| [Forms](forms-integration.md) | Angular compatibility and one value owner |
+| [Overlay](overlay-integration.md) | Lifecycle and R01–R09 integration gates |
+| [Regression and verification](regression-mapping.md) | Historical coverage, acceptance and validation |
 
-Paths are relative to the historical reference.
-Existence of these paths does not constitute
-complete regression classification.
+## Requirement ID glossary
+
+| Group | Meaning |
+| --- | --- |
+| SEL | Committed selection, identity and mutations |
+| SRCH | Search sessions, remote authority and loading |
+| COMBO | Editable and composite interaction, IME and accessibility |
+| HIST | Optional recent selections, pinning and search history |
+| UI | Presentation, adaptation and feature isolation |
+| LIFE | Ownership, dismissal and disabled transitions |
 
 ## Requirements
 
@@ -138,7 +151,7 @@ complete regression classification.
 
 **Requirement:** Selection mode, interaction model, collection renderer and presentation host MUST remain independently configurable where supported.
 
-**Acceptance:** Reuse selection behavior in supported dropdown, inline and modal-style presentations.
+**Acceptance:** Reuse selection behavior across each admitted presentation. Inline is the first proposed host. Floating hosts are gated. Modal-style and other hosts require separate admission.
 
 ### SELECT-UI-002: Panel layout
 
@@ -177,23 +190,13 @@ complete regression classification.
 **Acceptance:** Disabling an open control prevents unintended subsequent selection.
 
 
-## Pending design decisions
-
-
-Finalize selection value contracts, commit/apply semantics,
-search persistence options, remote-loading integration,
-history APIs, supported renderer and host combinations,
-template contracts, accessibility patterns, and entry points.
-
-Tree, table, grid, fullscreen and bottom-sheet presentations
-require individual accessibility and bundle admission review.
-
-
 ## Implementation gate
 
-Approve exact public contracts, defaults, dependencies,
-lifecycle semantics, and entry points before implementation.
+The [decision register](architecture-design.md#owner-decisions) records the approvals and evidence needed before Build. R04 and R05 block overlay integration. Optional history, renderer and host combinations require explicit admission.
 
-Prepare acceptance tests during Build.
+Prepare acceptance tests during Build and run the unified campaign during Test. See [verification status](regression-mapping.md#verification-status).
 
-No runtime acceptance tests have been executed.
+## Implementation candidate
+
+See [implementation candidate](implementation-candidate.md) for the proposed
+public entry points, concrete defaults, and outstanding verification boundaries.

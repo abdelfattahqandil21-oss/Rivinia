@@ -73,6 +73,10 @@ Keep preferred placement, resolved placement, available space,
 visibility and coordinate transformation as distinct concepts.
 
 
+## Element Visibility
+
+The [R02 candidate contract](element-visibility-contract.md) records the current worktree behavior, scoped evidence and admission limits.
+
 ## Edge cases
 
 

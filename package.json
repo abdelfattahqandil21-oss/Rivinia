@@ -17,8 +17,12 @@
     "test:lint": "node tooling/eslint/probe.mjs",
     "verify:static": "pnpm run check:governance && pnpm run test:governance && pnpm run lint && pnpm run test:lint && pnpm run format:check && pnpm run check:theme:tokens",
     "check:theme:tokens": "node projects/theme/tokens/generate.mjs --check && node projects/theme/tokens/generate-adapters.mjs --check",
+    "build:select": "ng build core && ng build select",
     "build:env": "node tooling/env/build-package.mjs",
-    "check:env:consumer": "node tooling/env/check-consumer.mjs"
+    "check:env:consumer": "node tooling/env/check-consumer.mjs",
+    "e2e:select": "pnpm run build:select && node tooling/select/check-package.mjs && pnpm exec playwright test --config=e2e/select/playwright.config.ts",
+    "e2e:select:diagnostic": "pnpm run build:select && node tooling/select/check-package.mjs && pnpm exec playwright test --config=e2e/select/playwright.diagnostic.config.ts",
+    "e2e:select:visual": "pnpm run build:select && node tooling/select/check-package.mjs && pnpm exec playwright test --config=e2e/select/playwright.visual.config.ts"
   },
   "dependencies": {
     "@angular/common": "22.3.0",

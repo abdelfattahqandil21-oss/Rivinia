@@ -1,0 +1,60 @@
+@if (field.current(); as control) {
+  <div class="rv-select-actions">
+    <span>{{ label() }}</span>
+    @if (clearable()) {
+      <button
+        class="rv-select-clear"
+        type="button"
+        [disabled]="disabled() || readonly()"
+        (click)="clear()"
+      >
+        {{ clearLabel() }}
+      </button>
+    }
+  </div>
+  @if (searchMode() !== 'none') {
+    <input
+      class="rv-select-search"
+      type="search"
+      [attr.aria-label]="searchLabel()"
+      [disabled]="disabled() || readonly()"
+      [value]="control.query()"
+      (input)="onSearch($event)"
+      (compositionstart)="compositionStart()"
+      (compositionend)="compositionEnd($event)"
+      (keydown)="searchKey($event)"
+    />
+  }
+  <div
+    class="rv-select-list"
+    [rvListbox]="control"
+    [listboxId]="listId()"
+    [label]="label()"
+    [required]="required()"
+    [invalid]="invalid()"
+    [pending]="pending()"
+    #list="rvListbox"
+  >
+    @for (option of control.visibleOptions(); track option.key) {
+      <div
+        class="rv-select-option"
+        [rvListboxOption]="option.key"
+        [controller]="control"
+        [listboxId]="listId()"
+        [disabled]="option.disabled ?? false"
+      >
+        <span>{{ option.label }}</span>
+        @if (control.isSelected(option.key)) {
+          <span aria-hidden="true">✓</span>
+        }
+      </div>
+    }
+  </div>
+  <div class="rv-select-status" role="status">
+    @if (pending()) {
+      {{ loadingLabel() }}
+    } @else if (control.visibleOptions().length === 0) {
+      {{ control.query() ? noResultsLabel() : emptyLabel() }}
+    }
+  </div>
+}

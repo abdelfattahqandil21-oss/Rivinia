@@ -1,0 +1,176 @@
+:root {
+  color-scheme: light;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: #172033;
+  background: #f5f7fb;
+  --rv-select-fg: #172033;
+  --rv-color-text: #172033;
+  --rv-select-bg: #ffffff;
+  --rv-color-surface: #ffffff;
+  --rv-select-border: #aab4c4;
+  --rv-color-border: #aab4c4;
+  --rv-color-focus-ring: #2457d6;
+  --rv-select-selected-bg: #e5edff;
+  --rv-color-surface-selected: #e5edff;
+  --rv-select-radius: 0.5rem;
+  --rv-control-radius: 0.5rem;
+  --rv-control-height-md: 2.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app-header {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+  background: #ffffff;
+  border-bottom: 1px solid #dce2ec;
+}
+
+.app-header h1 {
+  margin: 0.2rem 0;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+}
+
+.eyebrow {
+  margin: 0;
+  color: #52627a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.muted {
+  margin: 0;
+  color: #52627a;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #d4dbe7;
+  border-radius: 999px;
+  color: #25324a;
+  text-decoration: none;
+  font-size: 0.86rem;
+}
+
+nav a.active {
+  color: #173f9e;
+  background: #eaf0ff;
+  border-color: #9db5f5;
+}
+
+.app-main {
+  width: min(100% - 2rem, 70rem);
+  margin: 1.5rem auto 4rem;
+}
+
+.fixture {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: #ffffff;
+  border: 1px solid #dce2ec;
+  border-radius: 1rem;
+  box-shadow: 0 8px 28px rgb(24 39 75 / 6%);
+}
+
+.fixture h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.fixture p {
+  margin: 0;
+}
+
+.fixture-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.fixture-section {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #e0e6ef;
+  border-radius: 0.75rem;
+}
+
+.fixture-section h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.debug {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #f2f5fa;
+  color: #34425a;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+}
+
+.fixture button,
+.fixture input {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #aab4c4;
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.fixture button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (max-width: 620px) {
+  .fixture-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-main {
+    width: min(100% - 1rem, 70rem);
+    margin-top: 0.75rem;
+  }
+}

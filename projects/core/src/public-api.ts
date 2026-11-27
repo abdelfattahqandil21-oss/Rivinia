@@ -5,12 +5,13 @@ export { createResourceScope } from './lib/resources/resource-scope';
 export type { ResourceHandle, ResourceScope } from './lib/resources/resource-scope';
 export { createOwnershipTree } from './lib/ownership/ownership-tree';
 export type { OwnershipId, OwnershipNode, OwnershipTree } from './lib/ownership/ownership-tree';
-export { resolveNavigation } from './lib/collections/resolve-navigation';
+export { resolveNavigation, createNavigationIndex } from './lib/collections/resolve-navigation';
 export type {
   CollectionKey,
   NavigationItem,
   NavigationDirection,
   NavigationOptions,
+  NavigationIndex,
 } from './lib/collections/resolve-navigation';
 export { scheduleTimeout, scheduleAnimationFrame } from './lib/resources/scheduling';
 export type { TimeoutScheduler, AnimationFrameScheduler } from './lib/resources/scheduling';
@@ -71,3 +72,10 @@ export type {
   DiagnosticSnapshot,
   DiagnosticTrace,
 } from './lib/diagnostics/diagnostic-trace';
+
+export { observeElementVisibility } from './lib/platform/element-visibility';
+export type {
+  ElementVisibilityState,
+  ElementVisibilityOptions,
+  ElementVisibilityHandle,
+} from './lib/platform/element-visibility';

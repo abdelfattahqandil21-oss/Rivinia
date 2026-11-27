@@ -1,0 +1,157 @@
+@if (field.current(); as control) {
+  <div
+    class="rv-select-field"
+    [attr.data-appearance]="appearance()"
+    [attr.data-label-mode]="labelMode()"
+    [attr.data-has-value]="control.selected().length > 0 ? 'true' : 'false'"
+    [attr.data-open]="control.opened() ? 'true' : 'false'"
+  >
+    <div class="rv-select-control-row">
+      <div class="rv-select-trigger-wrap">
+        <button
+          #origin
+          class="rv-select-trigger"
+          type="button"
+          [disabled]="disabled() || readonly()"
+          [attr.aria-label]="label() + ': ' + summary()"
+          [attr.aria-invalid]="invalid()"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="ready()"
+          [attr.aria-controls]="ready() ? listId() : null"
+          (click)="toggle()"
+          (keydown)="triggerKey($event)"
+        >
+          <span class="rv-select-trigger-value">
+            @if (mode() === 'single' && selectedValueTemplate(); as template) {
+              @if (control.selected().at(0); as selected) {
+                <ng-container
+                  [ngTemplateOutlet]="template"
+                  [ngTemplateOutletContext]="{ $implicit: selected }"
+                />
+              } @else {
+                {{ summary() }}
+              }
+            } @else {
+              {{ summary() }}
+            }
+          </span>
+          <svg class="rv-select-chevron" viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="m5 7.5 5 5 5-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <span class="rv-select-label">{{ label() }}</span>
+      </div>
+
+      @if (clearable()) {
+        <button
+          type="button"
+          class="rv-select-clear"
+          [disabled]="disabled() || readonly()"
+          (click)="clear()"
+        >
+          {{ clearLabel() }}
+        </button>
+      }
+    </div>
+
+    <div #panel class="rv-select-panel" popover="manual">
+      <div class="rv-select-panel-motion">
+        @if (control.opened()) {
+          @if (searchMode() !== 'none') {
+            <div class="rv-select-panel-header">
+              <input
+                #search
+                class="rv-select-search"
+                type="search"
+                [attr.aria-label]="searchLabel()"
+                [value]="control.query()"
+                (input)="onSearch($event)"
+                (compositionstart)="compositionStart()"
+                (compositionend)="compositionEnd($event)"
+                (keydown)="searchKey($event)"
+              />
+            </div>
+          }
+
+          <div class="rv-select-panel-body">
+            <div
+              class="rv-select-list"
+              [rvListbox]="control"
+              [listboxId]="listId()"
+              [label]="label()"
+              [required]="required()"
+              [invalid]="invalid()"
+              [pending]="pending()"
+              [focusable]="true"
+              #list="rvListbox"
+              (picked)="onPick()"
+            >
+              @for (option of control.visibleOptions(); track option.key) {
+                <div
+                  class="rv-select-option"
+                  [attr.data-mode]="mode()"
+                  [attr.aria-label]="option.label"
+                  [rvListboxOption]="option.key"
+                  [controller]="control"
+                  [listboxId]="listId()"
+                  [disabled]="option.disabled ?? false"
+                  (picked)="onPick()"
+                >
+                  <span class="rv-select-option-content">
+                    @if (optionTemplate(); as template) {
+                      <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="{ $implicit: option }"
+                      />
+                    } @else {
+                      <span class="rv-select-option-label">{{ option.label }}</span>
+                    }
+                  </span>
+
+                  @if (mode() === 'multiple') {
+                    <span class="rv-select-option-checkbox" aria-hidden="true"></span>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (pending() || control.visibleOptions().length === 0) {
+              <div class="rv-select-status" role="status">
+                @if (pending()) {
+                  {{ loadingLabel() }}
+                } @else if (control.query()) {
+                  {{ noResultsLabel() }}
+                } @else {
+                  {{ emptyLabel() }}
+                }
+              </div>
+            }
+          </div>
+
+          @if (commitMode() === 'apply') {
+            <div class="rv-select-panel-footer">
+              <button type="button" class="rv-select-action" (click)="close(true)">
+                {{ cancelLabel() }}
+              </button>
+              <button
+                type="button"
+                class="rv-select-action"
+                data-variant="primary"
+                (click)="apply()"
+              >
+                {{ applyLabel() }}
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+}
