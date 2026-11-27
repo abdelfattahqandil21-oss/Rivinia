@@ -62,10 +62,10 @@ describe('formatIcu plural (Arabic — six forms)', () => {
 
 describe('formatIcu select', () => {
   const tpl = '{gender, select, male {He} female {She} other {They}} went';
-  it('matches exact values, falls back to other', () => {
+  it('matches exact values, falls back to other for unknown values, and preserves missing arguments', () => {
     expect(formatIcu(tpl, { gender: 'male' }, 'en')).toBe('He went');
     expect(formatIcu(tpl, { gender: 'x' }, 'en')).toBe('They went');
-    expect(formatIcu(tpl, {}, 'en')).toBe('They went');
+    expect(formatIcu(tpl, {}, 'en')).toBe(tpl);
   });
 });
 
