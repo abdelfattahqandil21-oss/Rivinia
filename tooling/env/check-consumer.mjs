@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { NodeWorkflow } from '@angular-devkit/schematics/tools';
+import { lastValueFrom } from 'rxjs';
 
 const require = createRequire(import.meta.url);
 
@@ -13,7 +23,9 @@ const repository = resolve('.');
 const fixtureRoot = mkdtempSync(join(tmpdir(), 'rivinia-env-consumer-'));
 
 const consumer = join(fixtureRoot, 'env-consumer');
+const angularCliRequire = createRequire(require.resolve('@angular/cli/bin/ng.js'));
 const online = process.argv.includes('--online');
+const freshAdd = process.argv.includes('--fresh-add');
 
 let success = false;
 
@@ -25,6 +37,7 @@ function run(command, args, cwd = consumer) {
       ...process.env,
       CI: 'true',
       NG_CLI_ANALYTICS: 'false',
+      ...(!online && { npm_config_offline: 'true' }),
     },
   });
 }
@@ -72,7 +85,7 @@ function javascriptFingerprints(root) {
   return files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
-try {
+async function checkConsumer() {
   console.log('Fixture:', fixtureRoot);
 
   console.log('=== BUILD AND PACK ENV ===');
@@ -99,25 +112,32 @@ try {
 
   console.log('=== CREATE INDEPENDENT ANGULAR CONSUMER ===');
 
-  run(
-    'pnpm',
-    [
-      'exec',
-      'ng',
-      'new',
-      'env-consumer',
-      '--directory',
-      consumer,
-      '--skip-install',
-      '--skip-git',
-      '--defaults',
-      '--interactive=false',
-      '--ssr=false',
-      '--routing=false',
-      '--style=css',
-      '--package-manager=pnpm',
-    ],
-    repository,
+  // Invoke the workspace generator directly because the workspace-local CLI
+  // discovers this repository even when it starts in the fixture directory.
+  const workspaceGenerator = angularCliRequire.resolve('@schematics/angular/package.json');
+  const collection = resolve(dirname(workspaceGenerator), readJson(workspaceGenerator).schematics);
+  const workflow = new NodeWorkflow(fixtureRoot, {
+    packageManager: 'pnpm',
+    schemaValidation: true,
+  });
+  await lastValueFrom(
+    workflow.execute({
+      collection,
+      schematic: 'ng-new',
+      options: {
+        name: 'env-consumer',
+        version: readJson(require.resolve('@angular/cli/package.json')).version,
+        directory: 'env-consumer',
+        skipInstall: true,
+        skipGit: true,
+        skipTests: true,
+        ssr: false,
+        routing: false,
+        style: 'css',
+        packageManager: 'pnpm',
+      },
+    }),
+    { defaultValue: undefined },
   );
 
   const manifestPath = join(consumer, 'package.json');
@@ -138,7 +158,7 @@ try {
 
   manifest.devDependencies ??= {};
 
-  manifest.devDependencies['@rivinia/env'] = 'file:' + tarball;
+  if (!freshAdd) manifest.devDependencies['@rivinia/env'] = 'file:' + tarball;
 
   manifest.devDependencies['@angular-devkit/schematics'] = '22.3.0';
 
@@ -188,6 +208,60 @@ try {
     '--environments=development',
     '--environments=production',
   ];
+
+  if (freshAdd) {
+    console.log('=== FRESH ANGULAR CLI INSTALLATION ===');
+    const mappingFile = '.rivinia/env/ng-add-mapping.json';
+    const setupReceipt = '.rivinia/env/ng-add-receipt.json';
+    const relativeBase = project.sourceRoot + '/environments/environment.ts';
+    mkdirSync(join(consumer, '.rivinia/env'), { recursive: true });
+    writeJson(join(consumer, mappingFile), {
+      applications: [
+        {
+          project: projectName,
+          basePath: relativeBase,
+          baseProduction: true,
+          environments: [
+            {
+              name: 'development',
+              configuration: 'development',
+              production: false,
+              path: project.sourceRoot + '/environments/environment.development.ts',
+            },
+            {
+              name: 'production',
+              configuration: 'production',
+              production: true,
+              path: relativeBase,
+            },
+          ],
+        },
+      ],
+    });
+
+    const installedEnv = join(consumer, 'node_modules/@rivinia/env/package.json');
+    assert.equal(existsSync(installedEnv), false);
+    run('pnpm', [
+      'exec',
+      'ng',
+      'add',
+      tarball,
+      '--skip-confirmation',
+      '--interactive=false',
+      '--project=' + projectName,
+      '--mapping-file=' + mappingFile,
+      '--receipt-file=' + setupReceipt,
+    ]);
+    assert.equal(
+      readJson(installedEnv).version,
+      readJson(join(repository, 'dist/env/package.json')).version,
+    );
+    assert.equal(existsSync(base), true);
+    assert.equal(existsSync(development), true);
+    assert.match(readJson(join(consumer, setupReceipt)).digest, /^[a-f0-9]{64}$/u);
+    console.log('PASS: fresh ng add installed the tarball and applied the explicit mapping');
+    return;
+  }
 
   console.log('=== READ-ONLY INSPECT ===');
 
@@ -324,7 +398,10 @@ try {
   console.log('PASS: identical emitted JavaScript fingerprints');
   console.log('PASS: packed consumer command lifecycle');
   console.log('ENV PACKED CONSUMER VERIFICATION PASSED');
+}
 
+try {
+  await checkConsumer();
   success = true;
 } finally {
   if (success) {

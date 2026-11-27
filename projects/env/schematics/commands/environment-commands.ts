@@ -32,6 +32,7 @@ import { selectApplications } from '../workspace/select-applications.js';
 
 import {
   createConventionalChoices,
+  normalizeSchematicSelection,
   resolveProjectSelection,
   type SelectionOptions,
 } from './resolve-command-options.js';
@@ -121,8 +122,9 @@ function resolveChoices(
   tree: Tree,
   root: string,
   document: WorkspaceDocument,
-  options: SelectionOptions,
+  schematicOptions: SelectionOptions,
 ): EnvironmentPlanChoices {
+  const options = normalizeSchematicSelection(schematicOptions);
   if (options.mappingFile === undefined) {
     return createConventionalChoices(document, options);
   }
@@ -159,7 +161,7 @@ export function inspect(options: SelectionOptions): Rule {
 
     const { bytes, document } = readWorkspace(tree, root);
 
-    const names = resolveProjectSelection(options);
+    const names = resolveProjectSelection(normalizeSchematicSelection(options));
 
     const inventory = [...document.projects.values()].map((project) => ({
       name: project.name,

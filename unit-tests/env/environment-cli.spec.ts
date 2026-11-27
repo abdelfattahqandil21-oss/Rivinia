@@ -4,6 +4,7 @@ import { parseWorkspaceDocument } from '../../projects/env/schematics/workspace/
 
 import {
   createConventionalChoices,
+  normalizeSchematicSelection,
   resolveProjectSelection,
 } from '../../projects/env/schematics/commands/resolve-command-options.js';
 
@@ -31,6 +32,24 @@ function document() {
 }
 
 describe('ENV-SETUP-001: CLI project selection', () => {
+  it('treats Angular CLI empty arrays as omitted while retaining supplied options', () => {
+    const singular = normalizeSchematicSelection({
+      project: 'app',
+      projects: [],
+      environments: [],
+    });
+    expect(resolveProjectSelection(singular)).toEqual(['app']);
+    expect(
+      createConventionalChoices(document(), singular).applications[0]?.environments,
+    ).toHaveLength(3);
+
+    const plural = normalizeSchematicSelection({ projects: ['app'], environments: ['production'] });
+    expect(resolveProjectSelection(plural)).toEqual(['app']);
+    expect(
+      createConventionalChoices(document(), plural).applications[0]?.environments,
+    ).toHaveLength(1);
+  });
+
   it('normalizes comma-separated project names', () => {
     expect(
       resolveProjectSelection({

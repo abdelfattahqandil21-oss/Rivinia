@@ -13,6 +13,16 @@ export interface SelectionOptions {
   readonly mappingFile?: string;
 }
 
+// Angular CLI supplies an empty array for omitted repeatable options.
+export function normalizeSchematicSelection(options: SelectionOptions): SelectionOptions {
+  const { projects, environments, ...rest } = options;
+  return {
+    ...rest,
+    ...(projects?.length ? { projects } : {}),
+    ...(environments?.length ? { environments } : {}),
+  };
+}
+
 function normalizeList(values: readonly string[]): readonly string[] {
   const result = values.flatMap((value) => value.split(',').map((part) => part.trim()));
 
