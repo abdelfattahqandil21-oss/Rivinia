@@ -288,6 +288,20 @@ export function connectFixedPosition(options: FixedPositionOptions): FixedPositi
     });
     observer.observe(origin);
     observer.observe(panel);
+
+    // Observe direction only while an automatic-direction connection is active.
+    if (options.direction === undefined) {
+      const directionObserver = new view.MutationObserver(requestUpdate);
+      scope.own(() => {
+        directionObserver.disconnect();
+      });
+      for (const element of new Set([origin, ...originAncestors])) {
+        directionObserver.observe(element, {
+          attributes: true,
+          attributeFilter: ['dir'],
+        });
+      }
+    }
     for (const element of new Set([...originAncestors, ...panelAncestors])) {
       observer.observe(element);
       listen(element, 'scroll');

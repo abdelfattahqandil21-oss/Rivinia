@@ -81,7 +81,10 @@ and static governance gates at baseline 60142c7. Core remains an
 implementation candidate; architecture hardening, consumer integration
 and unified runtime verification are pending.
 
-No runtime acceptance tests have been executed for this rebuild.
+Unified runtime acceptance remains pending. C10A has passed scoped
+Core unit and browser verification; see the
+[fixed-position contract](platform/fixed-position-contract.md) and
+[regression mapping](regression-mapping.md).
 
 The historical source paths identify relevant evidence,
 not a claim that every historical test has been classified.

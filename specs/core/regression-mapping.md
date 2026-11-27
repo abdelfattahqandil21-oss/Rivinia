@@ -8,7 +8,7 @@ Input snapshot SHA256: `c5f32f0f9c90d8cced5ef3576b4d9a5d901e27d7a7ac45ecbac9b7b5
 
 ## Scope and evidence
 
-181 historical test paths inventoried, 73 historical test bodies supplied by the keyword filter, 95 historical files in total and 67 current files. This ledger classifies the eight direct Popup test files, the cross-library overlay lifecycle suite, and the mutation-tooling suite at declaration level. Other historical test paths are routed to their domain owners below; they are not claimed to have completed case-level review. No runtime tests were executed.
+181 historical test paths inventoried, 73 historical test bodies supplied by the keyword filter, 95 historical files in total and 67 current files. This ledger classifies the eight direct Popup test files, the cross-library overlay lifecycle suite, and the mutation-tooling suite at declaration level. Other historical test paths are routed to their domain owners below; they are not claimed to have completed case-level review. No runtime tests were executed during the original historical mapping audit. Subsequent scoped verification is recorded separately.
 
 Current unit destinations named by short stem refer to `unit-tests/core/<stem>.spec.ts` and are prepared, not verified. Destinations called browser fixtures, domain policy or consumer are planned, not existing test paths. `ADAPT` does not mean identical assertions have already been ported. `REMOVE` is limited to obsolete contracts, not their useful behavior. IDs in tables use CORE- prefix implicitly, e.g. OVL-002 = CORE-OVL-002. Lines refer to the historical source reconstructed from the snapshot, not the report.
 
@@ -18,13 +18,35 @@ Current unit destinations named by short stem refer to `unit-tests/core/<stem>.s
 | --- | --- | --- |
 | R01 | Independent CSS translate and positive scale: historical `e2e/popup/fixed-containing-block.spec.ts` asserts both; `assertAxisAligned` in current `coordinate-context.ts` rejects individual properties. Restore supported axis-aligned cases with real-browser proof, retain rejection of rotation/skew/3D/negative scale. | Before UI overlay admission |
 | R02 | Hidden/fully clipped anchor: old connection suite asserts partial visibility then full clipping, inline visibility, ancestor class and hidden attribute. Current positioning only computes bounds; DOM adapter watches child-list detach, not CSS visibility. Add scoped observation + visibility mechanism or explicit consumer composition; preserve no auto-reopen. | Before Select/Menu/Datepicker integration |
-| R03 | Direction changes: historical open connection reacts to document dir mutation with no manual update. Current fixed connection reads computed direction on update, but only listens to resize/scroll and ResizeObserver. Add direction notification/observation and test no size change. | Before i18n + overlay integration |
+| R03 | Core automatic direction mechanism implemented and scoped runtime-verified in C10A. Origin, ancestor, document root, body, open Shadow DOM and slot notifications passed. Persistent browser coverage and actual i18n/overlay consumer integration remain required. | Before i18n + overlay integration |
 | R04 | Sibling outside resolution: current coordinator picks latest candidate in root then returns null if path is within it; clicking newest sibling can leave older sibling open. Historical test only clicks older child; test both orders and define group policy before migration. | Before nested Menu/Select integration |
 | R05 | Pointer timing: historical mouse/pen pointerdown vs current stable pointerup for all primary pointers. Preserve non-stealing focus, deliberate drag policy and action order. Requires explicit consumer design approval, not silent removal. | Before UI overlay admission |
 | R06 | Legacy main-axis clamping, default gap/padding and implicit fallback are changed deliberately. Verify constrained panels with explicit sizing and fallback (including 320px/short viewports) and no inaccessible controls. | Before Datepicker/Select/Menu integration |
 | R07 | Native dialog/Toast inertness, focus, backdrop, transitions and scroll locks require real browser/integration proof; logical ordering is not sufficient. | Unified Test |
 | R08 | CSS anchor feature-specific assertions and old Angular Popup directive are not mandatory V2 implementation contracts. Preserve actual behavior through new browser and consumer fixtures; do not recreate deprecated package. | Consumer design / Test |
 | R09 | Reactive placement options, custom writer and close-on-scroll require concrete consumer review. No new generic API by default. | Consumer design |
+
+## Subsequent scoped verification
+
+### C10A — R03 direction observation
+
+Date: 2026-11-27.
+
+Core fixed positioning now observes direction attribute changes through
+its owned automatic-direction connection.
+
+- Core unit regression: 106/106 passed.
+- Original cross-browser direction matrix: 24/24 passed.
+- Additional document root and body matrix: 6/6 passed.
+- Combined scoped browser evidence: 30/30 passed.
+- Chromium, Firefox and WebKit passed without skips.
+- No new runtime dependencies or public signatures.
+
+See [fixed-position contract](platform/fixed-position-contract.md).
+
+The Core mechanism for R03 has passed scoped runtime verification.
+R03 consumer integration and persistent browser regression obligations
+remain open. No whole-library verification or release readiness is claimed.
 
 ## Case-level mapping
 
@@ -126,7 +148,7 @@ Current unit destinations named by short stem refer to `unit-tests/core/<stem>.s
 | ---: | --- | --- | --- | --- |
 | 6 | fixed popup aligns inside an independent CSS translate ancestor | ADAPT | PLAT-005,006 | Core browser fixtures: GAP: independent CSS translate rejected by current assertAxisAligned; preserve historical geometry. |
 | 36 | fixed popup aligns inside an independent CSS scale ancestor | ADAPT | PLAT-005,006 | Core browser fixtures: GAP: independent positive CSS scale rejected by current assertAxisAligned; preserve historical geometry. |
-| 69 | repositions an open connected popup when document direction changes | ADAPT | PLAT-005; RES-004 | Core/i18n browser fixtures: GAP: dir change without resize/explicit update not automatically observed; require automatic response or explicitly composed document-direction notification. |
+| 69 | repositions an open connected popup when document direction changes | ADAPT | PLAT-005; RES-004 | C10A: Core automatic document-direction response verified without resize or explicit update. Retain persistent browser coverage and verify actual i18n consumer integration. |
 
 ### `e2e/popup/native-modal.spec.ts`
 

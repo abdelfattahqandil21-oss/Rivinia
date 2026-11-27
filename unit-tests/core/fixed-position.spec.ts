@@ -118,6 +118,175 @@ describe('fixed positioning connection', () => {
     expect(disconnect).toHaveBeenCalledTimes(1);
   });
 
+  it('schedules an update for an origin dir mutation', async () => {
+    const { origin, options } = fixture();
+    origin.style.direction = 'ltr';
+
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+
+    const handle = connectFixedPosition(options);
+    handles.push(handle);
+
+    expect(handle.position.x).toBe(20);
+
+    // Simulate the computed direction independently of jsdom inheritance.
+    origin.style.direction = 'rtl';
+
+    await Promise.resolve();
+
+    expect(request).not.toHaveBeenCalled();
+
+    origin.dir = 'rtl';
+
+    await Promise.resolve();
+
+    expect(request).toHaveBeenCalledTimes(1);
+    request.mock.calls[0]?.[0](12);
+
+    expect(handle.position.x).toBe(30);
+  });
+
+  it('schedules an update for an ancestor dir mutation alone', async () => {
+    const { origin, options } = fixture();
+    const wrapper = document.createElement('div');
+
+    wrapper.dir = 'ltr';
+    document.body.append(wrapper);
+    wrapper.append(origin);
+
+    origin.style.direction = 'ltr';
+
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+
+    const handle = connectFixedPosition(options);
+    handles.push(handle);
+
+    expect(handle.position.x).toBe(20);
+    expect(origin.hasAttribute('dir')).toBe(false);
+
+    // Simulate the resolved direction; only the ancestor supplies a dir notification.
+    origin.style.direction = 'rtl';
+
+    await Promise.resolve();
+
+    expect(request).not.toHaveBeenCalled();
+
+    wrapper.dir = 'rtl';
+
+    await Promise.resolve();
+
+    expect(origin.hasAttribute('dir')).toBe(false);
+    expect(request).toHaveBeenCalledTimes(1);
+
+    request.mock.calls[0]?.[0](12);
+
+    expect(handle.position.x).toBe(30);
+  });
+
+  it('coalesces direction notifications across mutation deliveries', async () => {
+    const { origin, options } = fixture();
+    const wrapper = document.createElement('div');
+
+    document.body.append(wrapper);
+    wrapper.append(origin);
+    origin.style.direction = 'ltr';
+
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+
+    const handle = connectFixedPosition(options);
+    handles.push(handle);
+
+    wrapper.dir = 'rtl';
+
+    await Promise.resolve();
+
+    expect(request).toHaveBeenCalledTimes(1);
+
+    origin.dir = 'rtl';
+
+    await Promise.resolve();
+
+    expect(request).toHaveBeenCalledTimes(1);
+
+    origin.style.direction = 'rtl';
+    request.mock.calls[0]?.[0](12);
+
+    expect(handle.position.x).toBe(30);
+
+    wrapper.dir = 'ltr';
+
+    await Promise.resolve();
+
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it('disconnects direction observation and cancels its pending frame', async () => {
+    const { origin, options, anchor } = fixture();
+
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+      /* fixture */
+    });
+    const disconnectDirection = vi.spyOn(MutationObserver.prototype, 'disconnect');
+
+    const handle = connectFixedPosition(options);
+    handles.push(handle);
+
+    origin.dir = 'rtl';
+
+    await Promise.resolve();
+
+    expect(request).toHaveBeenCalledTimes(1);
+
+    const callback = request.mock.calls[0]?.[0];
+
+    handle.dispose();
+
+    expect(handle.disposed).toBe(true);
+    expect(disconnectDirection).toHaveBeenCalledTimes(1);
+    expect(cancel).toHaveBeenCalledWith(0);
+
+    callback?.(12);
+
+    expect(anchor).toHaveBeenCalledTimes(1);
+
+    request.mockClear();
+
+    origin.dir = 'ltr';
+
+    await Promise.resolve();
+
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('does not observe direction changes with explicit direction', async () => {
+    const { origin, options } = fixture();
+    const wrapper = document.createElement('div');
+
+    document.body.append(wrapper);
+    wrapper.append(origin);
+
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+    const observeDirection = vi.spyOn(MutationObserver.prototype, 'observe');
+
+    const handle = connectFixedPosition({
+      ...options,
+      direction: 'ltr',
+    });
+    handles.push(handle);
+
+    origin.style.direction = 'rtl';
+    origin.dir = 'rtl';
+    wrapper.dir = 'rtl';
+
+    await Promise.resolve();
+
+    expect(observeDirection).not.toHaveBeenCalled();
+    expect(request).not.toHaveBeenCalled();
+    expect(handle.position.x).toBe(20);
+    expect(handle.update().x).toBe(20);
+  });
+
   it('retires a detached origin on the next update', () => {
     const { origin, options } = fixture();
     const handle = connectFixedPosition(options);
