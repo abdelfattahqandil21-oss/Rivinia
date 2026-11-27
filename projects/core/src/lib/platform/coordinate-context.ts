@@ -24,17 +24,73 @@ function nonDefault(
   return value !== '' && !defaults.includes(value);
 }
 
+/**
+ * Split a computed CSS value into top-level components without
+ * splitting whitespace inside functions such as calc().
+ */
+function transformComponents(value: string): string[] {
+  const components: string[] = [];
+  let depth = 0;
+  let current = '';
+
+  for (const character of value) {
+    if (character === '(') depth++;
+    if (character === ')') depth--;
+
+    if (depth < 0) return [];
+
+    if (depth === 0 && /\s/.test(character)) {
+      if (current !== '') components.push(current);
+      current = '';
+    } else {
+      current += character;
+    }
+  }
+
+  if (depth !== 0) return [];
+  if (current !== '') components.push(current);
+
+  return components;
+}
+
+function isPositiveScaleComponent(component: string): boolean {
+  const value = component.endsWith('%') ? Number(component.slice(0, -1)) / 100 : Number(component);
+
+  return Number.isFinite(value) && value > 0;
+}
+
 export function assertAxisAligned(view: Window, elements: readonly Element[]): void {
   for (const element of elements) {
     const style = view.getComputedStyle(element);
     if (
-      ['translate', 'rotate', 'scale', 'perspective'].some((key) =>
-        nonDefault(style, key, ['none']),
-      ) ||
+      ['rotate', 'perspective'].some((key) => nonDefault(style, key, ['none'])) ||
       nonDefault(style, 'zoom', ['1', 'normal', '100%'])
     ) {
-      throw new Error('Unsupported individual transform, perspective or zoom.');
+      throw new Error('Unsupported rotation, perspective or zoom.');
     }
+
+    const translate = style.getPropertyValue('translate').trim();
+    if (translate !== '' && translate !== 'none') {
+      const components = transformComponents(translate);
+
+      if (components.length < 1 || components.length > 2) {
+        throw new Error('Only two-dimensional individual translation is supported.');
+      }
+    }
+
+    const scale = style.getPropertyValue('scale').trim();
+    if (scale !== '' && scale !== 'none') {
+      const components = transformComponents(scale);
+
+      if (
+        components.length < 1 ||
+        components.length > 2 ||
+        !components.every(isPositiveScaleComponent)
+      ) {
+        throw new Error('Only positive two-dimensional individual scaling is supported.');
+      }
+    }
+
     const transform = style.getPropertyValue('transform').trim();
     if (transform === '' || transform === 'none') continue;
     if (!transform.startsWith('matrix('))
@@ -118,6 +174,17 @@ export function resolveClippingBounds(origin: Element, bounds: GeometryRect): Ge
   const ancestors = elementAncestors(origin);
   // Client box metrics are layout CSS pixels: reject transformed ancestry rather than mix spaces.
   assertAxisAligned(view, ancestors);
+
+  // Calibration support does not establish a valid clipping coordinate mapping.
+  if (
+    ancestors.some((element) => {
+      const style = view.getComputedStyle(element);
+      return ['translate', 'scale'].some((property) => nonDefault(style, property, ['none']));
+    })
+  ) {
+    throw new Error('Individual transforms in clipping ancestry require explicit bounds.');
+  }
+
   let left = bounds.x;
   let top = bounds.y;
   let right = bounds.x + bounds.width;

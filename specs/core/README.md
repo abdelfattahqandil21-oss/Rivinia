@@ -81,9 +81,10 @@ and static governance gates at baseline 60142c7. Core remains an
 implementation candidate; architecture hardening, consumer integration
 and unified runtime verification are pending.
 
-Unified runtime acceptance remains pending. C10A has passed scoped
-Core unit and browser verification; see the
-[fixed-position contract](platform/fixed-position-contract.md) and
+Unified runtime acceptance remains pending. C10A and C10B have passed
+scoped Core unit and browser verification; see the
+[fixed-position contract](platform/fixed-position-contract.md),
+[coordinate contract](platform/coordinate-contract.md) and
 [regression mapping](regression-mapping.md).
 
 The historical source paths identify relevant evidence,

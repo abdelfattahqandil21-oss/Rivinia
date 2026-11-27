@@ -16,7 +16,7 @@ Current unit destinations named by short stem refer to `unit-tests/core/<stem>.s
 
 | ID | Evidence and required disposition | Gate |
 | --- | --- | --- |
-| R01 | Independent CSS translate and positive scale: historical `e2e/popup/fixed-containing-block.spec.ts` asserts both; `assertAxisAligned` in current `coordinate-context.ts` rejects individual properties. Restore supported axis-aligned cases with real-browser proof, retain rejection of rotation/skew/3D/negative scale. | Before UI overlay admission |
+| R01 | Core calibrated positioning supports independent two-dimensional translate and positive scale. C10B passed scoped unit and real-browser verification, including nested transforms and unsupported geometry rejection. Persistent regression coverage and UI consumer integration remain required. Automatic transformed clipping remains unsupported. | Before UI overlay admission |
 | R02 | Hidden/fully clipped anchor: old connection suite asserts partial visibility then full clipping, inline visibility, ancestor class and hidden attribute. Current positioning only computes bounds; DOM adapter watches child-list detach, not CSS visibility. Add scoped observation + visibility mechanism or explicit consumer composition; preserve no auto-reopen. | Before Select/Menu/Datepicker integration |
 | R03 | Core automatic direction mechanism implemented and scoped runtime-verified in C10A. Origin, ancestor, document root, body, open Shadow DOM and slot notifications passed. Persistent browser coverage and actual i18n/overlay consumer integration remain required. | Before i18n + overlay integration |
 | R04 | Sibling outside resolution: current coordinator picks latest candidate in root then returns null if path is within it; clicking newest sibling can leave older sibling open. Historical test only clicks older child; test both orders and define group policy before migration. | Before nested Menu/Select integration |
@@ -47,6 +47,24 @@ See [fixed-position contract](platform/fixed-position-contract.md).
 The Core mechanism for R03 has passed scoped runtime verification.
 R03 consumer integration and persistent browser regression obligations
 remain open. No whole-library verification or release readiness is claimed.
+
+### C10B — R01 coordinate transformations
+
+Date: 2026-11-27.
+
+- Calibration unit tests: 19/19 passed.
+- Full Core unit regression: 123/123 passed.
+- Real-browser cases: 69/69 passed.
+- Chromium, Firefox and WebKit: 23/23 each.
+- Existing direction observation verified in transformed contexts.
+- Unsupported transformations rejected with owned styles restored.
+- Failed connections released ownership and allowed reconnection.
+
+See [coordinate contract](platform/coordinate-contract.md).
+
+R01 Core mechanism verification passed within the admitted calibrated
+positioning scope. Persistent browser coverage and consumer integration
+remain open. Transformed clipping is not admitted by this change.
 
 ## Case-level mapping
 
@@ -146,8 +164,8 @@ remain open. No whole-library verification or release readiness is claimed.
 
 | Line | Historical behavior | Action | Requirement | Destination / remaining work |
 | ---: | --- | --- | --- | --- |
-| 6 | fixed popup aligns inside an independent CSS translate ancestor | ADAPT | PLAT-005,006 | Core browser fixtures: GAP: independent CSS translate rejected by current assertAxisAligned; preserve historical geometry. |
-| 36 | fixed popup aligns inside an independent CSS scale ancestor | ADAPT | PLAT-005,006 | Core browser fixtures: GAP: independent positive CSS scale rejected by current assertAxisAligned; preserve historical geometry. |
+| 6 | fixed popup aligns inside an independent CSS translate ancestor | ADAPT | PLAT-005,006 | C10B: independent CSS translate verified in calibrated positioning across all three browsers. Retain persistent browser and consumer coverage. |
+| 36 | fixed popup aligns inside an independent CSS scale ancestor | ADAPT | PLAT-005,006 | C10B: independent positive CSS scale verified in calibrated positioning across all three browsers. Retain persistent browser and consumer coverage. |
 | 69 | repositions an open connected popup when document direction changes | ADAPT | PLAT-005; RES-004 | C10A: Core automatic document-direction response verified without resize or explicit update. Retain persistent browser coverage and verify actual i18n consumer integration. |
 
 ### `e2e/popup/native-modal.spec.ts`
@@ -200,7 +218,7 @@ remain open. No whole-library verification or release readiness is claimed.
 | DOM detach and same-turn reparent across open shadow roots | CORE-OVL-007, CORE-RES-001 | `document-overlay.spec.ts`; add real browser shadow-root and detached observer cleanup. |
 | Retired handles release payload/DOM ownership | CORE-RES-002, CORE-RES-006 | `foundation.spec.ts`, `collections.spec.ts`, `fixed-position.spec.ts`; heap/resource stress evidence remains pending. |
 | Both sibling registration orders and multi-pointer cancellation | CORE-OVL-003, CORE-OVL-012 | Proposed coordinator + browser regression, including latest sibling path. |
-| New calibration failure paths | CORE-PLAT-006 | `calibration.spec.ts`; add independent scale/translate and unsupported transform real-browser matrix. |
+| New calibration failure paths | CORE-PLAT-006 | `calibration.spec.ts`; C10B unit and temporary real-browser matrix passed. Persistent browser and consumer verification remain required. |
 | Actual packed imports and unused-feature isolation | CORE-PLAT-001, CORE-DIAG-006 | Proposed SSR and packed production consumer fixtures; no bundle claim yet. |
 
 ## Other historical test inventory routing
