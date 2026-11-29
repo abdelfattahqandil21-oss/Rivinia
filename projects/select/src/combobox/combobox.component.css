@@ -189,3 +189,128 @@
     animation: none;
   }
 }
+
+/* Shared visual vocabulary. These rules do not change selection or focus ownership. */
+.rv-select-option {
+  box-sizing: border-box;
+  border-inline-start: 3px solid transparent;
+  border-radius: var(--rv-select-option-radius, var(--rv-radius-md, 0.5rem));
+  gap: var(--rv-select-option-gap, var(--rv-space-2, 0.5rem));
+  margin-block: 0.125rem;
+  min-block-size: var(--rv-select-option-min-height, var(--rv-control-height-md, 2.5rem));
+  padding: var(--rv-select-option-padding-block, 0.375rem)
+    var(--rv-select-option-padding-inline, 0.625rem);
+}
+
+.rv-select-option[aria-selected='true'] {
+  background: var(
+    --rv-select-selected-bg,
+    var(
+      --rv-color-surface-selected,
+      color-mix(in srgb, var(--rv-color-primary, #005fcc) 12%, var(--rv-color-surface, Canvas))
+    )
+  );
+  color: var(--rv-color-on-selected, var(--rv-select-fg, var(--rv-color-text, CanvasText)));
+}
+
+.rv-select-list:not([aria-multiselectable='true'])
+  .rv-select-option[aria-selected='true']:not([aria-disabled='true']) {
+  background: var(--rv-select-single-selected-bg, var(--rv-color-primary, #005fcc));
+  color: var(--rv-select-single-selected-fg, var(--rv-color-on-primary, white));
+}
+
+@media (forced-colors: none) {
+  .rv-select-option[aria-selected='false']:not([aria-disabled='true']):hover {
+    background: var(
+      --rv-select-option-hover-bg,
+      var(
+        --rv-color-surface-hover,
+        color-mix(in srgb, var(--rv-color-primary, #005fcc) 8%, var(--rv-color-surface, Canvas))
+      )
+    );
+  }
+  .rv-select-option[data-active]:not([aria-disabled='true']) {
+    outline: none;
+    border-inline-start-color: var(
+      --rv-color-focus,
+      var(--rv-color-focus-ring, var(--rv-color-primary, #005fcc))
+    );
+  }
+  .rv-select-option[data-active][aria-selected='false']:not([aria-disabled='true']) {
+    background: var(
+      --rv-select-option-active-bg,
+      var(
+        --rv-select-option-hover-bg,
+        var(
+          --rv-color-surface-hover,
+          color-mix(in srgb, var(--rv-color-primary, #005fcc) 12%, var(--rv-color-surface, Canvas))
+        )
+      )
+    );
+  }
+  .rv-select-list:not([aria-multiselectable='true'])
+    .rv-select-option[data-active][aria-selected='true']:not([aria-disabled='true']) {
+    border-inline-start-color: currentColor;
+  }
+}
+
+.rv-select-panel {
+  border-radius: var(
+    --rv-select-panel-radius,
+    var(--rv-select-radius, var(--rv-control-radius, 0.5rem))
+  );
+  border-color: var(
+    --rv-select-panel-border,
+    var(--rv-select-border, var(--rv-color-border, currentColor))
+  );
+  background: var(--rv-select-panel-bg, var(--rv-select-bg, var(--rv-color-surface, Canvas)));
+  box-shadow: var(
+    --rv-select-panel-shadow,
+    var(--rv-select-shadow, var(--rv-shadow-md, 0 6px 20px rgb(0 0 0 / 13%)))
+  );
+}
+
+/* Native scrollbars: retain browser scrolling, keyboard and touch behavior. */
+.rv-select-list,
+.rv-select-panel {
+  scrollbar-width: var(--rv-select-scrollbar-width, thin);
+  scrollbar-color: var(
+      --rv-select-scrollbar-thumb,
+      color-mix(in srgb, var(--rv-color-primary, #005fcc) 70%, var(--rv-color-surface, Canvas))
+    )
+    var(--rv-select-scrollbar-track, transparent);
+}
+
+@supports not (scrollbar-color: auto) {
+  .rv-select-list::-webkit-scrollbar,
+  .rv-select-panel::-webkit-scrollbar {
+    inline-size: var(--rv-select-scrollbar-size, 0.5rem);
+    block-size: var(--rv-select-scrollbar-size, 0.5rem);
+  }
+
+  .rv-select-list::-webkit-scrollbar-track,
+  .rv-select-panel::-webkit-scrollbar-track {
+    background: var(--rv-select-scrollbar-track, transparent);
+  }
+
+  .rv-select-list::-webkit-scrollbar-thumb,
+  .rv-select-panel::-webkit-scrollbar-thumb {
+    border-radius: var(--rv-select-scrollbar-radius, 999px);
+    background: var(
+      --rv-select-scrollbar-thumb,
+      color-mix(in srgb, var(--rv-color-primary, #005fcc) 70%, var(--rv-color-surface, Canvas))
+    );
+  }
+
+  .rv-select-list::-webkit-scrollbar-thumb:hover,
+  .rv-select-panel::-webkit-scrollbar-thumb:hover {
+    background: var(--rv-select-scrollbar-thumb-hover, var(--rv-color-primary, #005fcc));
+  }
+}
+
+@media (forced-colors: active) {
+  .rv-select-list,
+  .rv-select-panel {
+    scrollbar-color: auto;
+  }
+}

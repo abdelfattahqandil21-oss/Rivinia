@@ -65,10 +65,38 @@ import { RiviniaSelectComponent } from '@rivinia/select/ui';
           (retry)="retry()"
         />
       </section>
+      <section class="fixture-section" data-testid="visible-rows-review">
+        <label for="visible-rows-count">Visible rows</label>
+        <select id="visible-rows-count" #rows (change)="visibleRows.set(+rows.value)">
+          <option value="5">5</option>
+          <option value="20">20</option>
+          <option value="3">3</option>
+        </select>
+        <rv-select
+          controlId="review-visible-rows"
+          label="Visible rows collection"
+          searchMode="local"
+          mode="multiple"
+          commitMode="apply"
+          [visibleRows]="visibleRows()"
+          [options]="visibleRowOptions"
+          [keyOf]="keyOf"
+        />
+        <rv-select
+          controlId="review-visible-virtual"
+          label="Visible virtual collection"
+          searchMode="local"
+          [visibleRows]="visibleRows()"
+          [virtualRowHeight]="36"
+          [options]="large"
+          [keyOf]="keyOf"
+        />
+      </section>
     </div>
   `,
 })
 export class SelectReviewFixtureComponent {
+  readonly visibleRows = signal(5);
   readonly formatCount = (count: number): string => `${String(count)} selected`;
   readonly keyOf = (value: string): string => value;
   readonly places = ['Alexandria', 'Aswan', 'Cairo', 'Giza', 'Luxor', 'Port Said'].map((label) => ({
@@ -80,6 +108,7 @@ export class SelectReviewFixtureComponent {
     const value = String(index + 1);
     return { key: value, label: `Option ${value}`, value };
   });
+  readonly visibleRowOptions = this.large.slice(0, 40);
   readonly selected = signal<SelectValue<string>>(this.places.map(({ value }) => value));
   readonly treeValue = signal<readonly string[]>([]);
   readonly nodes: readonly SelectTreeNode<string>[] = [

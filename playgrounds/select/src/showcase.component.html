@@ -1,0 +1,510 @@
+<div class="showcase" [class.dark]="dark()" [class.rounded]="rounded()" [attr.data-brand]="brand()">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">RIVINIA / DESIGN SYSTEM</p>
+      <h1>Select <span>V2</span></h1>
+      <p>Interactive component gallery · actual library components</p>
+    </div>
+    <div class="switches">
+      <button type="button" (click)="dark.set(!dark())" [attr.aria-pressed]="dark()">
+        {{ dark() ? 'Light' : 'Dark' }} mode</button
+      ><button type="button" (click)="rtl.set(!rtl())" [attr.aria-pressed]="rtl()">
+        {{ rtl() ? 'RTL · Arabic' : 'LTR · English' }}</button
+      ><button type="button" (click)="narrow.set(!narrow())" [attr.aria-pressed]="narrow()">
+        {{ narrow() ? 'Mobile' : 'Fluid' }} preview</button
+      ><button type="button" (click)="rounded.set(!rounded())" [attr.aria-pressed]="rounded()">
+        {{ rounded() ? 'Pill' : 'Standard' }} radius
+      </button>
+    </div>
+  </header>
+  <!-- rv-polish-02-brand -->
+  <div class="brand-bar">
+    <span>Brand palette</span>
+    <div class="switches">
+      @for (item of brands; track item) {
+        <button type="button" [attr.aria-pressed]="brand() === item" (click)="brand.set(item)">
+          {{ item }}
+        </button>
+      }
+    </div>
+    <small>Inherited theme tokens · all components</small>
+  </div>
+  <nav aria-label="Gallery sections">
+    <a href="#playground">Playground</a><a href="#appearance">Appearance</a
+    ><a href="#labels">Labels & sizes</a><a href="#multi">Multiple</a><a href="#states">States</a
+    ><a href="#presentations">Presentations</a><a href="#data">Data</a>
+  </nav>
+  <main [class.narrow]="narrow()" [attr.dir]="rtl() ? 'rtl' : 'ltr'">
+    <section id="playground">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">01 / LIVE PREVIEW</p>
+          <h2>Interactive playground</h2>
+        </div>
+        <p>Change the settings, then open and use the controls.</p>
+      </div>
+      <div class="settings">
+        <div>
+          <p>Appearance</p>
+          <div class="switches">
+            @for (item of appearances; track item) {
+              <button
+                type="button"
+                [attr.aria-pressed]="appearance() === item"
+                (click)="appearance.set(item)"
+              >
+                {{ item }}
+              </button>
+            }
+          </div>
+        </div>
+        <div>
+          <p>Label placement</p>
+          <div class="switches">
+            @for (item of labels; track item) {
+              <button
+                type="button"
+                [attr.aria-pressed]="labelMode() === item"
+                (click)="labelMode.set(item)"
+              >
+                {{ item }}
+              </button>
+            }
+          </div>
+        </div>
+        <div>
+          <p>Size</p>
+          <div class="switches">
+            @for (item of sizes; track item) {
+              <button type="button" [attr.aria-pressed]="size() === item" (click)="size.set(item)">
+                {{ item }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="grid two">
+        <article>
+          <h3>Single Select</h3>
+          <rv-select
+            controlId="show-single"
+            [label]="title()"
+            [placeholder]="placeholder()"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [appearance]="appearance()"
+            [labelMode]="labelMode()"
+            [size]="size()"
+            searchMode="local"
+            [clearable]="true"
+            [(value)]="single"
+            (queryChange)="query.set($event)"
+            (openedChange)="opened.set($event)"
+          /><output
+            >Value: {{ display(single()) }} · Query: {{ query() || '—' }} ·
+            {{ opened() ? 'Open' : 'Closed' }}</output
+          >
+        </article>
+        <article>
+          <h3>Multi Select</h3>
+          <div class="switches">
+            @for (item of ['wrap', 'summary']; track item) {
+              <button
+                type="button"
+                [attr.aria-pressed]="chips() === item"
+                (click)="chips.set(item === 'wrap' ? 'wrap' : 'summary')"
+              >
+                {{ item }}
+              </button>
+            }
+            @for (item of ['checkbox', 'checkmark']; track item) {
+              <button
+                type="button"
+                [attr.aria-pressed]="indicator() === item"
+                (click)="indicator.set(item === 'checkbox' ? 'checkbox' : 'checkmark')"
+              >
+                {{ item }}
+              </button>
+            }
+          </div>
+          <rv-select
+            controlId="show-multi"
+            [label]="title()"
+            [options]="options()"
+            [keyOf]="keyOf"
+            mode="multiple"
+            searchMode="local"
+            [appearance]="appearance()"
+            [labelMode]="labelMode()"
+            [size]="size()"
+            [chipLayout]="chips()"
+            [optionIndicator]="indicator()"
+            [clearable]="true"
+            [selectionCountLabel]="count"
+            [(value)]="multi"
+          /><output>Value: {{ display(multi()) }}</output>
+        </article>
+      </div>
+    </section>
+    <section id="appearance">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">02 / STYLE AXIS</p>
+          <h2>All four appearances</h2>
+        </div>
+        <p>Empty and selected, side by side.</p>
+      </div>
+      <div class="grid four">
+        @for (item of appearances; track item) {
+          <article>
+            <h3>{{ item }}</h3>
+            <small>Empty</small
+            ><rv-select
+              [controlId]="'app-empty-' + item"
+              [label]="title()"
+              [placeholder]="placeholder()"
+              [appearance]="item"
+              labelMode="external"
+              [options]="options()"
+              [keyOf]="keyOf"
+            /><small>Selected</small
+            ><rv-select
+              [controlId]="'app-value-' + item"
+              [label]="title()"
+              [appearance]="item"
+              labelMode="external"
+              [options]="options()"
+              [keyOf]="keyOf"
+              [value]="'cairo'"
+              [clearable]="true"
+            />
+          </article>
+        }
+      </div>
+    </section>
+    <section id="labels">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">03 / FIELD AXES</p>
+          <h2>Label placement & sizes</h2>
+        </div>
+        <p>Independent field settings.</p>
+      </div>
+      <div class="grid four">
+        @for (item of labels; track item) {
+          <article>
+            <h3>{{ item }}</h3>
+            <small>Empty</small
+            ><rv-select
+              [controlId]="'label-empty-' + item"
+              [label]="title()"
+              [placeholder]="placeholder()"
+              [labelMode]="item"
+              [options]="options()"
+              [keyOf]="keyOf"
+            /><small>Selected</small
+            ><rv-select
+              [controlId]="'label-value-' + item"
+              [label]="title()"
+              [labelMode]="item"
+              [options]="options()"
+              [keyOf]="keyOf"
+              [value]="'cairo'"
+            />
+          </article>
+        }
+      </div>
+      <div class="grid three">
+        @for (item of sizes; track item) {
+          <article>
+            <h3>{{ item }}</h3>
+            <rv-select
+              [controlId]="'size-' + item"
+              [label]="title()"
+              [size]="item"
+              labelMode="external"
+              [options]="options()"
+              [keyOf]="keyOf"
+              [value]="'giza'"
+              [clearable]="true"
+            />
+          </article>
+        }
+      </div>
+    </section>
+    <section id="multi">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">04 / SELECTION</p>
+          <h2>Multiple selection</h2>
+        </div>
+        <p>Chip layouts, indicators and draft selection.</p>
+      </div>
+      <div class="grid three">
+        <article>
+          <h3>Wrapped chips · checkbox</h3>
+          <rv-select
+            controlId="wrap"
+            label="Cities"
+            mode="multiple"
+            searchMode="local"
+            chipLayout="wrap"
+            optionIndicator="checkbox"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [value]="['cairo', 'giza', 'alex', 'aswan']"
+            [clearable]="true"
+          />
+        </article>
+        <article>
+          <h3>Overflow summary · checkmark</h3>
+          <rv-select
+            controlId="summary"
+            label="Cities"
+            mode="multiple"
+            searchMode="local"
+            chipLayout="summary"
+            optionIndicator="checkmark"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [value]="['cairo', 'giza', 'alex', 'aswan', 'luxor', 'port']"
+            [clearable]="true"
+          />
+        </article>
+        <article>
+          <h3>Apply / Cancel</h3>
+          <rv-select
+            controlId="apply"
+            label="Cities"
+            mode="multiple"
+            commitMode="apply"
+            searchMode="local"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [(value)]="apply"
+            [clearable]="true"
+          /><output>Committed: {{ display(apply()) }}</output>
+        </article>
+      </div>
+    </section>
+    <section id="states">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">05 / FEEDBACK</p>
+          <h2>Field states</h2>
+        </div>
+        <p>Actual inputs, not painted replicas.</p>
+      </div>
+      <div class="grid three">
+        <article>
+          <h3>Default + hint</h3>
+          <rv-select
+            controlId="hint"
+            label="Governorate"
+            labelMode="external"
+            hint="Choose the service area"
+            [options]="options()"
+            [keyOf]="keyOf"
+          />
+        </article>
+        <article>
+          <h3>Required error</h3>
+          <rv-select
+            controlId="invalid"
+            label="Governorate"
+            labelMode="external"
+            [required]="true"
+            [invalid]="true"
+            validationMessage="Please select a governorate"
+            [options]="options()"
+            [keyOf]="keyOf"
+          />
+        </article>
+        <article>
+          <h3>Warning</h3>
+          <rv-select
+            controlId="warning"
+            label="Governorate"
+            labelMode="external"
+            warning="This area has limited coverage"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [value]="'aswan'"
+          />
+        </article>
+        <article>
+          <h3>Disabled</h3>
+          <rv-select
+            controlId="disabled"
+            label="Governorate"
+            [disabled]="true"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [value]="'cairo'"
+          />
+        </article>
+        <article>
+          <h3>Read-only</h3>
+          <rv-select
+            controlId="readonly"
+            label="Governorate"
+            [readonly]="true"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [value]="'giza'"
+          />
+        </article>
+        <article>
+          <h3>Empty collection</h3>
+          <rv-select
+            controlId="empty"
+            label="Governorate"
+            [options]="[]"
+            [keyOf]="keyOf"
+            emptyLabel="No cities available"
+          />
+        </article>
+      </div>
+    </section>
+    <section id="presentations">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">06 / COMPONENTS</p>
+          <h2>All presentations</h2>
+        </div>
+        <p>Choose, type, search and expand.</p>
+      </div>
+      <div class="grid two">
+        <article>
+          <h3>Editable Combobox</h3>
+          <rv-combobox
+            controlId="combo"
+            label="City"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [(value)]="combo"
+            [clearable]="true"
+          /><output>{{ display(combo()) }}</output>
+        </article>
+        <article>
+          <h3>Rich option + selected template</h3>
+          <ng-template #richOption let-item
+            ><span class="rich"
+              ><span class="avatar" aria-hidden="true">{{ item.label?.slice(0, 1) }}</span
+              ><span>{{ item.label }}<small>Egypt · Service area</small></span></span
+            ></ng-template
+          ><ng-template #richSelected let-item
+            ><span class="rich"
+              ><span class="avatar" aria-hidden="true">{{ item.label?.slice(0, 1) }}</span
+              >{{ item.label }}</span
+            ></ng-template
+          ><rv-select
+            controlId="rich"
+            label="Service area"
+            searchMode="local"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [optionTemplate]="richOption"
+            [selectedValueTemplate]="richSelected"
+            [(value)]="rich"
+            [clearable]="true"
+          />
+        </article>
+        <article>
+          <h3>Inline single Listbox</h3>
+          <rv-listbox
+            controlId="list"
+            label="City"
+            searchMode="local"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [(value)]="list"
+            [clearable]="true"
+          /><output>{{ display(list()) }}</output>
+        </article>
+        <article>
+          <h3>Inline multiple Listbox</h3>
+          <rv-listbox
+            controlId="list-multi"
+            label="Cities"
+            mode="multiple"
+            [options]="options()"
+            [keyOf]="keyOf"
+            [(value)]="multiList"
+            [clearable]="true"
+          /><output>{{ display(multiList()) }}</output>
+        </article>
+        <article>
+          <h3>Tree Select · single</h3>
+          <rv-tree-select
+            controlId="tree-single"
+            label="Location"
+            [nodes]="nodes"
+            [keyOf]="keyOf"
+            [(value)]="treeSingle"
+          />
+        </article>
+        <article>
+          <h3>Tree Select · multiple</h3>
+          <rv-tree-select
+            controlId="tree-multiple"
+            label="Locations"
+            mode="multiple"
+            [nodes]="nodes"
+            [keyOf]="keyOf"
+            [(value)]="tree"
+          /><output>{{ tree().join(', ') }}</output>
+        </article>
+      </div>
+    </section>
+    <section id="data">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">07 / DATA PRESENTATION</p>
+          <h2>Loading & large lists</h2>
+        </div>
+        <p>Controlled state examples, not a live server.</p>
+      </div>
+      <div class="grid two">
+        <article>
+          <h3>Remote panel states</h3>
+          <div class="switches">
+            @for (status of statuses; track status) {
+              <button
+                type="button"
+                [attr.aria-pressed]="dataStatus() === status"
+                (click)="dataStatus.set(status)"
+              >
+                {{ status }}
+              </button>
+            }
+          </div>
+          <rv-select
+            controlId="data-state"
+            label="Remote cities"
+            searchMode="external"
+            [options]="statusOptions()"
+            [keyOf]="keyOf"
+            [dataStatus]="dataStatus()"
+            [hasMore]="dataStatus() === 'ready'"
+            (retry)="dataStatus.set('ready')"
+            (loadMore)="dataStatus.set('more')"
+          />
+        </article>
+        <article>
+          <h3>1,000 virtual rows</h3>
+          <rv-select
+            controlId="virtual"
+            [visibleRows]="20"
+            label="Large collection"
+            searchMode="local"
+            [options]="large"
+            [keyOf]="keyOf"
+            [virtualRowHeight]="36"
+          />
+        </article>
+      </div>
+    </section>
+    <footer>Rivinia Select V2 · Visual review candidate · No production styles modified.</footer>
+  </main>
+</div>

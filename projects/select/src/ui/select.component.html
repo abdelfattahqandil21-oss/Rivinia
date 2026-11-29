@@ -228,7 +228,12 @@
       </div>
     }
 
-    <div #panel class="rv-select-panel" popover="manual">
+    <div
+      #panel
+      class="rv-select-panel"
+      popover="manual"
+      [attr.data-visible-rows]="visibleRowCount()"
+    >
       <div class="rv-select-panel-motion">
         @if (control.opened()) {
           <div class="rv-select-panel-body">
@@ -309,28 +314,60 @@
 
             @switch (dataStatus()) {
               @case ('initial') {
-                <div class="rv-select-status" role="status">{{ loadingLabel() }}</div>
-                <div class="rv-select-skeleton" aria-hidden="true">
+                <div class="rv-select-status" data-busy role="status">{{ loadingLabel() }}</div>
+                <div
+                  class="rv-select-skeleton"
+                  [attr.data-mode]="mode()"
+                  data-phase="initial"
+                  aria-hidden="true"
+                >
                   <span></span><span></span><span></span>
                 </div>
               }
               @case ('searching') {
-                <div class="rv-select-status" role="status">{{ searchingLabel() }}</div>
+                <div class="rv-select-status" data-busy role="status">{{ searchingLabel() }}</div>
+                @if (control.visibleOptions().length === 0) {
+                  <div
+                    class="rv-select-skeleton"
+                    [attr.data-mode]="mode()"
+                    data-phase="search"
+                    aria-hidden="true"
+                  >
+                    <span></span><span></span><span></span>
+                  </div>
+                }
               }
               @case ('more') {
-                <div class="rv-select-status" role="status">{{ loadingMoreLabel() }}</div>
+                <div class="rv-select-status" data-busy role="status">{{ loadingMoreLabel() }}</div>
+                <div
+                  class="rv-select-skeleton"
+                  [attr.data-mode]="mode()"
+                  data-phase="more"
+                  aria-hidden="true"
+                >
+                  <span></span>
+                </div>
               }
               @case ('error') {
                 <div class="rv-select-status rv-select-load-error">
                   <span role="status">{{ loadErrorLabel() }}</span>
-                  <button type="button" class="rv-select-action" (click)="requestData('retry')">
+                  <button
+                    type="button"
+                    class="rv-select-action"
+                    data-variant="retry"
+                    (click)="requestData('retry')"
+                  >
                     {{ retryLabel() }}
                   </button>
                 </div>
               }
               @default {
                 @if (pending() || control.visibleOptions().length === 0) {
-                  <div class="rv-select-status" role="status">
+                  <div
+                    class="rv-select-status"
+                    [attr.data-busy]="pending() ? '' : null"
+                    role="status"
+                  >
                     @if (pending()) {
                       {{ loadingLabel() }}
                     } @else if (control.query()) {
@@ -346,8 +383,23 @@
 
           @if (hasMore() && dataStatus() === 'ready') {
             <div class="rv-select-panel-footer">
-              <button type="button" class="rv-select-action" (click)="requestData('more')">
+              <button
+                type="button"
+                class="rv-select-action"
+                data-variant="more"
+                (click)="requestData('more')"
+              >
                 {{ loadMoreLabel() }}
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    d="m5 7.5 5 5 5-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
               </button>
             </div>
           }

@@ -25,6 +25,7 @@ export function createRiviniaSelectData<T>(
   load: (request: SelectDataRequest) => Promise<SelectPage<T>>,
 ) {
   const operations = createLatestOperation();
+  const acceptedCursors = new Set<string>();
   const state = signal<SelectDataState<T>>({
     query: '',
     options: [],
@@ -36,6 +37,7 @@ export function createRiviniaSelectData<T>(
     const previous = state();
     const operation = operations.start();
     if (!operation.current) return false;
+    if (!append) acceptedCursors.clear();
     state.set({
       query,
       options: append ? previous.options : [],
@@ -55,15 +57,16 @@ export function createRiviniaSelectData<T>(
           throw new Error('Invalid or duplicate page identity.');
         keys.add(key);
       }
-      if (page.nextCursor !== null && page.nextCursor === cursor)
-        throw new Error('Page cursor did not advance.');
       if (
-        page.total !== undefined &&
-        (!Number.isInteger(page.total) || page.total < options.length)
+        page.nextCursor !== null &&
+        (page.nextCursor === cursor || acceptedCursors.has(page.nextCursor))
       )
+        throw new Error('Page cursor did not advance.');
+      const total = page.total === undefined && append ? previous.total : page.total;
+      if (total !== undefined && (!Number.isInteger(total) || total < options.length))
         throw new Error('Invalid server total.');
-      const total = page.total ?? (append ? previous.total : undefined);
       if (!operation.finish()) return false;
+      if (page.nextCursor !== null) acceptedCursors.add(page.nextCursor);
       state.set({
         query,
         options,
@@ -97,11 +100,13 @@ export function createRiviniaSelectData<T>(
     },
     cancel: () => {
       if (operations.disposed) return;
+      acceptedCursors.clear();
       state.set({ query: '', options: [], nextCursor: null, status: 'idle' });
       operations.cancel();
     },
     dispose: () => {
       if (operations.disposed) return;
+      acceptedCursors.clear();
       state.set({ query: '', options: [], nextCursor: null, status: 'idle' });
       operations.dispose();
     },

@@ -1,4 +1,5 @@
 import {
+  composedParent,
   connectFixedPosition,
   createResourceScope,
   observeElementVisibility,
@@ -15,6 +16,7 @@ export interface SelectFloatingPanelOptions {
   readonly parentId: OwnershipId | null;
   readonly scopeId?: symbol;
   readonly placement: Placement;
+  readonly fitVisibleRows?: boolean;
   readonly onClose: (reason: SelectCloseReason) => void;
   readonly onError: (error: unknown) => void;
 }
@@ -37,6 +39,8 @@ export function connectRiviniaSelectPanel(options: SelectFloatingPanelOptions): 
     const sizingProperties = [
       '--rv-select-panel-inline-size',
       '--rv-select-origin-block-size',
+      '--rv-select-available-block-size',
+      '--rv-select-available-inline-size',
     ] as const;
     const previousSizing = sizingProperties.map((property) => ({
       property,
@@ -45,11 +49,28 @@ export function connectRiviniaSelectPanel(options: SelectFloatingPanelOptions): 
     }));
     const syncPanelSize = (): void => {
       if (scope.disposed || !origin.isConnected) return;
-      const { width, height } = origin.getBoundingClientRect();
+      const rect = origin.getBoundingClientRect();
+      const { width, height } = rect;
       if (Number.isFinite(width) && width > 0)
         panel.style.setProperty(sizingProperties[0], `${String(width)}px`);
       if (Number.isFinite(height) && height > 0)
         panel.style.setProperty(sizingProperties[1], `${String(height)}px`);
+      if (options.fitVisibleRows) {
+        const view = origin.ownerDocument.defaultView;
+        if (!view) return;
+        const viewport = view.visualViewport;
+        const top = viewport?.offsetTop ?? 0;
+        const bottom =
+          top + (viewport?.height ?? origin.ownerDocument.documentElement.clientHeight);
+        // The same 8px padding and 4px gap as Core positioning. Let Core choose the fitting side.
+        const available = Math.max(0, rect.top - top - 12, bottom - rect.bottom - 12);
+        const inline = Math.max(
+          0,
+          (viewport?.width ?? origin.ownerDocument.documentElement.clientWidth) - 16,
+        );
+        panel.style.setProperty(sizingProperties[2], `${String(available)}px`);
+        panel.style.setProperty(sizingProperties[3], `${String(inline)}px`);
+      }
     };
 
     syncPanelSize();
@@ -104,6 +125,15 @@ export function connectRiviniaSelectPanel(options: SelectFloatingPanelOptions): 
           position.requestUpdate();
         });
         observer.observe(origin);
+        if (options.fitVisibleRows) {
+          for (
+            let parent = composedParent(origin);
+            parent !== null;
+            parent = composedParent(parent)
+          ) {
+            if (parent.nodeType === 1) observer.observe(parent as Element);
+          }
+        }
         scope.own(() => {
           observer.disconnect();
         });
@@ -117,6 +147,31 @@ export function connectRiviniaSelectPanel(options: SelectFloatingPanelOptions): 
         scope.own(() => {
           view.removeEventListener('resize', updateSizeAndPosition);
         });
+      }
+    }
+
+    if (view !== null && options.fitVisibleRows) {
+      const updateAvailable = (): void => {
+        if (scope.disposed) return;
+        syncPanelSize();
+        position.requestUpdate();
+      };
+      const listen = (target: EventTarget, event: string, capture = false): void => {
+        target.addEventListener(event, updateAvailable, { passive: true, capture });
+        scope.own(() => {
+          target.removeEventListener(event, updateAvailable, capture);
+        });
+      };
+      listen(origin.ownerDocument, 'scroll', true);
+      // Direct listeners also cover scroll in an open shadow tree.
+      for (let parent = composedParent(origin); parent !== null; parent = composedParent(parent)) {
+        if (parent.nodeType === 1) listen(parent, 'scroll');
+      }
+      listen(view, 'resize');
+      listen(view, 'scroll');
+      if (view.visualViewport) {
+        listen(view.visualViewport, 'resize');
+        listen(view.visualViewport, 'scroll');
       }
     }
 

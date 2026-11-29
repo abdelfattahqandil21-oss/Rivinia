@@ -87,6 +87,12 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
   readonly retry = output();
   readonly hasMore = input(false);
   readonly virtualRowHeight = input<number | null>(null);
+  /** Target maximum visible options; null retains the legacy panel height. */
+  readonly visibleRows = input<number | null>(null);
+  protected readonly visibleRowCount = computed(() => {
+    const count = this.visibleRows();
+    return count !== null && Number.isSafeInteger(count) && count > 0 ? count : null;
+  });
   readonly loadMoreLabel = input('Load more');
   readonly loadMore = output();
   readonly optionIndicator = input<SelectOptionIndicator>('checkbox');
@@ -183,6 +189,73 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
     }
     return rows;
   });
+  private observeVisibleRows(): void {
+    afterRenderEffect((onCleanup) => {
+      const count = this.visibleRowCount();
+      const viewport = this.viewport()?.nativeElement;
+      const rowHeight = this.rowHeight();
+      const optionCount = this.visibleOptions().length;
+      const stage = viewport?.querySelector<HTMLElement>('.rv-select-option-stage');
+      const view = viewport?.ownerDocument.defaultView;
+      if (count === null || !viewport || !stage || !view || optionCount === 0) return;
+      const rows =
+        rowHeight === null
+          ? Array.from(stage.querySelectorAll<HTMLElement>(':scope > .rv-select-option')).slice(
+              0,
+              count,
+            )
+          : [];
+      const properties = [
+        '--rv-select-visible-list-height',
+        '--rv-select-visible-first-row',
+      ] as const;
+      const measure = (): void => {
+        if (!viewport.isConnected) return;
+        const style = view.getComputedStyle(viewport);
+        const length = (value: string): number => Number.parseFloat(value) || 0;
+        const padding =
+          length(style.paddingBlockStart) +
+          length(style.paddingBlockEnd) +
+          length(style.borderBlockStartWidth) +
+          length(style.borderBlockEndWidth);
+        const first = rows[0];
+        const last = rows.at(-1);
+        const firstHeight =
+          rowHeight ??
+          (first
+            ? first.getBoundingClientRect().bottom -
+              stage.getBoundingClientRect().top +
+              length(view.getComputedStyle(first).marginBlockEnd)
+            : 0);
+        const height =
+          rowHeight === null
+            ? last
+              ? last.getBoundingClientRect().bottom -
+                stage.getBoundingClientRect().top +
+                length(view.getComputedStyle(last).marginBlockEnd)
+              : 0
+            : Math.min(count, optionCount) * rowHeight;
+        if (height <= 0) return;
+        const values = [height + padding, firstHeight + padding];
+        for (const [index, property] of properties.entries()) {
+          const value = `${String(values[index])}px`;
+          if (viewport.style.getPropertyValue(property) !== value)
+            viewport.style.setProperty(property, value);
+        }
+      };
+      measure();
+      const Observer = view.ResizeObserver;
+      const observer = typeof Observer === 'function' ? new Observer(measure) : null;
+      observer?.observe(stage);
+      observer?.observe(viewport);
+      for (const row of rows) observer?.observe(row);
+      onCleanup(() => {
+        observer?.disconnect();
+        for (const property of properties) viewport.style.removeProperty(property);
+      });
+    });
+  }
+
   protected measureViewport(): void {
     const viewport = this.viewport()?.nativeElement;
     this.scrollTop.set(viewport?.scrollTop ?? 0);
@@ -320,6 +393,7 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
   constructor() {
     this.observeChipFit();
     this.observeViewport();
+    this.observeVisibleRows();
     afterRenderEffect(() => {
       if (this.ready() && (this.disabled() || this.readonly() || !this.field.current()?.opened()))
         this.close(false);
@@ -352,6 +426,7 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
             parentId: this.parentOverlay(),
             ...(scopeId === undefined ? {} : { scopeId }),
             placement: this.placement(),
+            fitVisibleRows: true,
             onClose: (reason) => {
               this.dismiss(reason);
             },
@@ -417,7 +492,11 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
       (event.target instanceof Element && event.target.closest('button'))
     )
       return;
-    if (event.target !== this.search()?.nativeElement) this.focus({ preventScroll: true });
+    if (event.target !== this.search()?.nativeElement) {
+      // Prevent the native pointer focus action from undoing our input focus.
+      event.preventDefault();
+      this.focus({ preventScroll: true });
+    }
     this.open();
   }
 
@@ -476,6 +555,22 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
       this.selectCommittedText(event);
     if (event.shiftKey) return;
     const control = this.field.sync();
+    if (
+      event.key === 'Backspace' &&
+      this.mode() === 'multiple' &&
+      control.opened() &&
+      !control.disabled() &&
+      !control.readonly() &&
+      control.query() === '' &&
+      this.search()?.nativeElement.value === ''
+    ) {
+      const last = control.workingSelection().at(-1);
+      if (last) {
+        event.preventDefault();
+        if (!event.repeat) control.remove(last.key);
+      }
+      return;
+    }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!control.opened()) this.open(event.key === 'ArrowUp' ? 'last' : 'first');

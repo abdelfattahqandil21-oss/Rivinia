@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/select-showcase",
+    "types": [],
+    "paths": {
+      "@rivinia/core": ["../../dist/core"],
+      "@rivinia/select": ["../../dist/select"],
+      "@rivinia/select/*": ["../../dist/select/*"]
+    }
+  },
+  "files": ["src/main.ts"]
+}

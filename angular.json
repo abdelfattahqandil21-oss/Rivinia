@@ -132,6 +132,50 @@
         }
       }
     },
+    "select-showcase": {
+      "projectType": "application",
+      "root": "playgrounds/select",
+      "sourceRoot": "playgrounds/select/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/playgrounds/select-showcase",
+            "index": "playgrounds/select/src/index.html",
+            "browser": "playgrounds/select/src/main.ts",
+            "polyfills": [],
+            "tsConfig": "playgrounds/select/tsconfig.app.json",
+            "assets": [],
+            "styles": ["playgrounds/select/src/styles.css"],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "optimization": true,
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "development": {
+              "buildTarget": "select-showcase:build:development"
+            },
+            "production": {
+              "buildTarget": "select-showcase:build:production"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
     "select-consumer-e2e": {
       "projectType": "application",
       "root": "e2e/select-consumer",

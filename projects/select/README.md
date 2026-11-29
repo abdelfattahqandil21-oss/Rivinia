@@ -48,3 +48,7 @@ For remote data, bind the loader status to `dataStatus` and its cursor
 availability to `hasMore`. Handle `loadMore` and `retry` in the consumer.
 For fixed-height collections, supply the row height in CSS pixels through
 `virtualRowHeight`. Leave it unset for variable-height option templates.
+
+### Visible row target (S11)
+
+Floating `rv-select` accepts `[visibleRows]="20"` (positive safe integer; null or invalid values retain the legacy cap). The list uses the actual measured height of its first N available nonvirtual options, including spacing; variable-height later rows may yield a different number in view. Virtual collections use `virtualRowHeight * N` plus list padding. This is a viewport target, not a fetch size. A shorter collection shrinks naturally. The available space above or below the origin caps the panel using Core's 8px viewport padding and 4px gap; Core chooses placement. An explicit `--rv-select-panel-max-height` still caps it. The option area scrolls independently; if space is too small for one row and the actions, the panel can scroll as a fallback. The search remains in the field. The default without the input is unchanged. This input is only on `/ui`, not Tree, Listbox or Combobox. Position-only layout shifts without resize/scroll retain the existing Core invalidation limitation. Review short viewport, variable templates, and touch on real devices before release.
