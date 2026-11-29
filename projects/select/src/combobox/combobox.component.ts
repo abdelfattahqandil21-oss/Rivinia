@@ -18,15 +18,19 @@ import {
 } from '@angular/core';
 import type { CollectionKey, OwnershipId, Placement, ResourceHandle } from '@rivinia/core';
 import { composedContains } from '@rivinia/core';
-import type { RiviniaSelectOption } from '@rivinia/select';
 import {
   bindRiviniaSelectField,
   RiviniaListboxDirective,
   RiviniaListboxOptionDirective,
 } from '@rivinia/select/headless';
-import type { SelectValue, SelectMode, SelectSearchMode } from '@rivinia/select/headless';
-import { connectRiviniaSelectPanel } from '@rivinia/select/overlay';
-import type { SelectCloseReason } from '@rivinia/select/overlay';
+import type {
+  RiviniaSelectOption,
+  SelectValue,
+  SelectMode,
+  SelectSearchMode,
+} from '@rivinia/select/headless';
+import { connectRiviniaSelectPanel } from '../overlay/floating-panel';
+import type { SelectCloseReason } from '../overlay/floating-panel';
 
 @Component({
   selector: 'rv-combobox',
@@ -108,7 +112,15 @@ export class RiviniaComboboxComponent<T> implements FormValueControl<SelectValue
     });
   }
   protected clear(): void {
+    this.focus({ preventScroll: true });
     this.field.sync().clear();
+  }
+  protected toggle(): void {
+    if (this.field.sync().opened()) this.close(true);
+    else {
+      this.focus({ preventScroll: true });
+      this.open();
+    }
   }
 
   readonly parentOverlay = input<OwnershipId | null>(null);
@@ -120,6 +132,7 @@ export class RiviniaComboboxComponent<T> implements FormValueControl<SelectValue
   readonly openedChange = output<boolean>();
   protected readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   protected readonly origin = viewChild<ElementRef<HTMLElement>>('origin');
+  private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
   protected readonly list = viewChild<RiviniaListboxDirective<T>>('list');
   private readonly injector = inject(Injector);
   private readonly errorHandler = inject(ErrorHandler);
@@ -168,7 +181,6 @@ export class RiviniaComboboxComponent<T> implements FormValueControl<SelectValue
             },
           });
           this.ready.set(true);
-          this.focusOnOpen();
           this.openedChange.emit(true);
         } catch (error) {
           this.close(false);
@@ -179,7 +191,7 @@ export class RiviniaComboboxComponent<T> implements FormValueControl<SelectValue
     );
   }
   focus(options?: FocusOptions): void {
-    this.origin()?.nativeElement.focus(options);
+    this.search()?.nativeElement.focus(options);
   }
   reset(): void {
     this.suppressTouch = true;
@@ -210,14 +222,19 @@ export class RiviniaComboboxComponent<T> implements FormValueControl<SelectValue
       connection?.dispose();
     } finally {
       if (restore && owned && origin?.isConnected && !this.disabled() && !this.readonly())
-        origin.focus({ preventScroll: true });
+        this.focus({ preventScroll: true });
     }
     if (wasReady) this.openedChange.emit(false);
   }
   private onBoundaryExit(): void {
     this.close(false);
   }
-  protected compositionStart(): void {
+  protected prepareEdit(event: Event): void {
+    if (!this.field.sync().opened() && event.target instanceof HTMLInputElement)
+      event.target.select();
+  }
+  protected compositionStart(event: CompositionEvent): void {
+    this.prepareEdit(event);
     this.composing = true;
   }
   protected compositionEnd(event: CompositionEvent): void {
@@ -232,19 +249,19 @@ export class RiviniaComboboxComponent<T> implements FormValueControl<SelectValue
     this.field.sync().search(target.value);
   }
 
-  private focusOnOpen(): void {
-    /* DOM focus stays with the editable input. */
-  }
   protected inputKey(event: KeyboardEvent): void {
     if (
       event.defaultPrevented ||
       event.isComposing ||
+      this.composing ||
       event.altKey ||
       event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey
+      event.metaKey
     )
       return;
+    if (event.key.length === 1 || event.key === 'Backspace' || event.key === 'Delete')
+      this.prepareEdit(event);
+    if (event.shiftKey) return;
     const control = this.field.sync();
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();

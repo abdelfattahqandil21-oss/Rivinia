@@ -1,0 +1,97 @@
+<div class="tree-field" (focusout)="focusOut($event)">
+  <label [attr.for]="controlId()">{{ label() }}</label>
+  <div #origin class="tree-input-row">
+    <input
+      #field
+      type="text"
+      role="combobox"
+      aria-haspopup="tree"
+      aria-autocomplete="list"
+      [id]="controlId()"
+      [disabled]="disabled()"
+      [attr.aria-expanded]="opened()"
+      [attr.aria-controls]="opened() ? treeId() : null"
+      [attr.aria-activedescendant]="activeId()"
+      [placeholder]="text() || placeholder()"
+      [value]="opened() ? tree().query() : text()"
+      (pointerdown)="$event.button === 0 && open()"
+      (click)="open()"
+      (beforeinput)="prepareEdit($event)"
+      (input)="search($event)"
+      (compositionend)="compositionEnd($event)"
+      (keydown)="keydown($event)"
+    />
+    @if (selectedKeys().size) {
+      <button
+        type="button"
+        [disabled]="disabled()"
+        [attr.aria-label]="clearLabel()"
+        (mousedown)="$event.preventDefault()"
+        (click)="clear()"
+      >
+        ×
+      </button>
+    }
+    <button
+      type="button"
+      [disabled]="disabled()"
+      [attr.aria-label]="toggleLabel()"
+      (mousedown)="$event.preventDefault()"
+      (click)="toggle()"
+    >
+      ⌄
+    </button>
+  </div>
+</div>
+
+<div #panel class="tree-panel" popover="manual">
+  @if (opened()) {
+    <div
+      #list
+      class="tree-list"
+      role="tree"
+      [id]="treeId()"
+      [attr.aria-label]="label()"
+      [attr.aria-multiselectable]="mode() === 'multiple' ? 'true' : null"
+    >
+      @for (row of tree().visibleRows(); track row.key) {
+        <div
+          class="tree-row"
+          role="treeitem"
+          [id]="rowId(row.key)"
+          [attr.aria-selected]="selectedKeys().has(row.key)"
+          [attr.aria-expanded]="row.expandable ? row.expanded : null"
+          [attr.aria-level]="row.level"
+          [attr.aria-posinset]="row.position"
+          [attr.aria-setsize]="row.siblingCount"
+          [attr.aria-disabled]="row.disabled ? 'true' : null"
+          [attr.data-active]="tree().activeKey() === row.key ? '' : null"
+          [style.--rv-tree-level]="row.level - 1"
+          (mousedown)="$event.preventDefault()"
+          tabindex="-1"
+          (keydown.enter)="picked(row)"
+          (click)="picked(row)"
+        >
+          @if (row.expandable && !tree().query()) {
+            <button
+              type="button"
+              tabindex="-1"
+              class="tree-expand"
+              aria-hidden="true"
+              (click)="$event.stopPropagation(); tree().setExpanded(row.key, !row.expanded)"
+            >
+              {{ row.expanded ? '⌄' : '›' }}
+            </button>
+          }
+          <span>{{ row.label }}</span>
+          @if (selectedKeys().has(row.key)) {
+            <span class="tree-check" aria-hidden="true">✓</span>
+          }
+        </div>
+      }
+    </div>
+    @if (!tree().visibleRows().length) {
+      <div class="tree-status" role="status">{{ emptyLabel() }}</div>
+    }
+  }
+</div>

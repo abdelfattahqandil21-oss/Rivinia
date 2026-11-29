@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRiviniaSelectData } from '../../projects/select/src/data/remote-options';
 import type { SelectPage } from '../../projects/select/src/data/remote-options';
-import {
-  createRiviniaSelectionHistory,
-  prioritizeRiviniaOptions,
-} from '../../projects/select/src/history/selection-history';
 import { RiviniaTreeSelection } from '../../projects/select/src/tree/tree-controller';
 const a = { key: 'a', value: 'a', label: 'Alpha' };
 const b = { key: 'b', value: 'b', label: 'Beta' };
@@ -46,14 +42,27 @@ describe('optional select features', () => {
     expect(data.state().options).toEqual([a]);
     data.dispose();
   });
-  it('bounds recent history and deduplicates consumer priorities', () => {
-    const history = createRiviniaSelectionHistory<string>(2);
-    history.record('a');
-    history.record('b');
-    history.record('a');
-    history.record('c');
-    expect(history.recent()).toEqual(['c', 'a']);
-    expect(prioritizeRiviniaOptions([a, b], [['b'], ['b', 'a']])).toEqual([b, a]);
+  it('keeps loaded rows and retries the same cursor after a page failure', async () => {
+    const failedPage = deferred<SelectPage<string>>();
+    let attempts = 0;
+    const data = createRiviniaSelectData<string>(({ cursor }) => {
+      if (cursor === null) return Promise.resolve({ options: [a], nextCursor: 'p2' });
+      expect(cursor).toBe('p2');
+      attempts += 1;
+      return attempts === 1
+        ? failedPage.promise
+        : Promise.resolve({ options: [b], nextCursor: null });
+    });
+
+    await data.search('');
+    const loading = data.more();
+    expect(data.state()).toMatchObject({ status: 'more', options: [a] });
+    failedPage.resolve({ options: [b], nextCursor: 'p2' });
+    expect(await loading).toBe(false);
+    expect(data.state()).toMatchObject({ status: 'error', options: [a], nextCursor: 'p2' });
+    expect(await data.more()).toBe(true);
+    expect(data.state()).toMatchObject({ status: 'ready', options: [a, b], nextCursor: null });
+    data.dispose();
   });
   it('expands and collapses tree nodes without changing committed descendants', () => {
     const tree = new RiviniaTreeSelection<string>('multiple');

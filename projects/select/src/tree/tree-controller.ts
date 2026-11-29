@@ -3,6 +3,7 @@ import { createNavigationIndex } from '@rivinia/core';
 import type { CollectionKey, NavigationDirection } from '@rivinia/core';
 import { RiviniaSelection } from '@rivinia/select';
 import type { RiviniaSelectOption, RiviniaSelectionValue } from '@rivinia/select';
+import { normalizeSearchText, prepareLocalSearch } from '../lib/local-search';
 
 export interface SelectTreeNode<T> extends RiviniaSelectOption<CollectionKey, T> {
   readonly children?: readonly SelectTreeNode<T>[];
@@ -24,6 +25,21 @@ export class RiviniaTreeSelection<T> {
   private readonly selection: RiviniaSelection<CollectionKey, T>;
   private readonly entries = signal<readonly TreeEntry<T>[]>([]);
   private readonly expandedKeys = signal<ReadonlySet<CollectionKey>>(new Set());
+  private readonly queryState = signal('');
+  readonly query = this.queryState.asReadonly();
+  private readonly localSearch = computed(() => prepareLocalSearch(this.entries()));
+  private readonly filteredKeys = computed(() => {
+    if (normalizeSearchText(this.query().trim()) === '') return null;
+    const included = new Set<CollectionKey>();
+    for (const match of this.localSearch()(this.query())) {
+      let entry: TreeEntry<T> | undefined = match;
+      while (entry && !included.has(entry.key)) {
+        included.add(entry.key);
+        entry = entry.parentKey === null ? undefined : this.index().get(entry.parentKey);
+      }
+    }
+    return included;
+  });
   private readonly active = signal<CollectionKey | null>(null);
   readonly selected = computed(() => this.selection.snapshot().selected);
   readonly activeKey = this.active.asReadonly();
@@ -32,10 +48,13 @@ export class RiviniaTreeSelection<T> {
   );
   readonly visibleRows = computed<readonly SelectTreeRow<T>[]>(() => {
     const expanded = this.expandedKeys();
+    const filtering = this.filteredKeys();
     const visible = new Set<CollectionKey>();
     const rows: SelectTreeRow<T>[] = [];
     for (const entry of this.entries()) {
-      if (
+      if (filtering !== null) {
+        if (!filtering.has(entry.key)) continue;
+      } else if (
         entry.parentKey !== null &&
         (!visible.has(entry.parentKey) || !expanded.has(entry.parentKey))
       )
@@ -51,7 +70,11 @@ export class RiviniaTreeSelection<T> {
         position: entry.position,
         siblingCount: entry.siblingCount,
         expandable: entry.expandable,
-        expanded: entry.expandable && expanded.has(entry.key),
+        expanded:
+          entry.expandable &&
+          (filtering === null
+            ? expanded.has(entry.key)
+            : entry.childKeys.some((key) => filtering.has(key))),
       });
     }
     return rows;
@@ -115,6 +138,10 @@ export class RiviniaTreeSelection<T> {
     );
     this.reconcile();
   }
+  search(query: string): void {
+    this.queryState.set(query);
+    this.reconcile();
+  }
   synchronize(values: readonly RiviniaSelectionValue<CollectionKey, T>[]): void {
     this.selection.synchronize(values);
   }
@@ -158,17 +185,19 @@ export class RiviniaTreeSelection<T> {
     if (key === null) return;
     const entry = this.index().get(key);
     if (!entry?.expandable) return;
-    if (!this.expandedKeys().has(key)) {
+    if (this.filteredKeys() === null && !this.expandedKeys().has(key)) {
       this.setExpanded(key, true);
       return;
     }
-    const child = entry.childKeys.find((childKey) => !this.index().get(childKey)?.disabled);
+    const child = entry.childKeys.find(
+      (childKey) => this.visible().has(childKey) && !this.index().get(childKey)?.disabled,
+    );
     if (child !== undefined) this.activate(child);
   }
   moveOut(): void {
     const key = this.active();
     if (key === null) return;
-    if (this.expandedKeys().has(key)) {
+    if (this.filteredKeys() === null && this.expandedKeys().has(key)) {
       this.setExpanded(key, false);
       return;
     }

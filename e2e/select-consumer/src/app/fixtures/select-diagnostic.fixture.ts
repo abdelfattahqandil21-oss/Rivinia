@@ -39,6 +39,21 @@ import type { SelectValue } from '@rivinia/select/headless';
           Non-focusable outside surface
         </div>
       </section>
+      <section class="fixture-section" data-testid="floating-multi">
+        <rv-select
+          controlId="e2e-floating-cities"
+          label="Cities"
+          mode="multiple"
+          optionIndicator="checkmark"
+          searchMode="local"
+          searchLabel="Search cities"
+          [options]="options"
+          [keyOf]="keyOf"
+          [(value)]="multiple"
+          [clearable]="true"
+        />
+        <output data-testid="floating-multi-value">{{ displayValue(multiple()) }}</output>
+      </section>
     </div>
   `,
 })
@@ -50,6 +65,7 @@ export class SelectDiagnosticFixtureComponent {
   ];
   readonly keyOf = (value: string): string => value;
   readonly value = signal<SelectValue<string>>('giza');
+  readonly multiple = signal<SelectValue<string>>(['cairo', 'giza']);
   readonly commits = signal(0);
   readonly opened = signal(false);
   readonly panelErrors = signal('');

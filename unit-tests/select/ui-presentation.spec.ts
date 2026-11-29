@@ -7,11 +7,12 @@ import type { RiviniaSelectOption } from '@rivinia/select';
 import type { SelectValue } from '@rivinia/select/headless';
 import { RiviniaSelectComponent } from '@rivinia/select/ui';
 
-vi.mock('@rivinia/select/overlay', () => ({
-  connectRiviniaSelectPanel: () => ({
-    disposed: false,
-    dispose(): void {},
-  }),
+vi.mock('@rivinia/core', async (importActual) => ({
+  ...(await importActual<typeof import('@rivinia/core')>()),
+  raiseManualPopover(): void {},
+  registerDocumentOverlay: () => ({ dispose(): void {} }),
+  connectFixedPosition: () => ({ requestUpdate(): void {}, dispose(): void {} }),
+  observeElementVisibility: () => ({ dispose(): void {} }),
 }));
 
 interface RichValue {
@@ -83,15 +84,20 @@ const OPTIONS: readonly RiviniaSelectOption<string, RichValue>[] = [
       label="Country or profile"
       placeholder="Choose a country or profile"
       [value]="value()"
+      [searchMode]="searchMode()"
       (valueChange)="value.set($event)"
       appearance="filled"
-      labelMode="floating"
+      [labelMode]="labelMode()"
+      [size]="size()"
       [optionTemplate]="optionRow"
       [selectedValueTemplate]="selectedRow"
     />
   `,
 })
 class SinglePresentationHost {
+  readonly searchMode = signal<'none' | 'local'>('none');
+  readonly labelMode = signal<'floating' | 'external' | 'stacked'>('floating');
+  readonly size = signal<'medium' | 'small' | 'large'>('medium');
   readonly options = OPTIONS;
   readonly keyOf = (value: RichValue): string => value.code.toLowerCase();
   readonly value = signal<SelectValue<RichValue>>(EGYPT.value);
@@ -176,6 +182,40 @@ describe('Select UI presentation', () => {
     expect(selected?.getAttribute('data-mode')).toBe('single');
     expect(selected?.getAttribute('aria-label')).toBe('Egypt');
     expect(selected?.querySelector('.rv-select-option-checkbox')).toBeNull();
+  });
+
+  it('keeps size and label placement independently configurable', async () => {
+    const fixture = await createPresentationFixture(SinglePresentationHost);
+    fixture.componentInstance.labelMode.set('external');
+    fixture.componentInstance.size.set('small');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host: unknown = fixture.nativeElement;
+    if (!(host instanceof HTMLElement)) throw new Error('Select host was not rendered');
+
+    const field = host.querySelector('.rv-select-field');
+    expect(field?.getAttribute('data-size')).toBe('small');
+    expect(field?.querySelector('.rv-select-external-label')?.textContent).toContain('Country');
+
+    fixture.componentInstance.labelMode.set('stacked');
+    fixture.componentInstance.size.set('large');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(field?.getAttribute('data-size')).toBe('large');
+    expect(field?.getAttribute('data-label-mode')).toBe('stacked');
+    expect(field?.querySelector('.rv-select-label')?.textContent).toContain('Country');
+  });
+
+  it('keeps rich selected content in the closed searchable field', async () => {
+    const fixture = await createPresentationFixture(SinglePresentationHost);
+    fixture.componentInstance.searchMode.set('local');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host: unknown = fixture.nativeElement;
+    if (!(host instanceof HTMLElement)) throw new Error('Select host was not rendered');
+    const field = host.querySelector<HTMLInputElement>('input[role="combobox"]');
+    expect(field?.value).toBe('Egypt');
+    expect(host.querySelector('.test-selected-flag')?.textContent).toContain('🇪🇬');
   });
 
   it('uses independent checkbox indicators for multiple selection, not the single-select treatment', async () => {

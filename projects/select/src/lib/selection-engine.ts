@@ -171,6 +171,17 @@ export class RiviniaSelection<TKey extends CollectionKey, TValue> implements Res
     });
   }
 
+  remove(key: TKey): boolean {
+    return this.mutate(() => {
+      const previous = this.state();
+      if (previous.disabled) return false;
+      const selected = previous.selected.filter((entry) => entry.key !== key);
+      if (selected.length === previous.selected.length) return false;
+      this.publish(previous.options, selected);
+      return true;
+    });
+  }
+
   clear(): boolean {
     return this.mutate(() => {
       const previous = this.state();

@@ -9,6 +9,6 @@
       "@rivinia/select/*": ["../../dist/select/*"]
     }
   },
-  "files": ["src/main.ts"],
+  "files": ["src/main.ts", "src/main.hydrate.ts", "src/main.server.ts"],
   "include": ["src/**/*.d.ts"]
 }

@@ -36,6 +36,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'select-review',
+    loadComponent: () =>
+      import('./fixtures/review.fixture').then((module) => module.SelectReviewFixtureComponent),
+  },
+  {
+    path: 'overlay-review',
+    loadComponent: () =>
+      import('./fixtures/overlay-review.fixture').then(
+        (module) => module.OverlayReviewFixtureComponent,
+      ),
+  },
+  {
     path: '**',
     redirectTo: 'listbox',
   },

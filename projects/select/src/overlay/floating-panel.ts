@@ -34,22 +34,29 @@ export function connectRiviniaSelectPanel(options: SelectFloatingPanelOptions): 
   try {
     raiseManualPopover(panel);
 
-    const panelWidthProperty = '--rv-select-panel-inline-size';
-    const previousPanelWidth = panel.style.getPropertyValue(panelWidthProperty);
-    const previousPanelWidthPriority = panel.style.getPropertyPriority(panelWidthProperty);
-    const syncPanelWidth = (): void => {
+    const sizingProperties = [
+      '--rv-select-panel-inline-size',
+      '--rv-select-origin-block-size',
+    ] as const;
+    const previousSizing = sizingProperties.map((property) => ({
+      property,
+      value: panel.style.getPropertyValue(property),
+      priority: panel.style.getPropertyPriority(property),
+    }));
+    const syncPanelSize = (): void => {
       if (scope.disposed || !origin.isConnected) return;
-      const width = origin.getBoundingClientRect().width;
+      const { width, height } = origin.getBoundingClientRect();
       if (Number.isFinite(width) && width > 0)
-        panel.style.setProperty(panelWidthProperty, `${String(width)}px`);
+        panel.style.setProperty(sizingProperties[0], `${String(width)}px`);
+      if (Number.isFinite(height) && height > 0)
+        panel.style.setProperty(sizingProperties[1], `${String(height)}px`);
     };
 
-    syncPanelWidth();
+    syncPanelSize();
     scope.own(() => {
-      if (previousPanelWidth) {
-        panel.style.setProperty(panelWidthProperty, previousPanelWidth, previousPanelWidthPriority);
-      } else {
-        panel.style.removeProperty(panelWidthProperty);
+      for (const { property, value, priority } of previousSizing) {
+        if (value) panel.style.setProperty(property, value, priority);
+        else panel.style.removeProperty(property);
       }
     });
 
@@ -93,7 +100,7 @@ export function connectRiviniaSelectPanel(options: SelectFloatingPanelOptions): 
       if (typeof ResizeObserverConstructor === 'function') {
         const observer = new ResizeObserverConstructor(() => {
           if (scope.disposed) return;
-          syncPanelWidth();
+          syncPanelSize();
           position.requestUpdate();
         });
         observer.observe(origin);
@@ -103,7 +110,7 @@ export function connectRiviniaSelectPanel(options: SelectFloatingPanelOptions): 
       } else {
         const updateSizeAndPosition = (): void => {
           if (scope.disposed) return;
-          syncPanelWidth();
+          syncPanelSize();
           position.requestUpdate();
         };
         view.addEventListener('resize', updateSizeAndPosition, { passive: true });

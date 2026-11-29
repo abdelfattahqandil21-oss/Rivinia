@@ -1,7 +1,9 @@
 @if (field.current(); as control) {
-  <div class="rv-select-actions">
+  <label class="rv-select-combobox-label" [attr.for]="controlId()">{{ label() }}</label>
+  <div #origin class="rv-select-actions" [attr.data-invalid]="invalid() ? '' : null">
     <input
-      #origin
+      #search
+      [id]="controlId()"
       class="rv-select-search"
       type="text"
       role="combobox"
@@ -17,22 +19,45 @@
       [attr.aria-activedescendant]="ready() ? list()?.activeDescendant() : null"
       [placeholder]="placeholder()"
       [value]="control.opened() ? control.query() : control.selected().length ? summary() : ''"
+      (pointerdown)="$event.button === 0 && open()"
       (click)="open()"
+      (beforeinput)="prepareEdit($event)"
       (input)="onSearch($event)"
-      (compositionstart)="compositionStart()"
+      (compositionstart)="compositionStart($event)"
       (compositionend)="compositionEnd($event)"
       (keydown)="inputKey($event)"
     />
-    @if (clearable()) {
+    @if (clearable() && control.selected().length) {
       <button
         type="button"
         class="rv-select-clear"
         [disabled]="disabled() || readonly()"
+        [attr.aria-label]="clearLabel()"
+        (mousedown)="$event.preventDefault()"
         (click)="clear()"
       >
-        {{ clearLabel() }}
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="m6 6 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
       </button>
     }
+    <button
+      type="button"
+      class="rv-select-clear"
+      [disabled]="disabled() || readonly()"
+      [attr.aria-label]="searchLabel()"
+      (mousedown)="$event.preventDefault()"
+      (click)="toggle()"
+    >
+      <svg
+        class="rv-select-combobox-chevron"
+        [class.rv-select-combobox-expanded]="ready()"
+        viewBox="0 0 20 20"
+        aria-hidden="true"
+      >
+        <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" />
+      </svg>
+    </button>
   </div>
   <div #panel class="rv-select-panel" popover="manual">
     @if (control.opened()) {

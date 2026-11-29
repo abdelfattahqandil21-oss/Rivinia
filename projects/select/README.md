@@ -11,10 +11,8 @@ Unreleased `2.0.0-alpha.2` implementation candidate.
 | `@rivinia/select/list` | Inline listbox |
 | `@rivinia/select/ui` | Floating Select |
 | `@rivinia/select/combobox` | Editable single Combobox |
-| `@rivinia/select/overlay` | Optional floating panel integration |
 | `@rivinia/select/data` | Optional explicit remote search and pagination |
-| `@rivinia/select/history` | Optional recency and priority helpers |
-| `@rivinia/select/tree` | Optional non-cascading tree behavior |
+| `@rivinia/select/tree` | Non-cascading tree controller and floating Tree Select |
 
 Example (candidate API, consumer build still required):
 
@@ -40,3 +38,13 @@ value authority when a form owns the value. Options, query, active state and
 committed values have separate lifetimes. Remote requests and persistence remain
 explicit consumer concerns. The design and unresolved gates are in the
 [implementation candidate](../../specs/select/implementation-candidate.md).
+
+
+For searchable multi-select, use `chipLayout="summary"` to show a measured
+overflow count or use the default wrapping layout. The option indicator is
+configured independently with `optionIndicator`.
+
+For remote data, bind the loader status to `dataStatus` and its cursor
+availability to `hasMore`. Handle `loadMore` and `retry` in the consumer.
+For fixed-height collections, supply the row height in CSS pixels through
+`virtualRowHeight`. Leave it unset for variable-height option templates.

@@ -12,8 +12,8 @@ export function createSharedConfig(reportName: string): PlaywrightTestConfig {
       timeout: 7_500,
     },
     fullyParallel: true,
-    forbidOnly: Boolean(process.env.CI),
-    retries: process.env.CI ? 1 : 0,
+    forbidOnly: Boolean(process.env['CI']),
+    retries: process.env['CI'] ? 1 : 0,
     outputDir: resolve(root, 'test-results/select', reportName),
     reporter: [
       ['list'],

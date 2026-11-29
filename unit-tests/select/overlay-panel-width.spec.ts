@@ -70,6 +70,7 @@ describe('Select floating-panel width ownership', () => {
     const origin = document.createElement('button');
     const panel = document.createElement('div');
     let width = 320;
+    let height = 40;
 
     Object.defineProperty(origin, 'getBoundingClientRect', {
       configurable: true,
@@ -78,10 +79,10 @@ describe('Select floating-panel width ownership', () => {
           x: 0,
           y: 0,
           width,
-          height: 40,
+          height,
           top: 0,
           right: width,
-          bottom: 40,
+          bottom: height,
           left: 0,
           toJSON: () => ({}),
         }) as DOMRect,
@@ -108,15 +109,19 @@ describe('Select floating-panel width ownership', () => {
     });
 
     expect(panel.style.getPropertyValue('--rv-select-panel-inline-size')).toBe('320px');
+    expect(panel.style.getPropertyValue('--rv-select-origin-block-size')).toBe('40px');
 
     const observer = FakeResizeObserver.instances[0];
     if (observer === undefined) throw new Error('Select did not observe its trigger width');
 
     width = 280;
+    height = 56;
     observer.trigger();
     expect(panel.style.getPropertyValue('--rv-select-panel-inline-size')).toBe('280px');
+    expect(panel.style.getPropertyValue('--rv-select-origin-block-size')).toBe('56px');
 
     handle.dispose();
+    expect(panel.style.getPropertyValue('--rv-select-origin-block-size')).toBe('');
     expect(observer.disconnected).toBe(true);
     expect(panel.style.getPropertyValue('--rv-select-panel-inline-size')).toBe('7px');
     expect(panel.style.getPropertyPriority('--rv-select-panel-inline-size')).toBe('important');

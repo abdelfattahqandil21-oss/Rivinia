@@ -154,6 +154,13 @@
               "optimization": true,
               "outputHashing": "all"
             },
+            "hydration": {
+              "browser": "e2e/select-consumer/src/main.hydrate.ts",
+              "server": "e2e/select-consumer/src/main.server.ts",
+              "outputPath": "dist/e2e/select-consumer-hydration",
+              "outputMode": "static",
+              "optimization": true
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

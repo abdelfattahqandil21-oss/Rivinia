@@ -33,6 +33,28 @@ See [Core R01–R09](../core/regression-mapping.md#blocking-gaps-and-behavior-de
 Before Build, obtain explicit policy decisions for R04 and R05 for any affected overlay path. During Test cover rapid reopen, transition interruption, guard rejection, stale callbacks, escape during IME, parent destruction and repeated resource baselines.
 
 
+## Browser evidence
+
+The `/overlay-review` consumer fixture uses a native modal dialog, the
+packaged Select and two menu-like native popovers registered with Core.
+It exercises the shared overlay contract with real browser input.
+
+- Escape closes the nested Select first and restores its field focus.
+  A second Escape closes the dialog and restores focus to the opener.
+- With either sibling registration order, clicking the newest menu keeps
+  both siblings open. Clicking the older menu closes the newest sibling.
+- An outside mouse press keeps the latest menu open until a stable release.
+  A drag keeps it open. A touchscreen tap outside closes the latest menu
+  while keeping the older menu and dialog open.
+- At 320 × 480, hiding the field closes the Select. Showing the field
+  keeps it closed until reopened. Five consecutive dialog cycles restored
+  focus and kept the open listbox in view.
+
+These observations document current behavior in Chromium, Firefox and
+WebKit. The fixture models a native dialog and menu-like popovers. R04 and
+R05 still require policy approval. Native pen, pointer capture, multiple
+pointers, backdrop and Toast integration remain open.
+
 ## R04 policy decision
 
 Independent coexistence keeps sibling panels open and needs an explicit dismissal rule when focus moves between them. Explicit exclusive groups retire a prior member at activation time but require group authority and guard negotiation. **Proposed recommendation:** deterministic outside dismissal among siblings outside the event's protected logical branch. Protect the targeted participant and its logical ancestors. Resolve only within that root and the active modal barrier, then choose the newest eligible outside candidate under an explicit sibling policy. Preserve existing child dismissal when the event is in its parent. For unrelated roots, retain their independence on recognized in-root events. Unowned outside paths retain the applicable scope precedence. A veto must not cascade to another candidate. Verify A then B and B then A registration, click inside either sibling, child and parent paths, independent roots, and a modal barrier. **BLOCKED** pending Core and consumer owner approval.

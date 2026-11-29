@@ -17,11 +17,9 @@
     ".": "./src/public-api.ts",
     "./headless": "./src/headless/public-api.ts",
     "./list": "./src/list/public-api.ts",
-    "./overlay": "./src/overlay/public-api.ts",
     "./ui": "./src/ui/public-api.ts",
     "./combobox": "./src/combobox/public-api.ts",
     "./data": "./src/data/public-api.ts",
-    "./history": "./src/history/public-api.ts",
     "./tree": "./src/tree/public-api.ts"
   },
   "peerDependenciesMeta": {

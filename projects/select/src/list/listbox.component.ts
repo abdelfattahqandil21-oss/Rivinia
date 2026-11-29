@@ -13,13 +13,17 @@ import {
 } from '@angular/core';
 import { composedContains } from '@rivinia/core';
 import type { CollectionKey } from '@rivinia/core';
-import type { RiviniaSelectOption } from '@rivinia/select';
 import {
   bindRiviniaSelectField,
   RiviniaListboxDirective,
   RiviniaListboxOptionDirective,
 } from '@rivinia/select/headless';
-import type { SelectValue, SelectMode, SelectSearchMode } from '@rivinia/select/headless';
+import type {
+  RiviniaSelectOption,
+  SelectValue,
+  SelectMode,
+  SelectSearchMode,
+} from '@rivinia/select/headless';
 
 @Component({
   selector: 'rv-listbox',

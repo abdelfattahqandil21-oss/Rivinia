@@ -14,33 +14,18 @@ const expected = {
     'RiviniaListboxOptionDirective',
   ],
   './list': ['RiviniaListboxComponent'],
-  './overlay': ['connectRiviniaSelectPanel'],
   './ui': ['RiviniaSelectComponent'],
   './combobox': ['RiviniaComboboxComponent'],
   './data': ['createRiviniaSelectData'],
-  './history': ['createRiviniaSelectionHistory', 'prioritizeRiviniaOptions'],
-  './tree': ['RiviniaTreeSelection'],
+  './tree': ['RiviniaTreeSelection', 'RiviniaTreeSelectComponent'],
 };
 const allowed = {
   '.': ['@angular/core', '@rivinia/core'],
   './headless': ['@angular/core', '@rivinia/core', '@rivinia/select'],
   './list': ['@angular/core', '@rivinia/core', '@rivinia/select/headless'],
-  './overlay': ['@rivinia/core'],
-  './ui': [
-    '@angular/common',
-    '@angular/core',
-    '@rivinia/core',
-    '@rivinia/select/headless',
-    '@rivinia/select/overlay',
-  ],
-  './combobox': [
-    '@angular/core',
-    '@rivinia/core',
-    '@rivinia/select/headless',
-    '@rivinia/select/overlay',
-  ],
+  './ui': ['@angular/common', '@angular/core', '@rivinia/core', '@rivinia/select/headless'],
+  './combobox': ['@angular/core', '@rivinia/core', '@rivinia/select/headless'],
   './data': ['@angular/core', '@rivinia/core'],
-  './history': ['@angular/core'],
   './tree': ['@angular/core', '@rivinia/core', '@rivinia/select'],
 };
 assert.equal(pkg.name, '@rivinia/select');
@@ -52,7 +37,15 @@ assert.deepEqual(
 for (const [entry, names] of Object.entries(expected)) {
   const target = pkg.exports[entry];
   assert.ok(target.types && target.default, entry);
-  assert.ok(read(target.types));
+  const declarations = read(target.types);
+  assert.ok(declarations);
+  if (entry === './ui' || entry === './list' || entry === './combobox') {
+    assert.doesNotMatch(
+      declarations,
+      /["']@rivinia\/select["']/u,
+      `${entry}: public types must flow through headless`,
+    );
+  }
   const code = read(target.default);
   const ast = ts.createSourceFile(
     target.default,
@@ -63,11 +56,36 @@ for (const [entry, names] of Object.entries(expected)) {
   );
   const actual = [];
   for (const statement of ast.statements) {
-    if (ts.isImportDeclaration(statement))
-      assert.ok(
-        [...allowed[entry], 'tslib'].includes(statement.moduleSpecifier.text),
-        `${entry}: unexpected import ${statement.moduleSpecifier.text}`,
-      );
+    if (ts.isImportDeclaration(statement)) {
+      const imported = statement.moduleSpecifier.text;
+      const privateOverlay =
+        (entry === './ui' || entry === './combobox' || entry === './tree') &&
+        /^\.\/floating-panel-[\w-]+\.mjs$/u.test(imported);
+      const privateSearch =
+        (entry === './headless' || entry === './tree') &&
+        /^\.\/local-search-[\w-]+\.mjs$/u.test(imported);
+      if (privateOverlay || privateSearch) {
+        const chunk = read(`fesm2022/${imported.slice(2)}`);
+        const source = ts.createSourceFile(
+          imported,
+          chunk,
+          ts.ScriptTarget.Latest,
+          true,
+          ts.ScriptKind.JS,
+        );
+        for (const dependency of source.statements.filter(ts.isImportDeclaration)) {
+          assert.ok(
+            ['@rivinia/core', 'tslib'].includes(dependency.moduleSpecifier.text),
+            `${imported}: unexpected import ${dependency.moduleSpecifier.text}`,
+          );
+        }
+      } else {
+        assert.ok(
+          [...allowed[entry], 'tslib'].includes(imported),
+          `${entry}: unexpected import ${imported}`,
+        );
+      }
+    }
     if (ts.isExportDeclaration(statement)) {
       assert.ok(
         !statement.moduleSpecifier &&

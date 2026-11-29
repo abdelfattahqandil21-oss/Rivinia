@@ -15,13 +15,7 @@ export interface SelectControllerOptions<T> {
   readonly onQuery?: (query: string) => void;
 }
 
-function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}|ـ/gu, '')
-    .replace(/[أإآٱ]/gu, 'ا')
-    .toLowerCase();
-}
+import { normalizeSearchText, prepareLocalSearch } from '../lib/local-search';
 
 /** One independently owned interaction and committed selection. No DOM or HTTP. */
 export class RiviniaSelectController<T> {
@@ -40,20 +34,14 @@ export class RiviniaSelectController<T> {
     null,
   );
   private readonly effectiveSelected = computed(() => this.engine.snapshot().selected);
+  readonly workingSelection = this.effectiveSelected;
   readonly selected = computed(() => this.draftBase() ?? this.effectiveSelected());
   readonly disabled = computed(() => this.engine.snapshot().disabled);
-  private readonly normalizedLabels = computed(
-    () => new Map(this.options().map((option) => [option.key, normalize(option.label)])),
-  );
+  private readonly localSearch = computed(() => prepareLocalSearch(this.options()));
   readonly visibleOptions = computed(() => {
-    const options = this.options();
-    if (this.searchModeState() === 'external' && this.awaitingExternal()) return [];
-    const query = normalize(this.queryState().trim());
-    return this.searchModeState() === 'local' && query !== ''
-      ? options.filter(
-          (option) => this.normalizedLabels().get(option.key)?.includes(query) === true,
-        )
-      : options;
+    const mode = this.searchModeState();
+    if (mode === 'external' && this.awaitingExternal()) return [];
+    return mode === 'local' ? this.localSearch()(this.query()) : this.options();
   });
   private readonly selectedKeys = computed(
     () => new Set(this.effectiveSelected().map(({ key }) => key)),
@@ -71,7 +59,7 @@ export class RiviniaSelectController<T> {
     this.engine = new RiviniaSelection(config.mode, 'supplied');
     this.session = new RiviniaListboxSession(
       this.engine,
-      { timeoutMs: 500, normalize },
+      { timeoutMs: 500, normalize: normalizeSearchText },
       this.visibleOptions,
     );
   }
@@ -182,6 +170,12 @@ export class RiviniaSelectController<T> {
     if (this.draftBase() === null) this.emitCommit();
     return true;
   }
+  remove(key: CollectionKey): boolean {
+    if (this.readonly() || !this.engine.remove(key)) return false;
+    if (this.draftBase() === null) this.emitCommit();
+    return true;
+  }
+
   clear(): boolean {
     if (this.readonly() || !this.engine.clear()) return false;
     if (this.draftBase() === null) this.emitCommit();

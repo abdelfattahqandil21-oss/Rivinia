@@ -83,7 +83,7 @@ The existing requirement IDs below are the review baseline. The specification re
 
 ### SELECT-SRCH-001: Search session
 
-**Requirement:** Default transient panel search MUST reset when a new interaction session opens.
+**Requirement:** Transient field search MUST reset when a new interaction session opens.
 
 **Acceptance:** Search Cairo, commit Cairo, reopen and verify the full eligible collection.
 
@@ -155,9 +155,9 @@ The existing requirement IDs below are the review baseline. The specification re
 
 ### SELECT-UI-002: Panel layout
 
-**Requirement:** Search, status, collection body and optional actions MUST have explicit layout ownership.
+**Requirement:** The editable field owns search. Panel status, collection body and optional actions MUST have explicit layout ownership.
 
-**Acceptance:** Large option lists scroll without moving the fixed search area or creating unintended nested scrolling.
+**Acceptance:** Large option lists scroll independently of the editable field without creating unintended nested scrolling.
 
 ### SELECT-UI-003: Customization
 

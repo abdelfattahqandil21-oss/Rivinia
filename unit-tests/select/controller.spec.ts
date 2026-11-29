@@ -34,6 +34,18 @@ describe('Select controller', () => {
     expect(control.selected()[0]?.value).toBe('g');
     expect(commits).toEqual(['g']);
   });
+  it('removes a retained selection independently of the visible collection and honors cancel', () => {
+    const { control, commits } = setup('multiple', 'apply');
+    control.writeValue(['g']);
+    control.open();
+    control.setOptions([cairo]);
+    expect(control.remove('g')).toBe(true);
+    expect(control.workingSelection()).toEqual([]);
+    expect(control.selected().map(({ key }) => key)).toEqual(['g']);
+    expect(commits).toEqual([]);
+    control.close();
+    expect(control.workingSelection().map(({ key }) => key)).toEqual(['g']);
+  });
   it('does not commit navigation or stale filtered keys; normalizes Arabic', () => {
     const { control, commits } = setup();
     control.open();

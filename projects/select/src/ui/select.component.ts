@@ -16,27 +16,33 @@ import {
   afterNextRender,
   afterRenderEffect,
   viewChild,
+  viewChildren,
   signal,
 } from '@angular/core';
 import type { CollectionKey, OwnershipId, Placement, ResourceHandle } from '@rivinia/core';
 import { composedContains } from '@rivinia/core';
-import type { RiviniaSelectOption, RiviniaSelectedOption } from '@rivinia/select';
 import {
   bindRiviniaSelectField,
   RiviniaListboxDirective,
   RiviniaListboxOptionDirective,
 } from '@rivinia/select/headless';
 import type {
+  RiviniaSelectOption,
+  RiviniaSelectedOption,
   SelectValue,
   SelectMode,
   SelectCommitMode,
   SelectSearchMode,
 } from '@rivinia/select/headless';
-import { connectRiviniaSelectPanel } from '@rivinia/select/overlay';
-import type { SelectCloseReason } from '@rivinia/select/overlay';
+import { connectRiviniaSelectPanel } from '../overlay/floating-panel';
+import type { SelectCloseReason } from '../overlay/floating-panel';
 
 export type SelectAppearance = 'outline' | 'filled' | 'underline' | 'plain';
-export type SelectLabelMode = 'placeholder' | 'floating';
+export type SelectLabelMode = 'placeholder' | 'external' | 'floating' | 'stacked';
+export type SelectSize = 'small' | 'medium' | 'large';
+export type SelectChipLayout = 'wrap' | 'summary';
+export type SelectPanelDataStatus = 'idle' | 'initial' | 'searching' | 'more' | 'ready' | 'error';
+export type SelectOptionIndicator = 'checkbox' | 'checkmark';
 
 @Component({
   selector: 'rv-select',
@@ -61,9 +67,30 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
   readonly dirty = input(false);
   readonly touch = output();
   readonly pending = input(false);
+  readonly hint = input('');
+  readonly validationMessage = input('');
+  readonly warning = input('');
+  readonly selectionCountLabel = input<((count: number) => string) | null>(null);
   readonly placeholder = input('Select');
   readonly appearance = input<SelectAppearance>('outline');
   readonly labelMode = input<SelectLabelMode>('floating');
+  readonly size = input<SelectSize>('medium');
+  readonly chipLayout = input<SelectChipLayout>('wrap');
+  readonly overflowLabel = input<(count: number) => string>(
+    (count) => `${String(count)} more selected`,
+  );
+  readonly dataStatus = input<SelectPanelDataStatus>('idle');
+  readonly searchingLabel = input('Searching…');
+  readonly loadingMoreLabel = input('Loading more…');
+  readonly loadErrorLabel = input('Unable to load options');
+  readonly retryLabel = input('Retry');
+  readonly retry = output();
+  readonly hasMore = input(false);
+  readonly virtualRowHeight = input<number | null>(null);
+  readonly loadMoreLabel = input('Load more');
+  readonly loadMore = output();
+  readonly optionIndicator = input<SelectOptionIndicator>('checkbox');
+  readonly removeOptionLabel = input<(label: string) => string>((label) => `Remove ${label}`);
   /** Replaces option content only; the library retains the option wrapper and its semantics. */
   readonly optionTemplate = input<TemplateRef<{
     $implicit: RiviniaSelectOption<CollectionKey, T>;
@@ -90,6 +117,24 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
       throw new Error('Select controlId must be a nonempty whitespace-free document-unique ID.');
     return `${id}-list`;
   });
+  protected readonly descriptionId = computed(() => `${this.controlId()}-description`);
+  protected readonly description = computed(
+    () => (this.invalid() ? this.validationMessage() : this.warning()) || this.hint(),
+  );
+  protected readonly countId = computed(() => `${this.controlId()}-count`);
+  protected readonly countText = computed(() => {
+    const format = this.selectionCountLabel();
+    const control = this.field.current();
+    return format && control && this.mode() === 'multiple'
+      ? format(control.workingSelection().length)
+      : '';
+  });
+  protected readonly descriptions = computed(
+    () =>
+      [this.description() && this.descriptionId(), this.countText() && this.countId()]
+        .filter(Boolean)
+        .join(' ') || null,
+  );
   protected readonly summary = computed(
     () =>
       this.field
@@ -98,6 +143,114 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
         .map(({ key, label }) => label ?? String(key))
         .join(', ') || this.placeholder(),
   );
+  private readonly viewport = viewChild<ElementRef<HTMLElement>>('viewport');
+  private readonly scrollTop = signal(0);
+  private readonly viewportHeight = signal(0);
+  private readonly rowHeight = computed(() => {
+    const height = this.virtualRowHeight();
+    return height !== null && Number.isFinite(height) && height > 0 ? height : null;
+  });
+  protected readonly virtualHeight = computed(() => {
+    const height = this.rowHeight();
+    return height === null ? null : height * this.visibleOptions().length;
+  });
+  private readonly visibleOptions = computed(() => this.field.current()?.visibleOptions() ?? []);
+  private readonly optionIndexes = computed(
+    () => new Map(this.visibleOptions().map(({ key }, index) => [key, index])),
+  );
+  protected readonly renderedOptions = computed(() => {
+    const options = this.visibleOptions();
+    const height = this.rowHeight();
+    if (height === null) return options.map((option, index) => ({ option, index, offset: null }));
+    const lastStart = Math.max(0, options.length - 1);
+    const start = Math.min(lastStart, Math.max(0, Math.floor(this.scrollTop() / height) - 4));
+    const end = Math.min(
+      options.length,
+      start + Math.ceil(Math.max(this.viewportHeight(), height) / height) + 8,
+    );
+    const rows = options.slice(start, end).map((option, index) => ({
+      option,
+      index: start + index,
+      offset: (start + index) * height,
+    }));
+    const active = this.field.current()?.activeKey();
+    const index = active == null ? undefined : this.optionIndexes().get(active);
+    const option = index === undefined ? undefined : options[index];
+    if (index !== undefined && option && (index < start || index >= end)) {
+      const row = { option, index, offset: index * height };
+      if (index < start) rows.unshift(row);
+      else rows.push(row);
+    }
+    return rows;
+  });
+  protected measureViewport(): void {
+    const viewport = this.viewport()?.nativeElement;
+    this.scrollTop.set(viewport?.scrollTop ?? 0);
+    this.viewportHeight.set(viewport?.clientHeight ?? 0);
+  }
+  private observeViewport(): void {
+    afterRenderEffect((onCleanup) => {
+      const viewport = this.viewport()?.nativeElement;
+      if (this.rowHeight() === null || !viewport) return;
+      this.measureViewport();
+      const Observer = viewport.ownerDocument.defaultView?.ResizeObserver;
+      if (typeof Observer !== 'function') return;
+      const observer = new Observer(() => {
+        this.measureViewport();
+      });
+      observer.observe(viewport);
+      onCleanup(() => {
+        observer.disconnect();
+      });
+    });
+  }
+
+  private readonly chipField = viewChild<ElementRef<HTMLElement>>('chipField');
+  private readonly measuredChips = viewChildren<ElementRef<HTMLElement>>('measureChip');
+  private readonly measuredCounter = viewChild<ElementRef<HTMLElement>>('measureCounter');
+  protected readonly visibleChipCount = signal(0);
+  protected readonly firstChipLimit = signal<number | null>(null);
+  protected readonly summaryChips = computed(() => this.chipLayout() === 'summary');
+  private observeChipFit(): void {
+    afterRenderEffect((onCleanup) => {
+      const field = this.chipField()?.nativeElement;
+      const input = this.search()?.nativeElement;
+      const counter = this.measuredCounter()?.nativeElement;
+      if (!field || !input || !counter || !this.summaryChips()) return;
+      const chips = this.measuredChips().map((ref) => ref.nativeElement);
+      const view = field.ownerDocument.defaultView;
+      if (!view) return;
+      const measure = (): void => {
+        const gap = Number.parseFloat(view.getComputedStyle(field).columnGap) || 0;
+        const minimumInput = Number.parseFloat(view.getComputedStyle(input).minInlineSize) || 0;
+        const available = field.clientWidth - minimumInput;
+        const counterWidth = counter.getBoundingClientRect().width + gap;
+        let used = 0;
+        let count = 0;
+        for (const chip of chips) {
+          const label = chip.firstElementChild;
+          const clipped = label === null ? 0 : Math.max(0, label.scrollWidth - label.clientWidth);
+          used += chip.getBoundingClientRect().width + clipped + gap;
+          const reserved = count === chips.length - 1 ? 0 : counterWidth;
+          if (used + reserved > available) break;
+          count += 1;
+        }
+        const firstLimit = available - (chips.length > 1 ? counterWidth : 0) - gap;
+        const canTruncateFirst = count === 0 && chips.length > 0 && firstLimit >= 40;
+        this.firstChipLimit.set(canTruncateFirst ? firstLimit : null);
+        this.visibleChipCount.set(canTruncateFirst ? 1 : count);
+      };
+      measure();
+      const Observer = view.ResizeObserver;
+      if (typeof Observer !== 'function') return;
+      const observer = new Observer(measure);
+      for (const element of [field, counter, ...chips]) observer.observe(element);
+      onCleanup(() => {
+        observer.disconnect();
+      });
+    });
+  }
+
   private suppressTouch = false;
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -129,7 +282,21 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
       }
     });
   }
-  protected clear(): void {
+  protected requestData(action: 'retry' | 'more'): void {
+    this.focus({ preventScroll: true });
+    if (action === 'retry') this.retry.emit();
+    else this.loadMore.emit();
+  }
+
+  protected removeOption(key: CollectionKey, event: MouseEvent): void {
+    if (event.currentTarget === this.host.ownerDocument.activeElement)
+      this.focus({ preventScroll: true });
+    this.field.sync().remove(key);
+  }
+
+  protected clear(event: MouseEvent): void {
+    if (event.currentTarget === this.host.ownerDocument.activeElement)
+      this.focus({ preventScroll: true });
     this.field.sync().clear();
   }
 
@@ -142,6 +309,7 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
   readonly openedChange = output<boolean>();
   protected readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   protected readonly origin = viewChild<ElementRef<HTMLElement>>('origin');
+  private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
   protected readonly list = viewChild<RiviniaListboxDirective<T>>('list');
   private readonly injector = inject(Injector);
   private readonly errorHandler = inject(ErrorHandler);
@@ -150,6 +318,8 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
   protected readonly ready = signal(false);
   private composing = false;
   constructor() {
+    this.observeChipFit();
+    this.observeViewport();
     afterRenderEffect(() => {
       if (this.ready() && (this.disabled() || this.readonly() || !this.field.current()?.opened()))
         this.close(false);
@@ -201,7 +371,7 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
     );
   }
   focus(options?: FocusOptions): void {
-    this.origin()?.nativeElement.focus(options);
+    (this.search()?.nativeElement ?? this.trigger()?.nativeElement)?.focus(options);
   }
   reset(): void {
     this.suppressTouch = true;
@@ -232,14 +402,31 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
       connection?.dispose();
     } finally {
       if (restore && owned && origin?.isConnected && !this.disabled() && !this.readonly())
-        origin.focus({ preventScroll: true });
+        this.focus({ preventScroll: true });
     }
     if (wasReady) this.openedChange.emit(false);
   }
   private onBoundaryExit(): void {
     this.close(false);
   }
-  protected compositionStart(): void {
+  protected openFromField(event: PointerEvent): void {
+    if (
+      event.button !== 0 ||
+      this.disabled() ||
+      this.readonly() ||
+      (event.target instanceof Element && event.target.closest('button'))
+    )
+      return;
+    if (event.target !== this.search()?.nativeElement) this.focus({ preventScroll: true });
+    this.open();
+  }
+
+  protected selectCommittedText(event: Event): void {
+    if (!this.field.sync().opened() && event.target instanceof HTMLInputElement)
+      event.target.select();
+  }
+  protected compositionStart(event: CompositionEvent): void {
+    this.selectCommittedText(event);
     this.composing = true;
   }
   protected compositionEnd(event: CompositionEvent): void {
@@ -263,6 +450,7 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
     if (
       event.defaultPrevented ||
       event.isComposing ||
+      this.composing ||
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
@@ -278,23 +466,24 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
     if (
       event.defaultPrevented ||
       event.isComposing ||
+      this.composing ||
       event.altKey ||
       event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey
+      event.metaKey
     )
       return;
+    if (event.key.length === 1 || event.key === 'Backspace' || event.key === 'Delete')
+      this.selectCommittedText(event);
+    if (event.shiftKey) return;
+    const control = this.field.sync();
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      this.list()?.focus();
-    } else if (event.key === 'Enter') {
-      const control = this.field.sync();
+      if (!control.opened()) this.open(event.key === 'ArrowUp' ? 'last' : 'first');
+      else control.move(event.key === 'ArrowUp' ? 'previous' : 'next');
+    } else if (event.key === 'Enter' && control.opened()) {
+      event.preventDefault();
       const key = control.activeKey();
-      if (key !== null) {
-        event.preventDefault();
-        control.select(key);
-        this.onPick();
-      }
+      if (key !== null && control.select(key)) this.onPick();
     }
   }
   private focusOnOpen(): void {
@@ -308,5 +497,6 @@ export class RiviniaSelectComponent<T> implements FormValueControl<SelectValue<T
   }
   protected onPick(): void {
     if (this.mode() === 'single' && this.commitMode() === 'immediate') this.close(true);
+    else if (this.searchMode() !== 'none') this.field.sync().search('');
   }
 }

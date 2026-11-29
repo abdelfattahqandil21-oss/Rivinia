@@ -1,3 +1,4 @@
+export type { RiviniaSelectOption, RiviniaSelectedOption } from '@rivinia/select';
 export { RiviniaSelectController } from './select-controller';
 export type {
   SelectMode,
