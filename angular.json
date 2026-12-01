@@ -243,6 +243,23 @@
           "defaultConfiguration": "development"
         }
       }
+    },
+    "toast": {
+      "projectType": "library",
+      "root": "projects/toast",
+      "sourceRoot": "projects/toast/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/toast/tsconfig.lib.json",
+            "outputPath": "dist/toast",
+            "compilationMode": "partial",
+            "deleteOutputPath": true,
+            "allowedNonPeerDependencies": ["^@rivinia/core$"]
+          }
+        }
+      }
     }
   }
 }
