@@ -1,9 +1,9 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   DestroyRef,
-  Injectable,
   InjectionToken,
   PLATFORM_ID,
+  Service,
   inject,
   makeEnvironmentProviders,
 } from '@angular/core';
@@ -21,7 +21,7 @@ export function provideRiviniaToast(config: ToastConfig = {}): EnvironmentProvid
   return makeEnvironmentProviders([{ provide: TOAST_CONFIG, useValue: config }, RiviniaToast]);
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class RiviniaToast implements ToastManager {
   private readonly manager = this.createManager();
   readonly active = this.manager.active;
