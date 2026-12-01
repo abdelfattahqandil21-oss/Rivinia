@@ -1,0 +1,93 @@
+<dialog
+  #panel
+  [attr.data-size]="options().size ?? 'md'"
+  [attr.aria-label]="options().ariaLabel || options().title"
+  aria-modal="true"
+  data-modal-id="active"
+  (pointerdown)="startBackdrop($event)"
+  (pointerup)="endBackdrop($event)"
+  (pointermove)="trackBackdrop($event)"
+  (pointercancel)="cancelBackdrop()"
+>
+  <div class="shell">
+    @if (options().title || options().showClose !== false) {
+      <header>
+        @if (options().title) {
+          <h2>{{ options().title }}</h2>
+        }
+        @if (options().showClose !== false) {
+          <button
+            class="close"
+            type="button"
+            [attr.aria-label]="options().closeLabel ?? 'Close dialog'"
+            (click)="dismiss('button')"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            >
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        }
+      </header>
+    }
+    <div class="body">
+      @if (body(); as content) {
+        @if (content.kind === 'template') {
+          <ng-container
+            [ngTemplateOutlet]="content.template"
+            [ngTemplateOutletContext]="context()"
+          />
+        } @else {
+          <ng-container
+            [ngComponentOutlet]="content.component"
+            [ngComponentOutletInputs]="content.inputs ?? {}"
+          />
+        }
+      }
+    </div>
+    @if (options().footer || actions().length || failed()) {
+      <footer>
+        @if (options().footer; as custom) {
+          <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="context()" />
+        }
+        @if (actions().length === 1) {
+          @for (action of actions(); track action.id) {
+            <button
+              type="button"
+              [attr.data-appearance]="action.appearance ?? 'primary'"
+              [disabled]="action.disabled || busy() || entry().controls.pending()"
+              (click)="run(action)"
+            >
+              {{ action.label }}
+            </button>
+          }
+        } @else if (actions().length > 1) {
+          <details #more data-rv-modal-actions>
+            <summary>{{ options().moreLabel ?? 'More actions' }}</summary>
+            <div class="actions">
+              @for (action of actions(); track action.id) {
+                <button
+                  type="button"
+                  [attr.data-appearance]="action.appearance ?? 'secondary'"
+                  [disabled]="action.disabled || busy() || entry().controls.pending()"
+                  (click)="run(action, more)"
+                >
+                  {{ action.label }}
+                </button>
+              }
+            </div>
+          </details>
+        }
+        @if (failed()) {
+          <p role="alert">{{ options().actionErrorLabel ?? 'Action failed. Try again.' }}</p>
+        }
+      </footer>
+    }
+  </div>
+</dialog>

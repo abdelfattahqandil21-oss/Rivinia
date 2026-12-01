@@ -260,6 +260,23 @@
           }
         }
       }
+    },
+    "modal": {
+      "projectType": "library",
+      "root": "projects/modal",
+      "sourceRoot": "projects/modal/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/modal/tsconfig.lib.json",
+            "outputPath": "dist/modal",
+            "compilationMode": "partial",
+            "deleteOutputPath": true,
+            "allowedNonPeerDependencies": ["^@rivinia/core$"]
+          }
+        }
+      }
     }
   }
 }

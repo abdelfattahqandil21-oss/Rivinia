@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "paths": {
+      "@rivinia/core": ["../../dist/core"],
+      "@rivinia/modal": ["../../projects/modal/src/public-api.ts"],
+      "@rivinia/modal/*": ["../../projects/modal/src/*/public-api.ts"],
+      "@rivinia/toast": ["../../projects/toast/src/public-api.ts"],
+      "@rivinia/toast/*": ["../../projects/toast/src/*/public-api.ts"]
+    }
+  },
+  "include": ["**/*.ts"]
+}
