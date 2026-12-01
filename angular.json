@@ -42,6 +42,23 @@
         }
       }
     },
+    "table": {
+      "projectType": "library",
+      "root": "projects/table",
+      "sourceRoot": "projects/table/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/table/tsconfig.lib.json",
+            "outputPath": "dist/table",
+            "compilationMode": "partial",
+            "deleteOutputPath": true,
+            "allowedNonPeerDependencies": ["^@rivinia/core$"]
+          }
+        }
+      }
+    },
     "http": {
       "projectType": "library",
       "root": "projects/http",

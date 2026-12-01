@@ -22,6 +22,14 @@ workflows, persistence, and backend policy.
 
 See [Core specifications](../core/README.md).
 
+## Batch 01 approval
+
+The owner approved the [Batch 01 foundation](architecture-api.md#batch-01-approved-foundation)
+on 2026-12-01. The approval also covers its
+[local validation](data-lifecycle.md#batch-01-local-source-validation) and
+[flat native rendering](rendering-design.md#batch-01-native-renderer).
+Other Table requirements and later batches remain proposed.
+
 ## Historical evidence
 
 Baseline: 0f3c63eb447027cbfd1fd0add1a13ae43fda2d78
@@ -36,6 +44,21 @@ Baseline: 0f3c63eb447027cbfd1fd0add1a13ae43fda2d78
 Paths are relative to the historical reference.
 Existence of these paths does not constitute
 complete regression classification.
+
+## Detailed proposals
+
+This README is the canonical requirements baseline. The linked proposals
+elaborate these requirements and require architect and owner approval.
+
+- [Architecture and public API](architecture-api.md)
+- [Data lifecycle](data-lifecycle.md)
+- [Rendering and accessibility](rendering-design.md)
+- [Verification and Batch 00 audit](verification.md)
+
+Supplemental capability codes cover API, identity (ID), query (QUERY),
+lifecycle (LIFE), CACHE, mutations (MUT), rendering (RENDER),
+accessibility (A11Y), SSR, performance (PERF), and TEST.
+The verification plan maps them back to the baseline.
 
 ## Requirements
 
@@ -155,3 +178,10 @@ lifecycle semantics, and entry points before implementation.
 Prepare acceptance tests during Build.
 
 No runtime acceptance tests have been executed.
+
+## TABLE-FINAL checkpoint
+
+See the [implemented contracts](architecture-api.md#final-implementation-checkpoint),
+[lifecycle rules](data-lifecycle.md#final-implementation-checkpoint), and
+[rendering compatibility matrix](rendering-design.md#final-implementation-checkpoint).
+The verification report records the remaining readiness gates.

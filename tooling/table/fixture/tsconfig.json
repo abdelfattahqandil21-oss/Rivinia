@@ -1,0 +1,13 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "paths": {
+      "@rivinia/core": ["../../../dist/core"],
+      "@rivinia/table": ["../../../projects/table/src/public-api.ts"],
+      "@rivinia/table/*": ["../../../projects/table/src/*/public-api.ts"]
+    }
+  },
+  "include": ["**/*.ts"]
+}
