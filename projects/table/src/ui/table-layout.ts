@@ -1,3 +1,4 @@
+import { resolveTableHeader } from '@rivinia/table';
 import type { TableCellCoordinates, TableColumn, TableId } from '@rivinia/table';
 
 export interface Span {
@@ -135,7 +136,7 @@ export function resolveHeaders<TRow>(columns: readonly TableColumn<TRow>[], tabl
         const id = tableId ? tableHeaderId(tableId, 'col', column.id) : null;
         headers.push({
           id,
-          label: column.header,
+          label: resolveTableHeader(column.header),
           start: index,
           width: 1,
           height: depth - level + 1,
@@ -146,7 +147,9 @@ export function resolveHeaders<TRow>(columns: readonly TableColumn<TRow>[], tabl
         previousGroup = undefined;
         continue;
       }
-      const pathKey = JSON.stringify(path.slice(0, level + 1));
+      const pathKey = JSON.stringify(
+        path.slice(0, level + 1).map((item) => [item.id, resolveTableHeader(item.label)]),
+      );
       let header: Header;
       if (
         previousGroup &&
@@ -158,7 +161,7 @@ export function resolveHeaders<TRow>(columns: readonly TableColumn<TRow>[], tabl
       } else {
         header = {
           id: tableId ? tableHeaderId(tableId, 'group', level, index, group.id) : null,
-          label: group.label,
+          label: resolveTableHeader(group.label),
           start: index,
           width: 1,
           height: 1,

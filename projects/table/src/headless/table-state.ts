@@ -1,6 +1,9 @@
 import { computed, linkedSignal, signal, type Signal } from '@angular/core';
+import { resolveTableColumns } from '@rivinia/table';
 import type {
   TableBehavior,
+  TableColumnDefinition,
+  TableColumnDefaults,
   TableColumn,
   TableId,
   TableQuery,
@@ -16,7 +19,7 @@ import { isNonblank, resolveTableRowId } from './table-identity';
 
 export interface TableSource<TRow> {
   readonly rows: Signal<readonly TRow[]>;
-  readonly columns: Signal<readonly TableColumn<NoInfer<TRow>>[]>;
+  readonly columns: Signal<readonly TableColumnDefinition<NoInfer<TRow>>[]>;
   readonly rowKey: Signal<TableRowKey<NoInfer<TRow>>>;
 }
 
@@ -99,6 +102,7 @@ function validatePagination(page: TableQuery['pagination']): void {
 }
 
 export interface TableQueryOptions<TRow> {
+  readonly columnDefaults?: Signal<TableColumnDefaults<TRow> | undefined>;
   readonly searchable?: Signal<TableBehavior<TRow>>;
   readonly pagination?: Signal<TableBehavior<TRow>>;
   readonly pageSize?: Signal<number>;
@@ -113,8 +117,15 @@ export function createTable<TRow>(
   source: TableSource<TRow>,
   options: TableQueryOptions<NoInfer<TRow>> = {},
 ) {
-  const columns = computed(() => source.columns());
-  const columnError = computed(() => validateColumns(columns()));
+  const resolvedColumns = computed(() => {
+    try {
+      return resolveTableColumns<TRow>(source.columns(), options.columnDefaults?.());
+    } catch (cause) {
+      return cause instanceof Error
+        ? cause
+        : new Error('Invalid table column definition.', { cause });
+    }
+  });
   const rowKey = computed(() => readRowKey<TRow>(source.rowKey));
   const identified = computed(() => identifyRows(source.rows(), rowKey()));
   const validation = linkedSignal({
@@ -128,10 +139,12 @@ export function createTable<TRow>(
       ) {
         return new Error('Table requires a rowKey property or accessor.');
       }
-      const invalidColumns = columnError();
+      const columns = resolvedColumns();
+      if (columns instanceof Error) return columns;
+      const invalidColumns = validateColumns(columns);
       if (invalidColumns) return invalidColumns;
       const rows = identified();
-      return rows instanceof Error ? rows : { rows, columns: columns() };
+      return rows instanceof Error ? rows : { rows, columns };
     },
     computation: (
       candidate: TableSnapshot<TRow> | Error,
@@ -158,7 +171,25 @@ export function createTable<TRow>(
     validatePagination(pagination);
     return { search: '', sorting: [], filters: null, pagination };
   });
-  const requested = signal<TableQuery | undefined>(undefined);
+  const requested = linkedSignal<readonly TableColumn<TRow>[], TableQuery | undefined>({
+    source: () => snapshot().columns,
+    computation: (schema, previous) => {
+      const query = previous?.value;
+      if (!query) return undefined;
+      const columns = new Map(schema.map((column) => [column.id, column]));
+      const sorting = query.sorting.filter((sort) => columns.get(sort.columnId)?.sortable);
+      const filters = filterColumns(query.filters).every((id) => columns.get(id)?.filterable)
+        ? query.filters
+        : null;
+      if (sorting.length === query.sorting.length && filters === query.filters) return query;
+      return {
+        ...query,
+        sorting,
+        filters,
+        pagination: query.pagination && { ...query.pagination, pageIndex: 0 },
+      };
+    },
+  });
   const delegated = signal(false);
   const localQuery = computed(() => requested() ?? defaultQuery());
   const local = createLocalQuery(snapshot, localQuery, () => options.locale?.() ?? 'en');
@@ -203,7 +234,7 @@ export function createTable<TRow>(
     options.datasetKey?.(),
     options.load?.(),
     source.rows(),
-    source.columns(),
+    resolvedColumns(),
     source.rowKey(),
     options.locale?.(),
   ];

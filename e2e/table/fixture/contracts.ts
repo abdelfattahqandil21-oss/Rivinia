@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { tableColumn, type TableColumn, type TableRowKey } from '@rivinia/table';
+import { defineColumns, tableColumn, type TableColumn, type TableRowKey } from '@rivinia/table';
 import { createTable } from '@rivinia/table/headless';
 
 interface Row {
@@ -45,3 +45,38 @@ createTable({ rows, columns, rowKey: signal('active' as const) });
 createTable({ rows, columns, rowKey: signal((row: Row) => row.detail) });
 // @ts-expect-error An explicit key is required.
 createTable({ rows, columns });
+
+// The direct configuration route must reject misspelled model fields.
+// @ts-expect-error Unknown field cannot be declared in a typed schema.
+const invalidDefinition: import('@rivinia/table').TableColumnDefinition<Row> = 'unknown';
+export { invalidDefinition };
+
+const configured = tableColumn<Row>();
+export const direct = defineColumns<Row>([
+  'title',
+  configured.accessor('id', {
+    header: 'ID',
+    formatter: (value) => value.toFixed(2),
+    editable: true,
+    parseEdit: (draft, previous) => previous + Number(draft),
+  }),
+  configured.computed('computed', { header: 'Computed', accessor: (row) => row.detail.count }),
+]);
+configured.accessor('id', {
+  header: 'ID',
+  formatter: (value) => {
+    // @ts-expect-error Numeric field values cannot be assigned to strings.
+    const invalid: string = value;
+    return invalid;
+  },
+});
+defineColumns<Row>([
+  {
+    field: 'id',
+    formatter: (value) => {
+      // @ts-expect-error Plain configuration values remain unknown.
+      const invalid: number = value;
+      return invalid.toFixed(2);
+    },
+  },
+]);

@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { ColumnConsumer } from './column-consumer';
 import { TableEnterprise } from './enterprise';
 import { tableColumn } from '@rivinia/table';
 import { RiviniaTableCellDirective, RiviniaTableComponent } from '@rivinia/table/ui';
@@ -52,7 +53,7 @@ const count = column.computed('count', { header: 'Count', accessor: (row) => row
       outline-offset: 2px;
     }
   `,
-  imports: [RiviniaTableComponent, RiviniaTableCellDirective, TableEnterprise],
+  imports: [RiviniaTableComponent, RiviniaTableCellDirective, TableEnterprise, ColumnConsumer],
   template: `
     <button (click)="replace()">Replace</button>
     <button (click)="reject()">Reject</button>
@@ -91,6 +92,7 @@ const count = column.computed('count', { header: 'Count', accessor: (row) => row
     }
     <rv-table [rows]="empty" [columns]="columns()" [rowKey]="key" caption="Empty" />
     <table-enterprise />
+    <column-consumer />
   `,
 })
 export class TableConsumer {

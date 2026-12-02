@@ -85,6 +85,52 @@ Binding `true` uses the shared handler in delegated mode or the built-in
 implementation in local mode. Use the guarded context for results.
 Application state writes outside the context are consumer-owned.
 
+## Pagination controls
+
+The UI renders first/previous/numbered/next/last navigation when the result
+includes a known `total`. A compact ellipsis window is used for long result
+sets. When a delegated result omits `total`, Rivinia shows the current page
+and enables Next only when `hasNext` is `true`; it never invents a page count.
+
+`pageSizeOptions` defaults to `[10, 20, 50, 100]`. The active `pageSize` is
+always included, even when it is not in that list. Changing the size resets
+the page index to zero and goes through the same guarded query pipeline as
+other pagination changes. Set `showPageSize` to `false` to hide the control.
+
+The default page-size control is a native `<select>`. To render a select from
+another library, provide a `TemplateRef` through `pageSizeTemplate`. Its
+context contains `pageSize`, `options`, and `setPageSize(value)`, so the
+consumer can adapt any control without adding a dependency to Rivinia.
+
+```html
+<ng-template
+  #pageSizeControl
+  let-pageSize="pageSize"
+  let-options="options"
+  let-setPageSize="setPageSize"
+>
+  <select [value]="pageSize" (change)="setPageSize($any($event.target).value)">
+    @for (size of options; track size) {
+      <option [value]="size">{{ size }}</option>
+    }
+  </select>
+</ng-template>
+
+<rv-table
+  [rows]="rows"
+  [columns]="columns"
+  rowKey="id"
+  [pagination]="true"
+  [pageSize]="25"
+  [pageSizeOptions]="[10, 25, 50, 100]"
+  [pageSizeTemplate]="pageSizeControl"
+/>
+```
+
+Use `paginationLabels` to localize the page navigation and result summary.
+`searchLabel` and `searchPlaceholder` localize the search toolbar. All
+pagination controls use logical layout and direction-aware navigation icons.
+
 Managed pages default to an LRU cache of ten pages, at most 1,000 retained
 row references, and a 30-second TTL. Pass `[cache]="false"` or override
 `maxEntries`, `maxRows`, or `ttl` in milliseconds. Change `datasetKey`
@@ -123,6 +169,38 @@ widths and is enabled only for flat, unmerged headers and bodies.
 `density` supports compact, comfortable and spacious. Striping, hover
 highlighting, header style and sticky headers are independent options.
 Theme tokens are optional. Use normal `dir` on the host or an ancestor.
+
+## Alignment and table perimeter
+
+`cellAlign` sets the default alignment for body cells and defaults to `start`.
+`headerAlign` independently sets the default alignment for header cells; when
+omitted, it follows `cellAlign`. A column's `align` overrides the body default.
+For headers, column `headerAlign` has highest priority, then the global
+`headerAlign`, then the column's `align`, and finally `cellAlign`. All values
+accept `start`, `center`, or `end`, so the same configuration works in RTL and
+LTR layouts.
+
+```html
+<rv-table [rows]="rows" [columns]="columns" rowKey="id" cellAlign="center" />
+```
+
+```ts
+const columns = [
+  column.accessor('name', { header: 'Name', align: 'start' }),
+  column.accessor('code', { header: 'Code' }), // inherits cellAlign
+  column.computed('count', {
+    header: 'Count',
+    accessor: (row) => row.items.length,
+    align: 'end',
+    headerAlign: 'center',
+  }),
+];
+```
+
+For `outline`, `grid`, and `filled`, the border and rounded corners belong to
+the native table itself. The top corners follow the first header row and the
+bottom corners follow the final body row; search and pagination stay outside
+the table frame. `plain` and `underline` remain borderless.
 
 ## Editing and row actions
 

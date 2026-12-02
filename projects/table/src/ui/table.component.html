@@ -9,22 +9,40 @@
   (index ? 1 : 0) + (selectable ? 1 : 0) + (details ? 1 : 0) + (actions || canEditRow ? 1 : 0);
 @let width = view.columns.length + controls;
 @let page = table.query().pagination;
-@let status = table.status();
+@let status = displayStatus();
 @let simple = simpleBody();
 @let headers = headerLayout();
 @let pins = pinnedColumns();
 @let hasHeaderIds = !!tableId();
 @let virtual = virtualWindow();
 @if (searchable()) {
-  <label class="rv-table-search">
-    Search
-    <input
-      #search
-      type="search"
-      [value]="table.query().search"
-      (input)="setQuery({ search: search.value })"
-    />
-  </label>
+  <div class="rv-table-toolbar">
+    <label class="rv-table-search">
+      <span class="rv-table-search-label">{{ searchLabel() }}</span>
+      <span class="rv-table-search-control">
+        <svg
+          class="rv-table-search-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="10.8" cy="10.8" r="6.8" />
+          <path d="m16 16 4.2 4.2" />
+        </svg>
+        <input
+          #search
+          type="search"
+          [attr.aria-label]="searchLabel()"
+          [placeholder]="searchPlaceholder()"
+          [value]="table.query().search"
+          (input)="setQuery({ search: search.value })"
+        />
+      </span>
+    </label>
+  </div>
 }
 @if (table.error(); as error) {
   <p role="status">{{ error.message }}</p>
@@ -36,7 +54,9 @@
   <p role="status">{{ spanError }}</p>
 }
 @if (status === 'error') {
-  <p role="alert">Could not load rows. <button type="button" (click)="refresh()">Retry</button></p>
+  <p role="alert">
+    Could not load rows. <button type="button" (click)="retryLoad()">Retry</button>
+  </p>
 } @else if (status === 'stale') {
   <p role="status">
     Rows may be out of date. <button type="button" (click)="refresh()">Refresh</button>
@@ -59,6 +79,8 @@
     [attr.aria-label]="virtual ? (caption() ?? 'Table rows') + ' scroll area' : null"
   >
     <table
+      [style.--rv-table-cell-align]="cellAlign()"
+      [style.--rv-table-header-align]="headerAlign() ?? cellAlign()"
       [attr.aria-rowcount]="virtual ? renderedCount() + 1 : null"
       [attr.aria-busy]="status === 'loading' || status === 'refreshing' ? 'true' : null"
     >
@@ -111,13 +133,19 @@
             @for (header of level; track header.columnId ?? header.id ?? header.start) {
               @let column = view.columns[header.start];
               @let position = header.columnId ? pins?.get(header.columnId) : undefined;
+              @let customHeader =
+                header.columnId ? headerTemplates().get(header.columnId) : undefined;
               <th
                 [attr.id]="header.id"
+                [class]="header.columnId ? headerClass(column) : undefined"
                 [attr.scope]="header.scope"
                 [attr.colspan]="header.width > 1 ? header.width : null"
                 [attr.rowspan]="header.height > 1 ? header.height : null"
                 [attr.aria-sort]="header.columnId ? ariaSort(header.columnId) : null"
                 [style.width]="header.columnId ? columnWidth(column) : null"
+                [style.text-align]="
+                  header.columnId ? (column?.headerAlign ?? headerAlign() ?? column?.align) : null
+                "
                 [attr.data-rv-pinned]="position ? '' : null"
                 [style.inset-inline-start]="position?.start"
                 [style.inset-inline-end]="position?.end"
@@ -130,11 +158,31 @@
                     class="rv-table-sort"
                     (click)="sort(column.id, $event.shiftKey)"
                   >
-                    {{ header.label }}
+                    @if (customHeader && header.columnId) {
+                      <ng-container
+                        [ngTemplateOutlet]="customHeader"
+                        [ngTemplateOutletContext]="{
+                          $implicit: header.label,
+                          columnId: header.columnId,
+                        }"
+                      />
+                    } @else {
+                      {{ header.label }}
+                    }
                     <span class="rv-table-sort-indicator" aria-hidden="true"></span>
                   </button>
                 } @else {
-                  {{ header.label }}
+                  @if (customHeader && header.columnId) {
+                    <ng-container
+                      [ngTemplateOutlet]="customHeader"
+                      [ngTemplateOutletContext]="{
+                        $implicit: header.label,
+                        columnId: header.columnId,
+                      }"
+                    />
+                  } @else {
+                    {{ header.label }}
+                  }
                 }
               </th>
             }
@@ -144,8 +192,16 @@
       @if (simple) {
         <tbody>
           @if (status === 'loading') {
-            <tr aria-hidden="true" class="rv-table-skeleton">
-              <td [attr.colspan]="view.columns.length + (index ? 1 : 0)"><span></span></td>
+            <tr>
+              <td [attr.colspan]="view.columns.length + (index ? 1 : 0)">
+                @if (loadingTemplate(); as template) {
+                  <ng-container [ngTemplateOutlet]="template" />
+                } @else if (loadingAppearance() === 'skeleton') {
+                  <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
+                } @else if (loadingAppearance() === 'spinner') {
+                  <span class="rv-table-spinner" aria-hidden="true"></span>
+                }
+              </td>
             </tr>
           } @else {
             @for (entry of view.rows; track entry.id; let rowIndex = $index) {
@@ -158,7 +214,11 @@
                   @let template = cell.template;
                   @let value = column.accessor(entry.row);
                   @if (column.rowHeader) {
-                    <th scope="row">
+                    <th
+                      scope="row"
+                      [class]="cellClass(column, entry.row)"
+                      [style.text-align]="column.align"
+                    >
                       @if (template) {
                         <ng-container
                           [ngTemplateOutlet]="template"
@@ -173,11 +233,11 @@
                           }"
                         />
                       } @else {
-                        {{ value }}
+                        {{ column.formatter ? column.formatter(value, entry.row) : value }}
                       }
                     </th>
                   } @else {
-                    <td>
+                    <td [class]="cellClass(column, entry.row)" [style.text-align]="column.align">
                       @if (template) {
                         <ng-container
                           [ngTemplateOutlet]="template"
@@ -192,7 +252,7 @@
                           }"
                         />
                       } @else {
-                        {{ value }}
+                        {{ column.formatter ? column.formatter(value, entry.row) : value }}
                       }
                     </td>
                   }
@@ -208,7 +268,13 @@
                 as message
               ) {
                 <tr>
-                  <td [attr.colspan]="view.columns.length + (index ? 1 : 0)">{{ message }}</td>
+                  <td [attr.colspan]="view.columns.length + (index ? 1 : 0)">
+                    @if (emptyTemplate(); as template) {
+                      <ng-container [ngTemplateOutlet]="template" />
+                    } @else {
+                      {{ message }}
+                    }
+                  </td>
                 </tr>
               }
             }
@@ -234,8 +300,16 @@
               </tr>
             }
             @if (status === 'loading') {
-              <tr aria-hidden="true" class="rv-table-skeleton">
-                <td [attr.colspan]="width"><span></span></td>
+              <tr>
+                <td [attr.colspan]="width">
+                  @if (loadingTemplate(); as template) {
+                    <ng-container [ngTemplateOutlet]="template" />
+                  } @else if (loadingAppearance() === 'skeleton') {
+                    <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
+                  } @else if (loadingAppearance() === 'spinner') {
+                    <span class="rv-table-spinner" aria-hidden="true"></span>
+                  }
+                </td>
               </tr>
             } @else {
               @for (entry of group.rows; track entry.id; let groupIndex = $index) {
@@ -243,10 +317,13 @@
                 @let spanRow = layout.spans.get(rowIndex);
                 @let mappedColumns = layout.visible.get(rowIndex);
                 @let state = rowPresentation(entry.row);
+                @let rowBusy =
+                  state === 'inserting' || state === 'updating' || state === 'deleting';
                 <tr
                   data-rv-row
                   [attr.aria-rowindex]="virtual ? rowIndex + 2 : null"
                   [attr.data-rv-state]="state === 'idle' ? null : state"
+                  [attr.aria-busy]="rowBusy ? 'true' : null"
                   [attr.data-rv-selected]="selected().has(entry.id) ? '' : null"
                 >
                   @if (index) {
@@ -312,7 +389,12 @@
                     @let template = custom?.get(column);
                     @let value = column.accessor(entry.row);
                     @let position = pins?.get(column.id);
-                    @let editable = !!column.prepareEdit && state !== 'deleting';
+                    @let pending = pendingScope(entry.row, column.id, rowBusy);
+                    @let pendingAppearance =
+                      pending === 'row' ? rowLoadingAppearance() : cellLoadingAppearance();
+                    @let pendingSlot = pendingTemplate();
+                    @let editable =
+                      !pending && !!column.prepareEdit && (column.canEdit?.(entry.row) ?? true);
                     @let activeEdit = !!edit && edit.id === entry.id && edit.column === column;
                     @if (column.rowHeader) {
                       <th
@@ -333,19 +415,32 @@
                         [style.inset-inline-start]="position?.start"
                         [style.inset-inline-end]="position?.end"
                         [style.text-align]="column.align"
+                        [class]="cellClass(column, entry.row)"
                         [attr.data-rv-editable]="editable ? '' : null"
+                        [attr.aria-busy]="pending ? 'true' : null"
                         [attr.data-rv-editing]="activeEdit ? '' : null"
                         [attr.tabindex]="editable && !activeEdit ? 0 : null"
                         [attr.aria-keyshortcuts]="editable && !activeEdit ? 'Enter F2' : null"
                         (dblclick)="beginEdit(entry.id, entry.row, column, value, $event)"
                         (keydown)="beginEdit(entry.id, entry.row, column, value, $event)"
                       >
-                        @if (edit && edit.id === entry.id && edit.column === column) {
+                        @if (pending && pendingSlot && (pending === 'cell' || visibleIndex === 0)) {
+                          <ng-container
+                            [ngTemplateOutlet]="pendingSlot"
+                            [ngTemplateOutletContext]="{
+                              $implicit: entry.row,
+                              columnId: column.id,
+                              scope: pending,
+                            }"
+                          />
+                        } @else if (pending && pendingAppearance === 'skeleton') {
+                          <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
+                        } @else if (edit && edit.id === entry.id && edit.column === column) {
                           <input
                             #editorInput
                             class="rv-table-editor"
                             type="text"
-                            [attr.aria-label]="'Edit ' + column.header"
+                            [attr.aria-label]="'Edit ' + headerText(column.header)"
                             [attr.aria-invalid]="edit.invalid ? 'true' : null"
                             [value]="edit.draft"
                             (input)="draftEdit(editorInput.value)"
@@ -368,7 +463,15 @@
                             }"
                           />
                         } @else {
-                          {{ value }}
+                          {{ column.formatter ? column.formatter(value, entry.row) : value }}
+                        }
+                        @if (
+                          pending &&
+                          !pendingSlot &&
+                          pendingAppearance === 'spinner' &&
+                          (pending === 'cell' || visibleIndex === 0)
+                        ) {
+                          <span class="rv-table-spinner" aria-hidden="true"></span>
                         }
                       </th>
                     } @else {
@@ -382,19 +485,32 @@
                         [style.inset-inline-start]="position?.start"
                         [style.inset-inline-end]="position?.end"
                         [style.text-align]="column.align"
+                        [class]="cellClass(column, entry.row)"
                         [attr.data-rv-editable]="editable ? '' : null"
+                        [attr.aria-busy]="pending ? 'true' : null"
                         [attr.data-rv-editing]="activeEdit ? '' : null"
                         [attr.tabindex]="editable && !activeEdit ? 0 : null"
                         [attr.aria-keyshortcuts]="editable && !activeEdit ? 'Enter F2' : null"
                         (dblclick)="beginEdit(entry.id, entry.row, column, value, $event)"
                         (keydown)="beginEdit(entry.id, entry.row, column, value, $event)"
                       >
-                        @if (edit && edit.id === entry.id && edit.column === column) {
+                        @if (pending && pendingSlot && (pending === 'cell' || visibleIndex === 0)) {
+                          <ng-container
+                            [ngTemplateOutlet]="pendingSlot"
+                            [ngTemplateOutletContext]="{
+                              $implicit: entry.row,
+                              columnId: column.id,
+                              scope: pending,
+                            }"
+                          />
+                        } @else if (pending && pendingAppearance === 'skeleton') {
+                          <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
+                        } @else if (edit && edit.id === entry.id && edit.column === column) {
                           <input
                             #editorInput
                             class="rv-table-editor"
                             type="text"
-                            [attr.aria-label]="'Edit ' + column.header"
+                            [attr.aria-label]="'Edit ' + headerText(column.header)"
                             [attr.aria-invalid]="edit.invalid ? 'true' : null"
                             [value]="edit.draft"
                             (input)="draftEdit(editorInput.value)"
@@ -417,7 +533,15 @@
                             }"
                           />
                         } @else {
-                          {{ value }}
+                          {{ column.formatter ? column.formatter(value, entry.row) : value }}
+                        }
+                        @if (
+                          pending &&
+                          !pendingSlot &&
+                          pendingAppearance === 'spinner' &&
+                          (pending === 'cell' || visibleIndex === 0)
+                        ) {
+                          <span class="rv-table-spinner" aria-hidden="true"></span>
                         }
                       </td>
                     }
@@ -429,7 +553,7 @@
                       <div class="rv-table-row-editor" role="group" aria-label="Edit row">
                         @for (draft of editingRow.drafts; track draft.column.id) {
                           <label>
-                            {{ draft.column.header }}
+                            {{ headerText(draft.column.header) }}
                             <input
                               #draftInput
                               type="text"
@@ -468,11 +592,15 @@
                 @if (status !== 'error') {
                   <tr>
                     <td [attr.colspan]="width">
-                      {{
-                        table.query().search || table.query().filters
-                          ? 'No matching rows'
-                          : 'No rows'
-                      }}
+                      @if (emptyTemplate(); as template) {
+                        <ng-container [ngTemplateOutlet]="template" />
+                      } @else {
+                        {{
+                          table.query().search || table.query().filters
+                            ? 'No matching rows'
+                            : 'No rows'
+                        }}
+                      }
                     </td>
                   </tr>
                 }
@@ -495,21 +623,107 @@
   </div>
 }
 @if (page) {
-  <nav [attr.aria-label]="caption() ? caption() + ' pagination' : 'Table pagination'">
-    <button type="button" [disabled]="view.pageIndex === 0" (click)="goto(view.pageIndex - 1)">
-      Previous
-    </button>
-    <span>Page {{ view.pageIndex + 1 }}</span>
-    <button
-      type="button"
-      [disabled]="
-        view.total === undefined
-          ? view.hasNext !== true
-          : (view.pageIndex + 1) * page.pageSize >= view.total
-      "
-      (click)="goto(view.pageIndex + 1)"
-    >
-      Next
-    </button>
+  <nav
+    class="rv-table-pagination"
+    [attr.aria-label]="caption() ? caption() + ' pagination' : 'Table pagination'"
+  >
+    <div class="rv-table-pagination-summary" aria-live="polite">
+      @if (view.total !== undefined) {
+        <span>
+          {{ paginationText().showing }} {{ pageRange().start }}–{{ pageRange().end }}
+          {{ paginationText().of }} {{ view.total }}
+        </span>
+      } @else {
+        <span>{{ paginationText().page }} {{ view.pageIndex + 1 }}</span>
+      }
+    </div>
+
+    <div class="rv-table-pagination-controls">
+      @if (showPageSize()) {
+        <div class="rv-table-page-size">
+          <span>{{ paginationText().pageSize }}</span>
+          @if (pageSizeTemplate(); as template) {
+            <ng-container
+              [ngTemplateOutlet]="template"
+              [ngTemplateOutletContext]="pageSizeTemplateContext()"
+            />
+          } @else {
+            <select
+              [value]="page.pageSize"
+              [attr.aria-label]="paginationText().pageSize"
+              (change)="setPageSize($any($event.target).value)"
+            >
+              @for (size of pageSizeChoices(); track size) {
+                <option [value]="size">{{ size }}</option>
+              }
+            </select>
+          }
+        </div>
+      }
+
+      <div class="rv-table-page-navigation">
+        <button
+          type="button"
+          class="rv-table-page-button"
+          [attr.aria-label]="paginationText().firstPage"
+          [disabled]="view.pageIndex === 0"
+          (click)="goto(0)"
+        >
+          <span class="rv-table-directional-icon" aria-hidden="true">«</span>
+        </button>
+        <button
+          type="button"
+          class="rv-table-page-button"
+          [attr.aria-label]="paginationText().previousPage"
+          [disabled]="view.pageIndex === 0"
+          (click)="goto(view.pageIndex - 1)"
+        >
+          <span class="rv-table-directional-icon" aria-hidden="true">‹</span>
+        </button>
+
+        @if (view.total !== undefined) {
+          @for (token of pageTokens(); track $index) {
+            @if (token === 'ellipsis') {
+              <span class="rv-table-page-ellipsis" aria-hidden="true">…</span>
+            } @else {
+              <button
+                type="button"
+                class="rv-table-page-button"
+                [attr.aria-label]="paginationText().page + ' ' + token"
+                [attr.aria-current]="token === view.pageIndex + 1 ? 'page' : null"
+                (click)="goto(token - 1)"
+              >
+                {{ token }}
+              </button>
+            }
+          }
+        } @else {
+          <span class="rv-table-current-page">
+            {{ paginationText().page }} {{ view.pageIndex + 1 }}
+          </span>
+        }
+
+        <button
+          type="button"
+          class="rv-table-page-button"
+          [attr.aria-label]="paginationText().nextPage"
+          [disabled]="!canGoNext()"
+          (click)="goto(view.pageIndex + 1)"
+        >
+          <span class="rv-table-directional-icon" aria-hidden="true">›</span>
+        </button>
+        @if (view.total !== undefined) {
+          <button
+            type="button"
+            class="rv-table-page-button"
+            [attr.aria-label]="paginationText().lastPage"
+            [disabled]="!canGoLast()"
+            (click)="goto((pageCount() ?? 1) - 1)"
+          >
+            <span class="rv-table-directional-icon" aria-hidden="true">»</span>
+          </button>
+        }
+      </div>
+    </div>
   </nav>
 }

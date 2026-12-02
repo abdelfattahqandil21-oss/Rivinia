@@ -92,10 +92,10 @@ test('preserves valid DOM on rejection, isolates instances and supports teardown
     await page.getByRole('button', { name: 'Clear' }).click();
     await expect(table.getByRole('cell', { name: 'No rows', exact: true })).toBeVisible();
     await expect(page.locator('table-consumer > rv-table').getByRole('status')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Toggle' }).click();
+    await page.getByRole('button', { name: 'Toggle', exact: true }).click();
     await expect(table).toHaveCount(0);
     await expect(empty).toHaveCount(1);
-    await page.getByRole('button', { name: 'Toggle' }).click();
+    await page.getByRole('button', { name: 'Toggle', exact: true }).click();
     await expect(table.getByRole('cell', { name: 'No rows', exact: true })).toBeVisible();
   }
 });
@@ -104,4 +104,58 @@ test('reports no automated accessibility violations on the native fixture', asyn
   await page.goto('/');
   const results = await new AxeBuilder({ page }).include('rv-table').analyze();
   expect(results.violations.map(({ id }) => id)).toEqual([]);
+});
+
+test('explicit TS and projected column definitions support translation and conditional columns', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const config = page.getByRole('table', { name: 'Configuration columns' });
+  const projected = page.getByRole('table', { name: 'Projected columns' });
+  await expect(config.getByRole('columnheader', { name: 'Name!' })).toBeVisible();
+  await expect(config.getByRole('cell', { name: '2000 EGP', exact: true })).toBeVisible();
+  await expect(projected.getByRole('cell', { name: '2000 EGP', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Change column language' }).click();
+  await expect(config.getByRole('columnheader', { name: 'المرتب' })).toBeVisible();
+  await expect(projected.getByRole('columnheader', { name: 'الاسم' })).toBeVisible();
+  await page.getByRole('button', { name: 'Toggle salary permission' }).click();
+  await expect(projected.getByRole('columnheader', { name: 'المرتب' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Toggle salary permission' }).click();
+  await expect(projected.getByRole('columnheader', { name: 'المرتب' })).toBeVisible();
+});
+
+test('keeps rows during external refresh and isolates row and cell pending indicators', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const table = page.getByRole('table', { name: 'Configuration columns' });
+  await page.getByRole('button', { name: 'Toggle table loading' }).click();
+  await expect(table).toHaveAttribute('aria-busy', 'true');
+  await expect(table.getByRole('cell', { name: '2000 EGP', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Table status')).toHaveText('refreshing');
+  await page.getByRole('button', { name: 'Toggle table loading' }).click();
+  await page.getByRole('button', { name: 'Toggle cell pending' }).click();
+  await expect(table.getByRole('cell', { name: '2000 EGP', exact: true })).toHaveAttribute(
+    'aria-busy',
+    'true',
+  );
+  await expect(table.getByRole('cell', { name: '100 EGP', exact: true })).not.toHaveAttribute(
+    'aria-busy',
+    'true',
+  );
+  await page.getByRole('button', { name: 'Toggle row deleting' }).click();
+  await expect(table.getByRole('row', { name: /Giza/ })).toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByLabel('Table visible count')).toHaveText('2');
+});
+
+test('removing an editable projected column retires its active editor', async ({ page }) => {
+  await page.goto('/');
+  const table = page.getByRole('table', { name: 'Projected columns' });
+  await table.getByRole('cell', { name: '2000 EGP', exact: true }).dblclick();
+  await expect(table.getByRole('textbox', { name: 'Edit Salary' })).toBeVisible();
+  await page.getByRole('button', { name: 'Toggle salary permission' }).click();
+  await expect(table.getByRole('textbox', { name: 'Edit Salary' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Toggle salary permission' }).click();
+  await expect(table.getByRole('cell', { name: '2000 EGP', exact: true })).toBeVisible();
+  await expect(table.getByRole('textbox', { name: 'Edit Salary' })).toHaveCount(0);
 });

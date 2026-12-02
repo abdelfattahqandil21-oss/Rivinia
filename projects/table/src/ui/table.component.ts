@@ -20,22 +20,39 @@ import {
   viewChild,
   TemplateRef,
 } from '@angular/core';
+import { resolveTableHeader } from '@rivinia/table';
 import type {
   TableBehavior,
+  TableColumnDefinition,
+  TableColumnDefaults,
   TableCellEdit,
+  TableCellContext,
   TableColumn,
   TableId,
   TableQuery,
   TableQueryHandler,
   TableResult,
   TableRowKey,
+  TableCellAlignment,
 } from '@rivinia/table';
-import { focusFirstEligible } from '@rivinia/core';
+import { createDiagnosticTrace, focusFirstEligible, type DiagnosticTrace } from '@rivinia/core';
 import { createTable, type TableCacheOptions } from '@rivinia/table/headless';
 import { RiviniaTableCellDirective } from './table-cell.directive';
+import { RiviniaTableColumnDirective } from './table-column.directive';
+import {
+  RiviniaTableHeaderDirective,
+  RiviniaTableNamedCellDirective,
+} from './table-templates.directive';
 import { positionColumns, type TableColumnPresentation } from './column-presentation';
 import { groupTableRows, type TableRowGroup } from './row-groups';
 import { createTableWindow, type TableVirtualization } from './table-window';
+import {
+  createTablePageTokens,
+  resolveTablePageSizeOptions,
+  DEFAULT_TABLE_PAGINATION_LABELS,
+  type TablePageSizeContext,
+  type TablePaginationLabels,
+} from './table-pagination';
 import { resolveHeaders, resolveSpans, tableHeaderId } from './table-layout';
 
 interface Edit<TRow> {
@@ -71,6 +88,12 @@ export type TableDensity = 'compact' | 'comfortable' | 'spacious';
 export type TableHeaderAppearance = 'plain' | 'filled' | 'brand';
 export type TableRowState = 'idle' | 'inserting' | 'updating' | 'deleting' | 'error';
 export type TableSelectionMode = 'none' | 'single' | 'multiple';
+export type TableLoadingAppearance = 'skeleton' | 'spinner' | 'none';
+export interface TablePendingContext<TRow> {
+  readonly $implicit: TRow;
+  readonly columnId: string;
+  readonly scope: 'row' | 'cell';
+}
 
 @Component({
   selector: 'rv-table',
@@ -93,9 +116,18 @@ export type TableSelectionMode = 'none' | 'single' | 'multiple';
 })
 export class RiviniaTableComponent<TRow> {
   readonly rows = input.required<readonly TRow[]>();
-  readonly columns = input.required<readonly TableColumn<NoInfer<TRow>>[]>();
+  readonly columns = input<readonly TableColumnDefinition<NoInfer<TRow>>[]>();
+  readonly columnDefaults = input<TableColumnDefaults<NoInfer<TRow>>>();
   readonly rowKey = input.required<TableRowKey<NoInfer<TRow>>>();
   readonly caption = input<string>();
+  readonly cellAlign = input<TableCellAlignment>('start');
+  readonly headerAlign = input<TableCellAlignment>();
+  readonly searchLabel = input('Search');
+  readonly searchPlaceholder = input('Search records…');
+  readonly pageSizeOptions = input<readonly number[]>([10, 20, 50, 100]);
+  readonly showPageSize = input(true, { transform: booleanAttribute });
+  readonly pageSizeTemplate = input<TemplateRef<TablePageSizeContext>>();
+  readonly paginationLabels = input<Partial<TablePaginationLabels>>();
   readonly tableId = input<string>();
   readonly showIndex = input(false, { transform: booleanAttribute });
   readonly searchable = input<TableBehavior<NoInfer<TRow>>>(false);
@@ -114,6 +146,17 @@ export class RiviniaTableComponent<TRow> {
   readonly stickyHeader = input(false, { transform: booleanAttribute });
   readonly rowState = input<(row: NoInfer<TRow>) => TableRowState>();
   readonly pendingHidden = input<ReadonlySet<TableId>>();
+  readonly loading = input(false, { transform: booleanAttribute });
+  readonly dataError = input<unknown>();
+  readonly loadingAppearance = input<TableLoadingAppearance>('skeleton');
+  readonly rowLoadingAppearance = input<TableLoadingAppearance>('spinner');
+  readonly cellLoadingAppearance = input<TableLoadingAppearance>('spinner');
+  readonly cellPending = input<(row: NoInfer<TRow>, columnId: string) => boolean>();
+  readonly loadingTemplate = input<TemplateRef<unknown>>();
+  readonly emptyTemplate = input<TemplateRef<unknown>>();
+  readonly pendingTemplate = input<TemplateRef<TablePendingContext<NoInfer<TRow>>>>();
+  readonly debug = input(false, { transform: booleanAttribute });
+  readonly retry = output();
   readonly selectionMode = input<TableSelectionMode>('none');
   readonly showPageSelection = input(false, { transform: booleanAttribute });
   readonly columnState = model<readonly TableColumnPresentation[]>([]);
@@ -134,11 +177,62 @@ export class RiviniaTableComponent<TRow> {
   readonly cellEdit = output<TableCellEdit<TRow>>();
   readonly rowEdit = output<readonly TableCellEdit<TRow>[]>();
 
-  protected readonly table = createTable<TRow>(this, this);
+  private readonly projectedColumns = contentChildren(RiviniaTableColumnDirective);
+  private readonly sourceColumns = computed<readonly TableColumnDefinition<TRow>[]>(() => {
+    const supplied = this.columns();
+    const projected = this.projectedColumns();
+    if (supplied !== undefined && projected.length) {
+      throw new Error('Use [columns] or rv-column definitions, not both.');
+    }
+    // String fields supplied by HTML are a runtime schema boundary. TS definitions remain typed.
+    return (
+      supplied ??
+      projected.map((column) => column.definition() as unknown as TableColumnDefinition<TRow>)
+    );
+  });
+  protected readonly table = createTable<TRow>(
+    { rows: this.rows, rowKey: this.rowKey, columns: this.sourceColumns },
+    this,
+  );
   private readonly cells = contentChildren(RiviniaTableCellDirective);
+  private readonly namedCells = contentChildren(RiviniaTableNamedCellDirective);
+  private readonly namedHeaders = contentChildren(RiviniaTableHeaderDirective);
   protected readonly templates = computed(() => {
     const cells = this.cells();
-    return cells.length ? new Map(cells.map((cell) => [cell.column(), cell.template])) : undefined;
+    const named = this.namedCells();
+    const projected = this.projectedColumns();
+    const templates = new Map<object, TemplateRef<TableCellContext<unknown, unknown>>>(
+      cells.map((cell) => [
+        cell.column(),
+        cell.template as unknown as TemplateRef<TableCellContext<unknown, unknown>>,
+      ]),
+    );
+    const byId = new Map(
+      named.filter((cell) => cell.columnId()).map((cell) => [cell.columnId(), cell.template]),
+    );
+    for (const column of projected) {
+      const cell = column.cell();
+      if (cell) byId.set(column.columnId(), cell.template);
+    }
+    if (byId.size) {
+      for (const column of this.table.view().columns) {
+        const template = byId.get(column.id);
+        if (template) templates.set(column, template);
+      }
+    }
+    return templates.size ? templates : undefined;
+  });
+  protected readonly headerTemplates = computed(() => {
+    const templates = new Map(
+      this.namedHeaders()
+        .filter((header) => header.columnId())
+        .map((header) => [header.columnId(), header.template]),
+    );
+    for (const column of this.projectedColumns()) {
+      const header = column.heading();
+      if (header) templates.set(column.columnId(), header.template);
+    }
+    return templates;
   });
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -174,7 +268,109 @@ export class RiviniaTableComponent<TRow> {
       rows: hidden?.size ? view.rows.filter(({ id }) => !hidden.has(id)) : view.rows,
     };
   });
+  protected readonly pageCount = computed(() => {
+    const page = this.table.query().pagination;
+    const total = this.displayView().total;
+    return page && total !== undefined ? Math.ceil(total / page.pageSize) : undefined;
+  });
+  protected readonly pageTokens = computed(() => {
+    const count = this.pageCount();
+    return count === undefined ? [] : createTablePageTokens(this.displayView().pageIndex, count);
+  });
+  protected readonly pageSizeChoices = computed(() =>
+    resolveTablePageSizeOptions(
+      this.pageSizeOptions(),
+      this.table.query().pagination?.pageSize ?? this.pageSize(),
+    ),
+  );
+  protected readonly pageSizeTemplateContext = computed<TablePageSizeContext>(() => ({
+    pageSize: this.table.query().pagination?.pageSize ?? this.pageSize(),
+    options: this.pageSizeChoices(),
+    setPageSize: (value) => {
+      this.setPageSize(value);
+    },
+  }));
+  protected readonly paginationText = computed(() => ({
+    ...DEFAULT_TABLE_PAGINATION_LABELS,
+    ...(this.paginationLabels() ?? {}),
+  }));
+  protected readonly pageRange = computed(() => {
+    const view = this.displayView();
+    return {
+      start: view.rows.length ? view.start + 1 : 0,
+      end: view.start + view.rows.length,
+    };
+  });
+  protected readonly canGoNext = computed(() => {
+    const page = this.table.query().pagination;
+    if (!page) return false;
+    const view = this.displayView();
+    return view.total !== undefined
+      ? view.pageIndex + 1 < Math.ceil(view.total / page.pageSize)
+      : view.hasNext === true;
+  });
+  protected readonly canGoLast = computed(() => {
+    const count = this.pageCount();
+    return count !== undefined && count > 0 && this.displayView().pageIndex < count - 1;
+  });
   private readonly viewColumns = computed(() => this.table.view().columns);
+  protected readonly displayStatus = computed(() => {
+    const status = this.table.status();
+    if (status !== 'idle' || this.load()) return status;
+    if (this.dataError() != null) return 'error';
+    if (this.loading()) return this.displayView().rows.length ? 'refreshing' : 'loading';
+    return status;
+  });
+  private readonly trace = signal<DiagnosticTrace | undefined>(undefined);
+  readonly state = {
+    status: this.displayStatus,
+    loading: computed(
+      () => this.displayStatus() === 'loading' || this.displayStatus() === 'refreshing',
+    ),
+    error: computed(
+      () =>
+        this.table.error() ??
+        this.table.loadError() ??
+        (!this.load() ? this.dataError() : undefined),
+    ),
+    empty: computed(
+      () =>
+        this.displayStatus() !== 'loading' &&
+        this.displayStatus() !== 'refreshing' &&
+        this.displayStatus() !== 'error' &&
+        !this.displayView().rows.length,
+    ),
+    totalRows: computed(() => this.displayView().total),
+    visibleRowCount: computed(() => this.displayView().rows.length),
+    selectedIds: computed<readonly TableId[]>(() => [...this.selection()]),
+    selectedCount: computed(() => this.selection().size),
+    editing: computed(() => !!this.editor() || !!this.rowEditor()),
+    query: this.table.query,
+  } as const;
+
+  /** Metadata only; no rows, search terms, errors or cell values are retained. */
+  snapshot() {
+    return {
+      status: this.state.status(),
+      totalRows: this.state.totalRows(),
+      visibleRowCount: this.state.visibleRowCount(),
+      selectedCount: this.state.selectedCount(),
+      editing: this.state.editing(),
+      columnCount: this.displayView().columns.length,
+    };
+  }
+
+  traceSnapshot() {
+    return this.trace()?.snapshot();
+  }
+
+  private record(event: 'requested' | 'resolved' | 'failed' | 'updated' | 'blocked'): void {
+    this.trace()?.record({ area: 'operations', event, timestamp: Date.now() });
+  }
+
+  protected retryLoad(): void {
+    if (!this.refresh()) this.retry.emit();
+  }
   private readonly displayedColumns = computed(() => this.displayView().columns);
   protected readonly simpleColumns = computed(() => {
     const templates = this.templates();
@@ -195,6 +391,8 @@ export class RiviniaTableComponent<TRow> {
     if (!config) return undefined;
     const { columns } = this.displayView();
     if (
+      this.rowState() ||
+      this.cellPending() ||
       this.rowDetails() ||
       this.rowActions() ||
       this.footer() ||
@@ -205,6 +403,8 @@ export class RiviniaTableComponent<TRow> {
       this.tableId() ||
       this.table.query().pagination ||
       this.cells().length ||
+      this.namedCells().length ||
+      this.projectedColumns().some((column) => !!column.cell()) ||
       columns.some(
         (column) =>
           column.rowSpan !== undefined ||
@@ -231,6 +431,7 @@ export class RiviniaTableComponent<TRow> {
       this.rowDetails() ||
       this.rowActions() ||
       this.rowState() ||
+      this.cellPending() ||
       this.groupBy() ||
       this.virtualConfig() ||
       this.rowEditing() ||
@@ -289,10 +490,46 @@ export class RiviniaTableComponent<TRow> {
     inject(DestroyRef).onDestroy(() => {
       this.table.dispose();
     });
+    effect((onCleanup) => {
+      if (!this.debug()) {
+        this.trace.set(undefined);
+        return;
+      }
+      const trace = createDiagnosticTrace();
+      this.trace.set(trace);
+      onCleanup(() => {
+        trace.dispose();
+      });
+    });
+    effect(() => {
+      const trace = this.trace();
+      if (!trace) return;
+      const status = this.displayStatus();
+      this.record(
+        status === 'loading' || status === 'refreshing'
+          ? 'requested'
+          : status === 'error'
+            ? 'failed'
+            : status === 'ready'
+              ? 'resolved'
+              : 'updated',
+      );
+    });
     afterNextRender(() => {
       if (this.load() && !this.initialPage()) this.refresh();
     });
     let dataset = this.datasetKey();
+    let schema: readonly TableColumn<TRow>[] | undefined;
+    effect(() => {
+      const error = this.table.error();
+      const next = error ? undefined : this.table.snapshot().columns;
+      if (schema !== undefined && schema !== next) {
+        untracked(() => {
+          this.table.invalidateCache();
+        });
+      }
+      schema = next;
+    });
     effect(() => {
       const nextDataset = this.datasetKey();
       if (!Object.is(dataset, nextDataset)) {
@@ -307,7 +544,11 @@ export class RiviniaTableComponent<TRow> {
       const edit = this.editor();
       if (edit) {
         const position = this.editPosition(edit);
-        if (!position || this.editColumnIndex(position, edit.column) < 0) {
+        if (
+          !position ||
+          !this.canEditCell(edit.column, edit.row) ||
+          this.editColumnIndex(position, edit.column) < 0
+        ) {
           this.editor.set(undefined);
         }
       }
@@ -317,7 +558,10 @@ export class RiviniaTableComponent<TRow> {
         if (
           !this.rowEditable() ||
           !position ||
-          rowEdit.drafts.some(({ column }) => this.editColumnIndex(position, column) < 0)
+          rowEdit.drafts.some(
+            ({ column }) =>
+              !this.canEditCell(column, rowEdit.row) || this.editColumnIndex(position, column) < 0,
+          )
         ) {
           this.rowEditor.set(undefined);
         }
@@ -398,12 +642,15 @@ export class RiviniaTableComponent<TRow> {
 
   setQuery(patch: Partial<TableQuery>): boolean {
     const accepted = this.table.setQuery(patch);
+    this.record(accepted ? 'requested' : 'blocked');
     if (accepted) this.queryChange.emit(this.table.query());
     return accepted;
   }
 
   refresh(): boolean {
-    return this.table.refresh();
+    const accepted = this.table.refresh();
+    this.record(accepted ? 'requested' : 'blocked');
+    return accepted;
   }
 
   invalidateCache(): void {
@@ -446,6 +693,41 @@ export class RiviniaTableComponent<TRow> {
     }
     this.selection.set(next);
     this.selectionChange.emit([...next]);
+  }
+
+  protected readonly headerText = resolveTableHeader;
+
+  protected canEditCell(column: TableColumn<TRow>, row: TRow): boolean {
+    return (
+      !!column.prepareEdit &&
+      (column.canEdit?.(row) ?? true) &&
+      !this.rowPending(row) &&
+      !this.cellPending()?.(row, column.id)
+    );
+  }
+
+  protected rowPending(row: TRow): boolean {
+    const state = this.rowPresentation(row);
+    return state === 'inserting' || state === 'updating' || state === 'deleting';
+  }
+
+  protected pendingScope(
+    row: TRow,
+    columnId: string,
+    rowBusy: boolean,
+  ): 'row' | 'cell' | undefined {
+    if (rowBusy) return 'row';
+    return this.cellPending()?.(row, columnId) ? 'cell' : undefined;
+  }
+
+  protected cellClass(column: TableColumn<TRow>, row: TRow): string | undefined {
+    const value = column.cellClass;
+    return typeof value === 'function' ? value(row) : value;
+  }
+
+  protected headerClass(column: TableColumn<TRow> | undefined): string | undefined {
+    const value = column?.headerClass;
+    return typeof value === 'function' ? value() : value;
   }
 
   protected columnWidth(column: TableColumn<TRow> | undefined): string | undefined {
@@ -496,14 +778,34 @@ export class RiviniaTableComponent<TRow> {
       : null;
   }
 
+  protected setPageSize(value: number | string): void {
+    const page = this.table.query().pagination;
+    const pageSize = typeof value === 'number' ? value : Number(value);
+    if (!page || !Number.isSafeInteger(pageSize) || pageSize <= 0 || pageSize === page.pageSize)
+      return;
+    this.setQuery({ pagination: { ...page, pageIndex: 0, pageSize } });
+  }
+
   protected goto(pageIndex: number): void {
     const page = this.table.query().pagination;
-    if (page) this.setQuery({ pagination: { ...page, pageIndex } });
+    if (!page || !Number.isFinite(pageIndex)) return;
+    const requested = Math.max(0, Math.trunc(pageIndex));
+    const count = this.pageCount();
+    const bounded = count === undefined ? requested : Math.min(requested, Math.max(0, count - 1));
+    if (bounded !== page.pageIndex) this.setQuery({ pagination: { ...page, pageIndex: bounded } });
   }
+
+  // Lazily indexed only while editing: O(P + C) to build, O(1) average lookup.
+  private readonly editRowIndices = computed(
+    () => new Map(this.groupedBody().rows.map(({ id }, index) => [id, index])),
+  );
+  private readonly editColumnIndices = computed(
+    () => new Map(this.displayedColumns().map((column, index) => [column, index])),
+  );
 
   private editPosition(edit: { readonly id: TableId; readonly row: TRow }) {
     const { rows } = this.groupedBody();
-    const rowIndex = rows.findIndex(({ id }) => id === edit.id);
+    const rowIndex = this.editRowIndices().get(edit.id) ?? -1;
     const entry = rows[rowIndex];
     if (
       !entry ||
@@ -520,8 +822,8 @@ export class RiviniaTableComponent<TRow> {
     position: { readonly rowIndex: number; readonly columns: readonly TableColumn<TRow>[] },
     column: TableColumn<TRow>,
   ): number {
-    const { rowIndex, columns } = position;
-    const columnIndex = columns.indexOf(column);
+    const { rowIndex } = position;
+    const columnIndex = this.editColumnIndices().get(column) ?? -1;
     if (columnIndex < 0) return -1;
     const span = this.cellLayout().spans.get(rowIndex)?.get(columnIndex);
     return span && (span.row !== rowIndex || span.column !== columnIndex) ? -1 : columnIndex;
@@ -534,8 +836,7 @@ export class RiviniaTableComponent<TRow> {
     value: unknown,
     event: MouseEvent | KeyboardEvent,
   ): void {
-    if (event.defaultPrevented || !column.prepareEdit || this.rowPresentation(row) === 'deleting')
-      return;
+    if (event.defaultPrevented || !this.canEditCell(column, row)) return;
     const cell = event.currentTarget;
     const target = event.target;
     if (!(cell instanceof HTMLElement) || !(target instanceof Element)) return;
@@ -560,7 +861,7 @@ export class RiviniaTableComponent<TRow> {
   protected beginRowEdit(id: TableId, row: TRow, event: MouseEvent): void {
     if (!this.rowEditable() || this.rowPresentation(row) === 'deleting') return;
     const drafts = this.displayView()
-      .columns.filter((column) => column.rowEditable)
+      .columns.filter((column) => column.rowEditable && this.canEditCell(column, row))
       .map((column) => ({ column, value: draftText(column.accessor(row)) }));
     if (!drafts.length) return;
     this.editor.set(undefined);
@@ -619,7 +920,7 @@ export class RiviniaTableComponent<TRow> {
     const commits: (() => TableCellEdit<TRow> | undefined)[] = [];
     for (const draft of edit.drafts) {
       const columnIndex = this.editColumnIndex(position, draft.column);
-      if (columnIndex < 0) {
+      if (columnIndex < 0 || !this.canEditCell(draft.column, edit.row)) {
         finish();
         return;
       }
@@ -683,7 +984,7 @@ export class RiviniaTableComponent<TRow> {
     if (!edit) return;
     const position = this.editPosition(edit);
     const columnIndex = position ? this.editColumnIndex(position, edit.column) : -1;
-    if (!position || columnIndex < 0) {
+    if (!position || columnIndex < 0 || !this.canEditCell(edit.column, edit.row)) {
       this.editor.set(undefined);
       return;
     }
