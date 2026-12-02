@@ -88,7 +88,7 @@ test('records a local render and retained-heap baseline', async ({ page, context
     process.stdout.write(JSON.stringify(result) + '\n');
   }
 
-  await page.getByRole('button', { name: 'Toggle' }).click();
+  await page.getByRole('button', { name: 'Toggle', exact: true }).click();
   await expect(table).toHaveCount(0);
   process.stdout.write(
     JSON.stringify({ destroyedHeapDeltaBytes: (await heap()) - baseline }) + '\n',
@@ -96,67 +96,76 @@ test('records a local render and retained-heap baseline', async ({ page, context
   await cdp.detach();
 });
 
-test('creates and destroys 100 native table instances with a post-GC heap sample', async ({
-  page,
-  context,
-}) => {
-  test.setTimeout(120_000);
-  await page.goto('/');
-  const records = page.getByRole('table', { name: 'Records', exact: true });
-  await page.getByRole('button', { name: 'Clear' }).click();
-  await expect(records.getByRole('cell', { name: 'No rows', exact: true })).toBeVisible();
-  const cdp = await context.newCDPSession(page);
-  await cdp.send('HeapProfiler.collectGarbage');
-  const before = await cdp.send('Runtime.getHeapUsage');
-  const toggle = page.getByRole('button', { name: 'Toggle', exact: true });
-  let created = 0;
-  let destroyed = 0;
-  await page.evaluate(() =>
-    Reflect.set(window, 'retiredTableNodes', new Map<number, WeakRef<Element>>()),
-  );
-  for (let cycle = 0; cycle < 100; cycle++) {
-    await records.evaluate((node, cycleIndex) => {
+for (const [name, path, hydrate] of [
+  ['client-rendered Rivinia destruction', '/index.csr.html?client=1', false],
+  ['Angular hydration retention', '/', true],
+] as const) {
+  test(name + ' after 100 create/destroy cycles', async ({ page, context }) => {
+    test.setTimeout(120_000);
+    const response = await page.goto(path);
+    if (!response) throw new Error('Missing fixture response');
+    expect((await response.text()).includes('ngh=')).toBe(hydrate);
+    const records = page.getByRole('table', { name: 'Records', exact: true });
+    await page.getByRole('button', { name: 'Clear' }).click();
+    await expect(records.getByRole('cell', { name: 'No rows', exact: true })).toBeVisible();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('HeapProfiler.collectGarbage');
+    await cdp.send('HeapProfiler.collectGarbage');
+    const before = await cdp.send('Runtime.getHeapUsage');
+    const toggle = page.getByRole('button', { name: 'Toggle', exact: true });
+    let created = 0;
+    let destroyed = 0;
+    await page.evaluate(() =>
+      Reflect.set(window, 'retiredTableNodes', new Map<number, WeakRef<Element>>()),
+    );
+    for (let cycle = 0; cycle < 100; cycle++) {
+      await records.evaluate((node, cycleIndex) => {
+        const retired: unknown = Reflect.get(window, 'retiredTableNodes');
+        if (!(retired instanceof Map)) throw new Error('Missing retired table counter');
+        retired.set(cycleIndex, new WeakRef(node));
+      }, cycle);
+      await toggle.click();
+      await expect(records).toHaveCount(0);
+      destroyed++;
+      await toggle.click();
+      await expect(records).toHaveCount(1);
+      created++;
+    }
+    const counts = { created, destroyed };
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              done();
+            });
+          });
+        }),
+    );
+    await cdp.send('Runtime.discardConsoleEntries');
+    await cdp.send('HeapProfiler.collectGarbage');
+    await cdp.send('HeapProfiler.collectGarbage');
+    const after = await cdp.send('Runtime.getHeapUsage');
+    const retainedNodes = await page.evaluate(() => {
       const retired: unknown = Reflect.get(window, 'retiredTableNodes');
       if (!(retired instanceof Map)) throw new Error('Missing retired table counter');
-      retired.set(cycleIndex, new WeakRef(node));
-    }, cycle);
-    await toggle.click();
-    await expect(records).toHaveCount(0);
-    destroyed++;
-    await toggle.click();
-    await expect(records).toHaveCount(1);
-    created++;
-  }
-  const counts = { created, destroyed };
-  await page.evaluate(
-    () =>
-      new Promise<void>((done) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            done();
-          });
-        });
-      }),
-  );
-  await cdp.send('HeapProfiler.collectGarbage');
-  await cdp.send('HeapProfiler.collectGarbage');
-  const after = await cdp.send('Runtime.getHeapUsage');
-  const retainedNodes = await page.evaluate(() => {
-    const retired: unknown = Reflect.get(window, 'retiredTableNodes');
-    if (!(retired instanceof Map)) throw new Error('Missing retired table counter');
-    const retained: number[] = [];
-    for (const [ordinal, item] of retired) {
-      if (typeof ordinal === 'number' && item instanceof WeakRef && item.deref() !== undefined) {
-        retained.push(ordinal);
+      const retained: number[] = [];
+      for (const [ordinal, item] of retired) {
+        if (typeof ordinal === 'number' && item instanceof WeakRef && item.deref() !== undefined) {
+          retained.push(ordinal);
+        }
       }
-    }
-    return retained;
+      return retained;
+    });
+    expect(counts).toEqual({ created: 100, destroyed: 100 });
+    process.stdout.write(
+      JSON.stringify({
+        ...counts,
+        retainedNodes,
+        heapDeltaBytes: after.usedSize - before.usedSize,
+      }) + '\n',
+    );
+    await cdp.detach();
+    expect(retainedNodes).toEqual([]);
   });
-  expect(counts).toEqual({ created: 100, destroyed: 100 });
-  process.stdout.write(
-    JSON.stringify({ ...counts, retainedNodes, heapDeltaBytes: after.usedSize - before.usedSize }) +
-      '\n',
-  );
-  expect(retainedNodes).toEqual([]);
-  await cdp.detach();
-});
+}

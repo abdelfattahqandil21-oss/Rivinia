@@ -685,6 +685,54 @@ controls. The strict browser assertion remains intact and continues to
 gate readiness. The other routed and app teardown observations are
 recorded separately from that proposed exception.
 
+### Final 100-cycle retention comparison
+
+Angular 22.3.0 and headless Chromium 159.0.8154.6 reproduced the
+retention in two runs of the production control. Each scenario used a
+fresh browser context and reported 100 creations, 100 removals and 100
+fixture destroy hooks. The probe returned only by-value counts, released
+its CDP object group, discarded console entries and forced two GCs before
+each heap sample. The final snapshot was taken without reading a weak
+reference or passing DOM nodes back to the runner.
+
+| Control | Hydration | Post-GC heap before (B) | Post-GC heap after (B) | Delta (B) | Detached TABLEs |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A. Native HTML | Enabled | 3,485,688 | 3,996,572 | +510,884 | 1 |
+| B. Rivinia | Enabled | 4,118,248 | 5,239,276 | +1,121,028 | 1 |
+| C. Native HTML | Disabled | 3,441,804 | 3,853,864 | +412,060 | 0 |
+| D. Rivinia | Disabled | 3,971,356 | 5,048,212 | +1,076,856 | 0 |
+
+Both hydrated snapshots show ordinal 0 (120 shallow bytes). The strong
+path begins at the live window, runs through an event callback and Angular's
+tracked-view map, and reaches the original detached subtree via
+`LView[HYDRATION].segmentHeads[2]`. The packed fixture's original console
+path enters through the fixture's Toggle button. Angular's renderer
+callback wraps the template listener and captures the surviving parent
+view. Angular stores the first hydrated block node in that view's
+`segmentHeads`. Removing the block detaches the DOM while that slot still
+references it. A second packed-fixture capture confirmed the listener
+through CDP and released its handles before GC. The snapshot still labeled
+a DevTools console path. Excluding that edge with
+`hardening-heap.mjs --exclude-devtools-console <snapshot>` exposed an
+independent path from the live window through the same Toggle and
+`segmentHeads[16]`. Whole-page heap
+deltas include runtime allocations and do not measure the retained size
+of the table subtree.
+
+Reproduce with `pnpm exec ng build table` (with `dist/core` available),
+`node tooling/table/hardening-build.mjs retention-gate`,
+`node tooling/table/hardening-probe.mjs retention retention-gate`, and
+`node tooling/table/hardening-heap.mjs dist/table-hardening/retention-gate-*.heapsnapshot`.
+
+The packed Playwright consumer exercises Rivinia destruction on the
+client-rendered shell and has a separate hydration test. Both require
+zero retained tables after 100 cycles. The client-rendered test passed
+with a +1,545,392 B post-GC heap delta. The hydrated test retained ordinal
+0 with a +1,591,748 B delta. The full suite recorded 49 passes and one
+failure across Chromium, Firefox and WebKit. The hydrated test continues
+to gate readiness while the Angular issue remains unresolved or awaits
+an explicit owner decision.
+
 ### Rivinia-owned retention and request stress
 
 A managed refresh exposed a separate retaining path. The consumer's

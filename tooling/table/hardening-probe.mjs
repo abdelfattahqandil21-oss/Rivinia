@@ -8,11 +8,11 @@ import { extname, resolve, sep } from 'node:path';
 
 const [mode, ...labels] = process.argv.slice(2);
 if (
-  !['bench', 'memory'].includes(mode) ||
+  !['bench', 'memory', 'retention'].includes(mode) ||
   !labels.length ||
   labels.some((label) => !/^[a-z0-9-]+$/.test(label))
 ) {
-  throw new Error('Usage: hardening-probe.mjs bench|memory <built artifact labels>');
+  throw new Error('Usage: hardening-probe.mjs bench|memory|retention <built artifact labels>');
 }
 
 async function serve(label) {
@@ -177,6 +177,80 @@ async function bench(browser, targets) {
   }
 }
 
+async function retentionCase(browser, { label, url }, variant, hydrate) {
+  const { page, errors } = await open(browser, url, variant, hydrate);
+  const cdp = await page.context().newCDPSession(page);
+  const path = `dist/table-hardening/${label}-${variant}-${hydrate ? 'hydrated' : 'client'}.heapsnapshot`;
+  async function evaluate(expression) {
+    const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+      objectGroup: 'table-retention',
+    });
+    assert.equal(exceptionDetails, undefined, JSON.stringify(exceptionDetails));
+    return result.value;
+  }
+  async function collect() {
+    await cdp.send('Runtime.releaseObjectGroup', { objectGroup: 'table-retention' });
+    await cdp.send('Runtime.discardConsoleEntries');
+    await cdp.send('HeapProfiler.collectGarbage');
+    await cdp.send('HeapProfiler.collectGarbage');
+    return (await cdp.send('Runtime.getHeapUsage')).usedSize;
+  }
+
+  try {
+    const before = await collect();
+    const counts = await evaluate(
+      `(${async () => {
+        const table = () => document.querySelector('hardening-table table');
+        const toggle = document.getElementById('toggle');
+        let created = 0;
+        let destroyed = 0;
+        for (let ordinal = 0; ordinal < 100; ordinal++) {
+          const node = table();
+          if (!node) throw new Error('Missing table');
+          Object.defineProperty(node, 'rvHardeningOrdinal', { value: 'retired-' + ordinal });
+          toggle.click();
+          await new Promise((done) => requestAnimationFrame(done));
+          if (table() || node.isConnected) throw new Error('Table remained mounted');
+          destroyed++;
+          toggle.click();
+          await new Promise((done) => requestAnimationFrame(done));
+          if (!table() || table() === node) throw new Error('Table was not recreated');
+          created++;
+        }
+        return { created, destroyed, hooks: Number(document.documentElement.dataset.destroyed) };
+      }})()`,
+    );
+    assert.deepEqual(counts, { created: 100, destroyed: 100, hooks: 100 });
+    const after = await collect();
+    const output = createWriteStream(path);
+    const record = ({ chunk }) => output.write(chunk);
+    cdp.on('HeapProfiler.addHeapSnapshotChunk', record);
+    await cdp.send('HeapProfiler.takeHeapSnapshot');
+    cdp.off('HeapProfiler.addHeapSnapshotChunk', record);
+    output.end();
+    await once(output, 'finish');
+    console.log(
+      JSON.stringify({
+        label,
+        variant,
+        hydrate,
+        ...counts,
+        before,
+        after,
+        delta: after - before,
+        path,
+      }),
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await cdp.detach();
+    await page.context().close();
+  }
+}
+
 async function memoryCase(browser, { label, url }, variant, hydrate) {
   const { page, errors } = await open(browser, url, variant, hydrate);
   const cdp = await page.context().newCDPSession(page);
@@ -296,7 +370,15 @@ const browser = await chromium.launch();
 try {
   console.log(JSON.stringify({ mode, chromium: browser.version() }));
   if (mode === 'bench') await bench(browser, targets);
-  else {
+  else if (mode === 'retention') {
+    for (const target of targets) {
+      for (const hydrate of [true, false]) {
+        for (const variant of ['plain', 'rivinia']) {
+          await retentionCase(browser, target, variant, hydrate);
+        }
+      }
+    }
+  } else {
     for (const target of targets) {
       await Promise.all(
         ['plain', 'rivinia'].flatMap((variant) =>
