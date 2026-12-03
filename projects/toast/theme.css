@@ -1,0 +1,272 @@
+/* Optional default appearance. Consumer CSS and tokens can override this layer. */
+@layer rivinia-toast {
+  @scope (rv-toast-viewport) to (rv-toast-viewport) {
+    .rv-toast-viewport {
+      color: var(--rv-toast-text, var(--rv-color-text, #182230));
+      --rv-toast-motion-enabled: 1;
+      font: var(--rv-toast-font-size, 0.8125rem)/1.5 var(--rv-font-family, system-ui, sans-serif);
+    }
+    .rv-toast {
+      --kind: var(--rv-color-info, #2563eb);
+      --kind-bg: var(--rv-color-info-bg, #dbeafe);
+      --kind-text: var(--rv-color-info-text, #1e40af);
+      border: 1px solid var(--rv-toast-border, var(--rv-color-border, #d7dee8));
+      background: var(--rv-toast-surface, var(--rv-color-surface, #fff));
+      border-radius: var(--rv-toast-radius, var(--rv-radius-lg, 0.625rem));
+      box-shadow: var(--rv-toast-shadow, 0 8px 24px #10182026, 0 2px 6px #1018201a);
+      animation: rv-toast-enter var(--rv-toast-enter-duration, 350ms)
+        var(--rv-toast-enter-easing, cubic-bezier(0.21, 1.02, 0.73, 1)) both;
+      backdrop-filter: var(--rv-toast-backdrop-filter, none);
+    }
+    .rv-toast[data-kind='success'] {
+      --kind: var(--rv-color-success, #15803d);
+      --kind-bg: var(--rv-color-success-bg, #dcfce7);
+      --kind-text: var(--rv-color-success-text, #166534);
+    }
+    .rv-toast[data-kind='error'] {
+      --kind: var(--rv-color-danger, #b91c1c);
+      --kind-bg: var(--rv-color-danger-bg, #fee2e2);
+      --kind-text: var(--rv-color-danger-text, #991b1b);
+    }
+    .rv-toast[data-kind='warning'] {
+      --kind: var(--rv-color-warning, #a16207);
+      --kind-bg: var(--rv-color-warning-bg, #fef3c7);
+      --kind-text: var(--rv-color-warning-text, #854d0e);
+    }
+
+    .rv-toast[data-appearance='soft'] {
+      background: var(--kind-bg);
+      color: var(--kind-text);
+      border-color: var(--kind);
+    }
+    .rv-toast[data-appearance='solid'] {
+      background: var(--kind-text);
+      color: var(--kind-bg);
+      border-color: var(--kind-text);
+    }
+    .rv-toast[data-appearance='outline'] {
+      border-color: var(--kind);
+    }
+    .rv-toast[data-kind='neutral'] {
+      --kind: var(--rv-toast-muted, var(--rv-color-text-muted, #526070));
+      --kind-bg: var(--rv-color-surface-raised, #eef2f7);
+      --kind-text: var(--rv-color-text, #182230);
+    }
+    .icon {
+      color: var(--kind);
+    }
+    [data-appearance='soft'] .icon,
+    [data-appearance='solid'] .icon {
+      color: inherit;
+    }
+    .title {
+      font-size: var(--rv-toast-title-size, 0.8125rem);
+    }
+    .message:not(.primary) {
+      font-size: var(--rv-toast-message-size, 0.75rem);
+    }
+    .back-card .rv-toast {
+      animation: none;
+    }
+    .back-card .rv-toast > :not(.track) {
+      opacity: 0.75;
+    }
+    .title,
+    .message.primary {
+      font-weight: var(--rv-font-weight-semibold, 600);
+    }
+    .message {
+      color: var(--rv-toast-muted, var(--rv-color-text-muted, #526070));
+    }
+    .message.primary,
+    [data-appearance='soft'] .message,
+    [data-appearance='solid'] .message {
+      color: inherit;
+    }
+    :is(.close, .action, .stack-toggle) {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+      border-radius: var(--rv-radius-sm, 0.375rem);
+    }
+    :is(.close, .action, .stack-toggle):focus-visible {
+      outline: 2px solid var(--rv-color-focus, #005fcc);
+      outline-offset: 2px;
+    }
+    .close {
+      border: 0;
+      background: transparent;
+      color: inherit;
+    }
+    .close:hover {
+      background: var(--rv-toast-close-hover-bg, #80808020);
+    }
+    .action,
+    .stack-toggle {
+      padding: 0.375rem 0.75rem;
+      border: 1px solid transparent;
+      font-weight: 600;
+    }
+    .action {
+      background: var(--rv-toast-action-bg, var(--kind-bg));
+      color: var(--rv-toast-action-color, var(--kind-text));
+      border-radius: var(--rv-toast-action-radius, var(--rv-radius-sm, 0.375rem));
+    }
+    [data-appearance='solid'] .action {
+      background: var(--rv-toast-action-bg, var(--kind-bg));
+      color: var(--rv-toast-action-color, var(--kind-text));
+    }
+    .action:hover:not([aria-disabled='true']) {
+      filter: brightness(0.94);
+    }
+    .stack-toggle {
+      background: var(
+        --rv-toast-stack-toggle-bg,
+        var(--rv-toast-surface, var(--rv-color-surface, #fff))
+      );
+      color: var(
+        --rv-toast-stack-toggle-color,
+        var(--rv-toast-text, var(--rv-color-text, #182230))
+      );
+      border-color: var(--rv-toast-border, var(--rv-color-border, #d7dee8));
+      border-radius: var(--rv-toast-stack-toggle-radius, 999px);
+      font-size: 0.8125rem;
+      box-shadow: 0 1px 3px #10182012;
+    }
+    .stack-toggle:hover {
+      background: var(--rv-toast-stack-toggle-hover-bg, var(--rv-color-surface-hover, #eef2f7));
+    }
+    .stack-count {
+      border-radius: 999px;
+      padding-inline: 0.25rem;
+      background: var(--rv-toast-stack-count-bg, var(--rv-color-surface-raised, #e7ecf3));
+      font-variant-numeric: tabular-nums;
+    }
+    .action[aria-disabled='true'] {
+      cursor: wait;
+      opacity: 0.7;
+    }
+    .pending-dot {
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: rv-toast-spin 800ms linear infinite;
+    }
+    .action-error {
+      color: var(--rv-color-danger-text, #991b1b);
+    }
+    [data-appearance='solid'] .action-error {
+      color: inherit;
+    }
+    .track {
+      background: var(--rv-toast-progress-track, var(--kind-bg));
+    }
+    .progress {
+      background: var(--rv-toast-progress-color, var(--kind));
+    }
+    [data-appearance='solid'] .progress {
+      background: var(--rv-toast-progress-color, var(--kind-bg));
+    }
+    .progress.running {
+      animation-name: rv-toast-countdown;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+    .spinner {
+      animation: rv-toast-spin 800ms linear infinite;
+    }
+    .rv-toast-viewport {
+      --motion-x: 0px;
+      --motion-y: var(--rv-toast-motion-distance, 1.5rem);
+    }
+    [data-position^='top'] {
+      --motion-y: calc(-1 * var(--rv-toast-motion-distance, 1.5rem));
+    }
+    [data-position$='start'] {
+      --motion-x: calc(-1 * var(--rv-toast-motion-distance, 1.5rem));
+      --motion-y: 0px;
+    }
+    [data-position$='end'] {
+      --motion-x: var(--rv-toast-motion-distance, 1.5rem);
+      --motion-y: 0px;
+    }
+    [data-position$='start']:dir(rtl) {
+      --motion-x: var(--rv-toast-motion-distance, 1.5rem);
+    }
+    [data-position$='end']:dir(rtl) {
+      --motion-x: calc(-1 * var(--rv-toast-motion-distance, 1.5rem));
+    }
+    .toast-slot.rv-toast-leave {
+      pointer-events: none;
+      animation: rv-toast-exit var(--rv-toast-exit-duration, 300ms)
+        var(--rv-toast-exit-easing, cubic-bezier(0.33, 0, 0.67, 0)) both;
+    }
+    .toast-slot.rv-toast-leave .toast-slot-inner {
+      overflow: hidden;
+    }
+    .toast-slot.rv-toast-leave .rv-toast {
+      pointer-events: none;
+      animation: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rv-toast,
+      .toast-slot.rv-toast-leave,
+      .spinner,
+      .pending-dot,
+      .progress.running {
+        animation: none;
+      }
+    }
+    @media (forced-colors: active) {
+      .rv-toast,
+      .action,
+      .stack-toggle {
+        border-color: CanvasText;
+      }
+      .icon,
+      .close,
+      .action {
+        color: ButtonText;
+      }
+      .progress {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+    }
+  }
+  @keyframes rv-toast-countdown {
+    from {
+      transform: scaleX(var(--remaining, 1));
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes rv-toast-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes rv-toast-enter {
+    from {
+      opacity: 0;
+      transform: translate(var(--motion-x), var(--motion-y)) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rv-toast-exit {
+    from {
+      opacity: 1;
+      transform: none;
+      grid-template-rows: 1fr;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--motion-x), var(--motion-y)) scale(0.96);
+      grid-template-rows: 0fr;
+    }
+  }
+}

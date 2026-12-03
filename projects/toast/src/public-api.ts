@@ -2,6 +2,10 @@ export { RiviniaToast, provideRiviniaToast } from './lib/rivinia-toast';
 export { createToastManager, resolveToastText } from './lib/toast-manager';
 export type {
   ToastAction,
+  ToastAppearance,
+  ToastLayout,
+  ToastPromiseMessages,
+  ToastPromiseManager,
   ToastChanges,
   ToastClock,
   ToastConfig,

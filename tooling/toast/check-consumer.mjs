@@ -19,6 +19,7 @@ for (const dependency of ['@angular', '@types', 'rxjs', 'tslib']) {
 cpSync(join(root, 'e2e/toast/fixture'), fixture, { recursive: true });
 cpSync(join(root, 'projects/theme/theme.css'), join(fixture, 'theme.css'));
 writeFileSync(join(fixture, 'global.css'), 'html,body{margin:0;min-height:100%;}');
+writeFileSync(join(fixture, 'toast-theme.css'), "@import '@rivinia/toast/theme.css';");
 for (const name of ['core', 'toast']) {
   const target = join(fixture, 'node_modules/@rivinia', name);
   mkdirSync(target);
@@ -32,7 +33,11 @@ const manifest = JSON.parse(
 );
 assert.deepEqual(
   Object.keys(manifest.exports).sort(),
-  ['.', './headless', './package.json', './ui'].sort(),
+  ['.', './headless', './package.json', './theme.css', './ui'].sort(),
+);
+assert.match(
+  readFileSync(join(fixture, 'node_modules/@rivinia/toast/theme.css'), 'utf8'),
+  /@layer rivinia-toast/,
 );
 assert.deepEqual(Object.keys(manifest.dependencies).sort(), ['@rivinia/core', 'tslib']);
 assert.deepEqual(Object.keys(manifest.peerDependencies).sort(), [
@@ -63,7 +68,7 @@ json('angular.json', {
             tsConfig: 'tsconfig.app.json',
             optimization: true,
             outputHashing: 'all',
-            styles: ['theme.css', 'global.css'],
+            styles: ['theme.css', 'toast-theme.css', 'global.css'],
             outputPath: 'out',
           },
         },
@@ -81,6 +86,13 @@ const stable = join(parent, 'toast-consumer');
 // Copy only the generated output. Previous hashed assets remain available.
 mkdirSync(join(stable, 'out'), { recursive: true });
 cpSync(join(fixture, 'out'), join(stable, 'out'), { recursive: true });
+const bareConfig = JSON.parse(readFileSync(join(fixture, 'angular.json'), 'utf8'));
+bareConfig.projects.consumer.architect.build.options.styles = ['global.css'];
+bareConfig.projects.consumer.architect.build.options.outputPath = 'bare';
+bareConfig.projects.consumer.architect.build.options.baseHref = '/bare/';
+json('angular.json', bareConfig);
+run(cli('ng'), ['build', 'consumer'], { stdio: 'inherit' });
+cpSync(join(fixture, 'bare/browser'), join(stable, 'out/browser/bare'), { recursive: true });
 for (const entry of ['rivinia-toast.mjs', 'rivinia-toast-headless.mjs', 'rivinia-toast-ui.mjs']) {
   const bytes = readFileSync(join(root, 'dist/toast/fesm2022', entry));
   console.log(

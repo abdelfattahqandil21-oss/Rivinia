@@ -15,7 +15,7 @@ Target: 2.0.0-alpha.2
 | select | TEST_PREPARED | Target member |
 | table | TEST_PREPARED | Target member |
 | theme | TEST_PREPARED | Target member |
-| toast | PLANNED | Target member |
+| toast | TEST_PREPARED | Target member |
 
 ## Status contract
 
@@ -76,3 +76,13 @@ See [Table verification](../../specs/table/verification.md) for the 57 source,
 57 packed, 70 passing browser cases, deferred hydration test, consumer build,
 and isolated current performance measurements. The status stays TEST_PREPARED
 until the remaining acceptance and performance gates are reviewed.
+
+## Toast final presentation checkpoint (2026-12-03)
+
+Toast development is closed following owner visual acceptance. Source and
+packed tests passed 15/15 each, browser regression passed 42/42 across three
+engines, and packed AOT, SSR, optional theme and Real Consumer build passed.
+See [Toast implementation checkpoint](../../specs/toast/implementation.md)
+for evidence and open gates. Status remains TEST_PREPARED pending actual
+Rivinia Modal integration, manual accessibility, full framework cascade
+and remaining acceptance review. Release approval is not inferred.

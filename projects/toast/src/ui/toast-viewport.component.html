@@ -1,125 +1,206 @@
-<div class="announcement" role="status" aria-atomic="true">{{ polite() }}</div>
-<div class="announcement" role="alert" aria-atomic="true">{{ urgent() }}</div>
+<div class="announcement" role="status" aria-atomic="true">
+  @for (entry of polite(); track entry.sequence) {
+    <span>{{ entry.text }}</span>
+  }
+</div>
+<div class="announcement" role="alert" aria-atomic="true">
+  @for (entry of urgent(); track entry.sequence) {
+    <span>{{ entry.text }}</span>
+  }
+</div>
 <section
   #panel
   popover="manual"
   class="rv-toast-viewport"
   [attr.data-position]="position()"
   [attr.aria-label]="regionLabel()"
-  [class.rich]="richColors()"
-  [class.empty]="manager().active().length === 0"
+  [attr.data-layout]="layout()"
+  [class.collapsed]="collapsed()"
+  [style.--deck-depth]="depth()"
 >
-  @for (item of manager().active(); track item.id) {
-    <article
-      class="rv-toast"
-      [attr.data-kind]="item.kind"
-      [attr.data-toast-id]="item.id"
-      (pointerenter)="manager().pause(item.id, 'hover')"
-      (pointerleave)="manager().resume(item.id, 'hover')"
-      (focusin)="manager().pause(item.id, 'focus')"
-      (focusout)="leaveFocus(item.id, $event)"
+  @if (layout() === 'stack' && manager().active().length > 1) {
+    <button
+      type="button"
+      class="stack-toggle"
+      [attr.aria-expanded]="isExpanded()"
+      [attr.aria-label]="isExpanded() ? collapseLabel() : expandLabel()"
+      (click)="toggleStack()"
     >
-      @if (template(); as custom) {
-        <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="context(item)" />
-      } @else {
-        <div class="icon" aria-hidden="true">
-          @if (iconTemplate(); as customIcon) {
-            <ng-container
-              [ngTemplateOutlet]="customIcon"
-              [ngTemplateOutletContext]="{ $implicit: item }"
-            />
-          } @else {
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              [class.spinner]="item.kind === 'loading'"
-            >
-              @switch (item.kind) {
-                @case ('success') {
-                  <path d="m5 12 4 4L19 6" />
-                }
-                @case ('error') {
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v6m0 4h.01" />
-                }
-                @case ('warning') {
-                  <path
-                    d="M10.3 4.7 2.9 18a1.8 1.8 0 0 0 1.6 2.7h15a1.8 1.8 0 0 0 1.6-2.7L13.6 4.7a1.9 1.9 0 0 0-3.3 0ZM12 9v4m0 4h.01"
-                  />
-                }
-                @case ('info') {
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 11v6m0-10h.01" />
-                }
-                @case ('loading') {
-                  <path d="M21 12a9 9 0 1 1-9-9" />
-                }
-              }
-            </svg>
-          }
-        </div>
-        <div class="body">
-          <div>
-            @if (item.title !== null) {
-              <div class="title">{{ text(item.title) }}</div>
-            }
-            <div class="message" [class.primary]="item.title === null">
-              {{ text(item.message) }}
-            </div>
-          </div>
-          @if (item.action; as action) {
-            <button
-              type="button"
-              class="action"
-              [attr.aria-disabled]="item.actionPending ? 'true' : null"
-              (click)="manager().runAction(item.id)"
-            >
-              {{ text(action.label) }}
-              @if (item.actionPending) {
-                <span aria-hidden="true" class="pending-dot"></span>
-              }
-            </button>
-          }
-          @if (item.actionFailed) {
-            <div class="action-error">{{ actionErrorLabel() }}</div>
-          }
-        </div>
-        @if (item.closeButton) {
-          <button
-            type="button"
-            class="close"
-            [attr.aria-label]="dismissLabel()"
-            (click)="manager().dismiss(item.id)"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-            >
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
-        }
-      }
-      @if (item.progress && item.duration > 0) {
-        <div class="track" aria-hidden="true">
-          @for (version of [item.timerVersion]; track version) {
-            <div
-              class="progress"
-              [class.running]="!item.paused"
-              [style.--remaining]="item.remaining / item.duration"
-              [style.animation-duration.ms]="item.remaining"
-            ></div>
-          }
-        </div>
-      }
-    </article>
+      <svg
+        class="stack-chevron"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+      <span class="stack-label">{{ isExpanded() ? collapseLabel() : expandLabel() }}</span>
+      <span class="stack-count">{{ manager().active().length }}</span>
+    </button>
   }
+  <div
+    class="toast-deck"
+    (pointerenter)="deckEnter($event)"
+    (pointerleave)="deckLeave()"
+    (focusout)="deckFocusOut($event)"
+  >
+    @for (entry of ranked(); track entry.item.id) {
+      @let item = entry.item;
+      @let slots = templatesFor()?.(item);
+      <div
+        class="toast-slot"
+        animate.leave="rv-toast-leave"
+        [attr.data-slot-id]="item.id"
+        [class.back-card]="collapsed() && entry.rank > 0"
+        [hidden]="collapsed() && entry.rank > 2"
+        [style.--deck-rank]="entry.rank"
+        [attr.inert]="collapsed() && entry.rank > 0 ? '' : null"
+        [attr.aria-hidden]="collapsed() && entry.rank > 0 ? 'true' : null"
+      >
+        <div class="toast-slot-inner">
+          <article
+            class="rv-toast"
+            (pointerdown)="beginSwipe(item, $event)"
+            (pointerup)="endSwipe(item, $event)"
+            (pointercancel)="cancelSwipe()"
+            [attr.data-appearance]="item.appearance ?? defaultAppearance()"
+            [attr.data-kind]="item.kind"
+            [attr.data-toast-id]="item.id"
+            (pointerenter)="manager().pause(item.id, 'hover')"
+            (pointerleave)="manager().resume(item.id, 'hover')"
+            (focusin)="enterFocus(item.id)"
+            (focusout)="leaveFocus(item.id, $event)"
+          >
+            @if (slots?.card ?? template(); as custom) {
+              <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="context(item)" />
+            } @else {
+              <div class="icon" aria-hidden="true">
+                @if (slots?.icon ?? iconTemplate(); as customIcon) {
+                  <ng-container
+                    [ngTemplateOutlet]="customIcon"
+                    [ngTemplateOutletContext]="{ $implicit: item }"
+                  />
+                } @else {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    [class.spinner]="item.kind === 'loading'"
+                  >
+                    @switch (item.kind) {
+                      @case ('success') {
+                        <path d="m5 12 4 4L19 6" />
+                      }
+                      @case ('error') {
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v6m0 4h.01" />
+                      }
+                      @case ('warning') {
+                        <path
+                          d="M10.3 4.7 2.9 18a1.8 1.8 0 0 0 1.6 2.7h15a1.8 1.8 0 0 0 1.6-2.7L13.6 4.7a1.9 1.9 0 0 0-3.3 0ZM12 9v4m0 4h.01"
+                        />
+                      }
+                      @case ('info') {
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 11v6m0-10h.01" />
+                      }
+                      @case ('neutral') {
+                        <path d="M4 5h16v12H9l-5 4z" />
+                      }
+                      @case ('loading') {
+                        <path d="M21 12a9 9 0 1 1-9-9" />
+                      }
+                    }
+                  </svg>
+                }
+              </div>
+              <div class="body">
+                @if (slots?.content ?? contentTemplate(); as content) {
+                  <ng-container
+                    [ngTemplateOutlet]="content"
+                    [ngTemplateOutletContext]="context(item)"
+                  />
+                } @else {
+                  <div>
+                    @if (item.title !== null) {
+                      <div class="title">{{ text(item.title) }}</div>
+                    }
+                    <div class="message" [class.primary]="item.title === null">
+                      {{ text(item.message) }}
+                    </div>
+                  </div>
+                }
+                @if (slots?.action ?? actionTemplate(); as customAction) {
+                  <ng-container
+                    [ngTemplateOutlet]="customAction"
+                    [ngTemplateOutletContext]="context(item)"
+                  />
+                } @else if (item.action; as action) {
+                  <button
+                    type="button"
+                    class="action"
+                    [attr.aria-disabled]="item.actionPending ? 'true' : null"
+                    (click)="manager().runAction(item.id)"
+                  >
+                    {{ text(action.label) }}
+                    @if (item.actionPending) {
+                      <span aria-hidden="true" class="pending-dot"></span>
+                    }
+                  </button>
+                }
+                @if (item.actionFailed) {
+                  <div class="action-error">{{ actionErrorLabel() }}</div>
+                }
+              </div>
+              @if (item.closeButton) {
+                @if (slots?.close ?? closeTemplate(); as customClose) {
+                  <ng-container
+                    [ngTemplateOutlet]="customClose"
+                    [ngTemplateOutletContext]="context(item)"
+                  />
+                } @else {
+                  <button
+                    type="button"
+                    class="close"
+                    [attr.aria-label]="dismissLabel()"
+                    (click)="manager().dismiss(item.id)"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    >
+                      <path d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                  </button>
+                }
+              }
+            }
+            @if (item.progress && item.duration > 0) {
+              <div class="track" aria-hidden="true">
+                @for (version of [item.timerVersion]; track version) {
+                  <div
+                    class="progress"
+                    [class.running]="!item.paused"
+                    [style.--remaining]="item.remaining / item.duration"
+                    [style.animation-duration.ms]="item.remaining"
+                  ></div>
+                }
+              </div>
+            }
+          </article>
+        </div>
+      </div>
+    }
+  </div>
 </section>

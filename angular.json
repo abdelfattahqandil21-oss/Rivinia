@@ -255,6 +255,7 @@
           "options": {
             "tsConfig": "projects/toast/tsconfig.lib.json",
             "outputPath": "dist/toast",
+            "assets": ["projects/toast/theme.css"],
             "compilationMode": "partial",
             "deleteOutputPath": true,
             "allowedNonPeerDependencies": ["^@rivinia/core$"]

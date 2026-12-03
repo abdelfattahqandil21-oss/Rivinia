@@ -10,7 +10,7 @@ import {
 import type { EnvironmentProviders } from '@angular/core';
 import { createResourceScope } from '@rivinia/core';
 import { createToastManager } from './toast-manager';
-import type { ToastConfig, ToastManager } from './toast-types';
+import type { ToastConfig, ToastPromiseManager } from './toast-types';
 
 const TOAST_CONFIG = new InjectionToken<ToastConfig>('Rivinia toast configuration', {
   providedIn: 'root',
@@ -22,7 +22,8 @@ export function provideRiviniaToast(config: ToastConfig = {}): EnvironmentProvid
 }
 
 @Service()
-export class RiviniaToast implements ToastManager {
+export class RiviniaToast implements ToastPromiseManager {
+  private readonly scope = createResourceScope();
   private readonly manager = this.createManager();
   readonly active = this.manager.active;
   readonly queued = this.manager.queued;
@@ -32,6 +33,7 @@ export class RiviniaToast implements ToastManager {
   readonly warning = this.manager.warning;
   readonly info = this.manager.info;
   readonly loading = this.manager.loading;
+  readonly promise = this.manager.promise;
   readonly update = this.manager.update;
   readonly dismiss = this.manager.dismiss;
   readonly dismissAll = this.manager.dismissAll;
@@ -39,9 +41,13 @@ export class RiviniaToast implements ToastManager {
   readonly resume = this.manager.resume;
   readonly setSuspended = this.manager.setSuspended;
   readonly runAction = this.manager.runAction;
-  readonly destroy = this.manager.destroy;
+  /** Terminal, idempotent cleanup of timers and the visibility listener. */
+  readonly destroy = () => {
+    this.scope.dispose();
+    this.manager.destroy();
+  };
 
-  private createManager(): ToastManager {
+  private createManager(): ToastPromiseManager {
     const doc = inject(DOCUMENT);
     const window = isPlatformBrowser(inject(PLATFORM_ID)) ? doc.defaultView : null;
     const manager = createToastManager(
@@ -56,7 +62,7 @@ export class RiviniaToast implements ToastManager {
           },
       inject(TOAST_CONFIG),
     );
-    const scope = createResourceScope();
+    const scope = this.scope;
     if (window !== null) {
       const sync = () => {
         manager.setSuspended(doc.hidden);

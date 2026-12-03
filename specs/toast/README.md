@@ -86,7 +86,7 @@ complete regression classification.
 
 ## Pending design decisions
 
-Finalize queue limits, overflow, timing, pause reasons, action behavior and interactive notification placement.
+Queue limits, overflow, timing and actions are described in the implementation candidate. Interactive notification placement inside Rivinia Modal remains a separate integration gate.
 
 ## Implementation gate
 
@@ -95,4 +95,4 @@ lifecycle semantics, and entry points before implementation.
 
 Prepare acceptance tests during Build.
 
-No runtime acceptance tests have been executed.
+Executed runtime evidence and outstanding release gates are recorded in the [implementation checkpoint](implementation.md). Development closure does not imply release approval.

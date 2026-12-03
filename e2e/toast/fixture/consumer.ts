@@ -1,7 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { RiviniaToast } from '@rivinia/toast';
-import type { ToastPosition } from '@rivinia/toast';
+import type { ToastAppearance, ToastLayout, ToastPosition, ToastSnapshot } from '@rivinia/toast';
 import { RiviniaToastViewportComponent } from '@rivinia/toast/ui';
+import type { ToastTemplateContext, ToastTemplates } from '@rivinia/toast/ui';
+import type { TemplateRef } from '@angular/core';
 
 @Component({
   selector: 'toast-consumer',
@@ -18,6 +20,12 @@ import { RiviniaToastViewportComponent } from '@rivinia/toast/ui';
           <button type="button" (click)="dark.set(!dark())">Toggle theme</button>
           <button type="button" (click)="rtl.set(!rtl())">Toggle direction</button>
           <button type="button" (click)="rich.set(!rich())">Rich colors</button>
+          <button type="button" (click)="layout.set(layout() === 'list' ? 'stack' : 'list')">
+            Toggle stack
+          </button>
+          @for (variant of appearances; track variant) {
+            <button type="button" (click)="appearance.set(variant)">{{ variant }}</button>
+          }
           @for (item of positions; track item) {
             <button
               type="button"
@@ -38,6 +46,9 @@ import { RiviniaToastViewportComponent } from '@rivinia/toast/ui';
           <button type="button" (click)="loading()">Loading</button>
           <button type="button" (click)="finish()">Finish loading</button>
           <button type="button" (click)="short()">Short timer</button>
+          <button type="button" (click)="repeat()">Repeat notification</button>
+          <button type="button" (click)="promiseExample()">Promise notification</button>
+          <button type="button" (click)="customBody()">Custom body notification</button>
           <button type="button" (click)="dialog.showModal()">Open dialog</button>
         </section>
         <p>
@@ -51,7 +62,17 @@ import { RiviniaToastViewportComponent } from '@rivinia/toast/ui';
           <button type="button" (click)="info()">Notify from dialog</button>
           <button type="button" (click)="dialog.close()">Close dialog</button>
         </dialog>
-        <rv-toast-viewport [position]="position()" [richColors]="rich()" />
+        <ng-template #customBodyTemplate let-item
+          ><strong>Custom body</strong>
+          <div>{{ item.id }}</div></ng-template
+        >
+        <rv-toast-viewport
+          [templatesFor]="resolveTemplates"
+          [position]="position()"
+          [richColors]="rich()"
+          [appearance]="appearance()"
+          [layout]="layout()"
+        />
       </div>
     </main>
   `,
@@ -131,6 +152,14 @@ export class ToastConsumer {
   protected readonly dark = signal(false);
   protected readonly rtl = signal(false);
   protected readonly rich = signal(false);
+  protected readonly layout = signal<ToastLayout>('list');
+  protected readonly appearance = signal<ToastAppearance | null>(null);
+  protected readonly appearances: readonly ToastAppearance[] = [
+    'default',
+    'soft',
+    'solid',
+    'outline',
+  ];
   protected readonly position = signal<ToastPosition>('bottom-end');
   protected readonly positions: readonly ToastPosition[] = [
     'top-start',
@@ -145,6 +174,16 @@ export class ToastConsumer {
     this.rtl() ? 'تم حفظ جميع التعديلات بنجاح.' : 'Your changes have been saved successfully.',
   );
   private loadingId: number | null = null;
+  private readonly customId = signal<number | null>(null);
+  private readonly bodyTemplate =
+    viewChild<TemplateRef<ToastTemplateContext>>('customBodyTemplate');
+  protected readonly resolveTemplates = (item: ToastSnapshot): ToastTemplates | undefined => {
+    const template = this.bodyTemplate();
+    return item.id === this.customId() && template ? { content: template } : undefined;
+  };
+  protected customBody(): void {
+    this.customId.set(this.toast.show({ kind: 'neutral', message: 'Custom body', duration: 5000 }));
+  }
   protected success(): void {
     this.toast.success({ title: 'Changes saved', message: this.savedMessage, duration: 0 });
   }
@@ -186,6 +225,16 @@ export class ToastConsumer {
         message: 'Operation completed.',
         duration: 0,
       });
+  }
+  protected repeat(): void {
+    this.toast.info({ message: 'Repeated message', duration: 0, dedupeKey: 'repeat' });
+  }
+  protected async promiseExample(): Promise<void> {
+    await this.toast.promise(Promise.resolve(42), {
+      loading: 'Waiting',
+      success: 'Promise completed',
+      error: 'Promise failed',
+    });
   }
   protected short(): void {
     this.toast.info({ message: 'Short notification', duration: 1500 });

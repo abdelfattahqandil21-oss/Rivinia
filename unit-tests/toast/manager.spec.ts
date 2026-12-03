@@ -220,3 +220,70 @@ describe('notification lifetime', () => {
     manager.destroy();
   });
 });
+
+describe('promise notifications and appearance', () => {
+  it('preserves promise value and rejection and updates the same identity', async () => {
+    const manager = createToastManager(new Clock());
+    const messages = { loading: 'Wait', success: 'Done', error: 'Failed' };
+    const operation = manager.promise(Promise.resolve(42), messages);
+    const id = manager.active()[0]?.id;
+    expect(manager.active()[0]?.kind).toBe('loading');
+    await expect(operation).resolves.toBe(42);
+    expect(manager.active()[0]).toMatchObject({ id, kind: 'success', message: 'Done' });
+    const failure = new Error('backend');
+    await expect(manager.promise(Promise.reject(failure), messages)).rejects.toBe(failure);
+    expect(manager.active()[1]?.kind).toBe('error');
+    manager.destroy();
+  });
+  it('does not resurrect dismissed or manually updated operations', async () => {
+    const manager = createToastManager(new Clock());
+    const messages = { loading: 'Wait', success: 'Done', error: 'Failed' };
+    const first = manager.promise(Promise.resolve(1), messages);
+    manager.dismiss(idOf(manager.active()[0]?.id ?? null));
+    await first;
+    expect(manager.active()).toHaveLength(0);
+    const second = manager.promise(Promise.resolve(2), messages);
+    manager.update(idOf(manager.active()[0]?.id ?? null), { message: 'Manual' });
+    await second;
+    expect(manager.active()[0]?.message).toBe('Manual');
+    manager.destroy();
+  });
+  it('preserves promise behavior when capacity rejects or SSR disables notification', async () => {
+    const manager = createToastManager(new Clock(), { maxVisible: 1, overflow: 'reject' });
+    manager.loading('existing');
+    const messages = { loading: 'Wait', success: 'Done', error: 'Failed' };
+    await expect(manager.promise(Promise.resolve('value'), messages)).resolves.toBe('value');
+    expect(manager.active()[0]?.message).toBe('existing');
+    await expect(
+      createToastManager(null).promise(Promise.reject(new Error('SSR')), messages),
+    ).rejects.toThrow('SSR');
+    manager.destroy();
+  });
+  it('distinguishes explicit repeated dedupe from timer and appearance changes', () => {
+    const manager = createToastManager(new Clock());
+    const id = idOf(manager.success({ message: 'Saved', dedupeKey: 'save', appearance: 'soft' }));
+    const version = manager.active()[0]?.announcementVersion;
+    manager.pause(id);
+    manager.update(id, { appearance: 'outline' });
+    expect(manager.active()[0]?.announcementVersion).toBe(version);
+    expect(manager.active()[0]?.appearance).toBe('outline');
+    expect(manager.success({ message: 'Saved', dedupeKey: 'save', appearance: 'solid' })).toBe(id);
+    expect(manager.active()[0]?.announcementVersion).toBe((version ?? 0) + 1);
+    expect(manager.active()[0]?.appearance).toBe('solid');
+    manager.destroy();
+  });
+});
+
+describe('presentation-independent action lifetime', () => {
+  it('keeps actionable notices persistent unless an explicit timeout is supplied', () => {
+    const clock = new Clock();
+    const manager = createToastManager(clock, { duration: 100 });
+    const action = { label: 'Undo', onPress: () => undefined };
+    const persistent = idOf(manager.show({ kind: 'neutral', message: 'Removed', action }));
+    const timed = idOf(manager.info({ message: 'Timed', action, duration: 100 }));
+    clock.advance(200);
+    expect(manager.active().map((item) => item.id)).toEqual([persistent]);
+    expect(manager.dismiss(timed)).toBe(false);
+    manager.destroy();
+  });
+});

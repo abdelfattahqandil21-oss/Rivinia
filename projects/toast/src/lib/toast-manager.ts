@@ -7,9 +7,10 @@ import type {
   ToastClock,
   ToastConfig,
   ToastKind,
-  ToastManager,
+  ToastPromiseManager,
   ToastOptions,
   ToastPauseReason,
+  ToastPromiseMessages,
   ToastSnapshot,
   ToastText,
 } from './toast-types';
@@ -25,8 +26,9 @@ interface Entry {
   startedAt: number;
   timer: ResourceHandle | undefined;
   ticket: ActionTicket | undefined;
+  operation: ActionTicket | undefined;
 }
-const kinds: readonly ToastKind[] = ['success', 'error', 'warning', 'info', 'loading'];
+const kinds: readonly ToastKind[] = ['success', 'error', 'warning', 'info', 'loading', 'neutral'];
 function duration(value: number): number {
   if (!Number.isFinite(value) || value < 0 || value > 2_147_483_647)
     throw new RangeError('Invalid toast duration.');
@@ -45,7 +47,7 @@ export function resolveToastText(value: ToastText): string {
 export function createToastManager(
   clock: ToastClock | null,
   config: ToastConfig = {},
-): ToastManager {
+): ToastPromiseManager {
   const maxVisible = capacity(config.maxVisible ?? 4, 1);
   const maxQueue = capacity(config.maxQueue ?? 32, 0);
   const overflow = config.overflow ?? 'queue';
@@ -114,7 +116,12 @@ export function createToastManager(
     if (entry.ticket) entry.ticket.finish = undefined;
     entry.ticket = undefined;
   }
+  function retireOperation(entry: Entry): void {
+    if (entry.operation) entry.operation.finish = undefined;
+    entry.operation = undefined;
+  }
   function remove(entry: Entry): void {
+    retireOperation(entry);
     stop(entry);
     retireAction(entry);
     entries.delete(entry.view.id);
@@ -147,7 +154,7 @@ export function createToastManager(
   function makeView(id: number, options: ToastOptions): ToastSnapshot {
     const kind = options.kind ?? 'info';
     const fallback = defaultDuration(kind);
-    const delay = duration(options.duration ?? fallback);
+    const delay = duration(options.duration ?? (options.action === undefined ? fallback : 0));
     return {
       id,
       kind,
@@ -162,6 +169,8 @@ export function createToastManager(
       closeButton: options.closeButton ?? true,
       progress: options.progress ?? true,
       timerVersion: 0,
+      announcementVersion: 0,
+      ...(options.appearance === undefined ? {} : { appearance: options.appearance }),
     };
   }
   function show(options: ToastOptions): number | null {
@@ -174,7 +183,12 @@ export function createToastManager(
       const view = makeView(existing.view.id, options);
       stop(existing);
       retireAction(existing);
-      existing.view = { ...view, timerVersion: existing.view.timerVersion + 1 };
+      retireOperation(existing);
+      existing.view = {
+        ...view,
+        timerVersion: existing.view.timerVersion + 1,
+        announcementVersion: (existing.view.announcementVersion ?? 0) + 1,
+      };
       reconcile(existing);
       publish();
       return view.id;
@@ -198,6 +212,7 @@ export function createToastManager(
       startedAt: 0,
       timer: undefined,
       ticket: undefined,
+      operation: undefined,
     };
     entries.set(view.id, entry);
     if (key !== undefined) keys.set(key, view.id);
@@ -212,7 +227,11 @@ export function createToastManager(
     const kind = changes.kind ?? old.kind;
     const fallback = defaultDuration(kind);
     const reset = changes.duration !== undefined || kind !== old.kind;
-    const delay = reset ? duration(changes.duration ?? fallback) : old.duration;
+    const nextAction = changes.action === undefined ? old.action : changes.action;
+    const delay = reset
+      ? duration(changes.duration ?? (nextAction === null ? fallback : 0))
+      : old.duration;
+    retireOperation(entry);
     if (reset) stop(entry);
     if (changes.action !== undefined) retireAction(entry);
     entry.view = {
@@ -227,6 +246,7 @@ export function createToastManager(
       actionFailed: changes.action === undefined && old.actionFailed,
       closeButton: changes.closeButton ?? old.closeButton,
       progress: changes.progress ?? old.progress,
+      ...(changes.appearance === undefined ? {} : { appearance: changes.appearance }),
       timerVersion: entry.view.timerVersion + (reset ? 1 : 0),
     };
     reconcile(entry);
@@ -271,6 +291,23 @@ export function createToastManager(
     invokeAction(action, ticket);
     return true;
   }
+  // A detached ticket avoids retaining the manager through a retired, unresolved promise.
+  function promise<T>(operation: Promise<T>, messages: ToastPromiseMessages): Promise<T> {
+    const id = show({ kind: 'loading', message: messages.loading, duration: 0 });
+    if (id === null) return operation;
+    const entry = entries.get(id);
+    if (!entry) return operation;
+    const ticket: ActionTicket = { finish: undefined };
+    entry.operation = ticket;
+    ticket.finish = (failed) => {
+      if (entries.get(id)?.operation !== ticket) return;
+      update(id, {
+        kind: failed ? 'error' : 'success',
+        message: failed ? messages.error : messages.success,
+      });
+    };
+    return observePromise(operation, ticket);
+  }
   function quick(kind: ToastKind, value: ToastText | Omit<ToastOptions, 'kind'>): number | null {
     return show(
       typeof value === 'string' || typeof value === 'function'
@@ -282,6 +319,7 @@ export function createToastManager(
     active: active.asReadonly(),
     queued: queued.asReadonly(),
     show,
+    promise,
     update,
     dismiss,
     dismissAll,
@@ -320,4 +358,17 @@ function invokeAction(action: ToastAction, ticket: ActionTicket): void {
   } catch {
     ticket.finish?.(true);
   }
+}
+
+function observePromise<T>(operation: Promise<T>, ticket: ActionTicket): Promise<T> {
+  return operation.then(
+    (value) => {
+      ticket.finish?.(false);
+      return value;
+    },
+    (error: unknown) => {
+      ticket.finish?.(true);
+      throw error;
+    },
+  );
 }
