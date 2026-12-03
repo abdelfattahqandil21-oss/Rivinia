@@ -44,7 +44,11 @@ test('matrix captures five appearances across three viewports and themes', async
       });
     }
     const accessibility = await new AxeBuilder({ page }).include('table-enterprise').analyze();
-    expect(accessibility.violations.map(({ id }) => id)).toEqual([]);
+    const violations = accessibility.violations.map(({ id, nodes }) => ({
+      id,
+      nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
+    }));
+    expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
   }
   await page.setViewportSize({ width: 390, height: 850 });
   const geometry = await host.evaluate((node) => {

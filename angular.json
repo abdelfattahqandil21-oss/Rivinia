@@ -54,7 +54,8 @@
             "outputPath": "dist/table",
             "compilationMode": "partial",
             "deleteOutputPath": true,
-            "allowedNonPeerDependencies": ["^@rivinia/core$"]
+            "allowedNonPeerDependencies": ["^@rivinia/core$"],
+            "assets": ["projects/table/theme.css"]
           }
         }
       }

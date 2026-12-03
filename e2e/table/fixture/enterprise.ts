@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import {
   tableColumn,
   type TableCellEdit,
@@ -9,6 +9,7 @@ import { aggregateTableRows } from '@rivinia/table/headless';
 import {
   RiviniaTableCellDirective,
   RiviniaTableComponent,
+  RiviniaTableToolbarDirective,
   type TableAppearance,
 } from '@rivinia/table/ui';
 
@@ -72,8 +73,37 @@ const budget = factory.accessor('budget', {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
+    .enterprise-filter-toolbar {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .enterprise-filter-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .enterprise-filter-row label {
+      display: grid;
+      gap: 0.25rem;
+    }
+    .enterprise-filter-toolbar input,
+    .enterprise-filter-toolbar select {
+      min-inline-size: 0;
+      font: inherit;
+      padding: 0.375rem 0.5rem;
+    }
+    .enterprise-filter-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    @media (max-width: 36rem) {
+      .enterprise-filter-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   `,
-  imports: [RiviniaTableComponent, RiviniaTableCellDirective],
+  imports: [RiviniaTableComponent, RiviniaTableCellDirective, RiviniaTableToolbarDirective],
   template: `
     <label>
       Report appearance
@@ -116,6 +146,60 @@ const budget = factory.accessor('budget', {
         }}</span>
       </ng-template>
     </rv-table>
+    <rv-table
+      #customToolbarTable
+      [rows]="toolbarRows()"
+      [columns]="remoteColumns"
+      rowKey="id"
+      caption="Custom toolbar records"
+      [searchable]="true"
+    >
+      <ng-template rvToolbar>
+        <div class="enterprise-filter-toolbar" role="group" aria-label="Custom toolbar filters">
+          <div class="enterprise-filter-row">
+            <label>
+              Search records
+              <input
+                type="text"
+                aria-label="Search records"
+                [value]="toolbarSearch()"
+                (input)="setToolbarSearch($any($event.target).value)"
+              />
+            </label>
+            <label>
+              Record state
+              <select
+                aria-label="Record state"
+                [value]="toolbarState()"
+                (change)="setToolbarState($any($event.target).value)"
+              >
+                <option value="all">All</option>
+                <option value="Active">Active</option>
+                <option value="Open">Open</option>
+              </select>
+            </label>
+          </div>
+          <div class="enterprise-filter-row">
+            <label>
+              From date
+              <input type="date" aria-label="From date" />
+            </label>
+            <label>
+              Mobile number
+              <input type="tel" aria-label="Mobile number" />
+            </label>
+          </div>
+          <div class="enterprise-filter-actions">
+            <button type="button" (click)="resetToolbar()">Reset filters</button>
+            <output aria-label="Custom toolbar result count">{{ toolbarRows().length }}</output>
+          </div>
+        </div>
+      </ng-template>
+    </rv-table>
+    <output aria-label="Custom toolbar table query">{{
+      customToolbarTable.state.query().search
+    }}</output>
+
     <button type="button" (click)="dataset.set('second')">Change dataset</button>
     <button type="button" (click)="hideSharedServices()">Hide shared services</button>
     <button type="button" (click)="replaceSharedServices()">Replace shared services</button>
@@ -243,6 +327,36 @@ export class TableEnterprise {
       total: this.rows().length,
     });
   };
+  private readonly toolbarSource: readonly Item[] = [
+    { id: 101, name: 'Shared services', department: 'Operations', state: 'Active', budget: 10 },
+    { id: 102, name: 'Logistics', department: 'Operations', state: 'Active', budget: 20 },
+    { id: 103, name: 'Compliance', department: 'Governance', state: 'Open', budget: 30 },
+  ];
+  protected readonly toolbarSearch = signal('');
+  protected readonly toolbarState = signal('all');
+  protected readonly toolbarRows = computed(() => {
+    const search = this.toolbarSearch().trim().toLocaleLowerCase();
+    const state = this.toolbarState();
+    return this.toolbarSource.filter(
+      (row) =>
+        (!search || row.name.toLocaleLowerCase().includes(search)) &&
+        (state === 'all' || row.state === state),
+    );
+  });
+
+  protected setToolbarSearch(value: string): void {
+    this.toolbarSearch.set(value);
+  }
+
+  protected setToolbarState(value: string): void {
+    this.toolbarState.set(value);
+  }
+
+  protected resetToolbar(): void {
+    this.toolbarSearch.set('');
+    this.toolbarState.set('all');
+  }
+
   protected readonly pendingHidden = signal<ReadonlySet<TableId>>(new Set());
   protected replaceSharedServices(): void {
     this.rows.update((rows) =>

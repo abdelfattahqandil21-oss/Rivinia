@@ -18,7 +18,7 @@ Single native renderer, CSS-only variants; appearance does not change query beha
 
 Independent `density: 'compact'|'comfortable'|'spacious'` (comfortable default), `headerAppearance: 'plain'|'filled'|'brand'` (filled default), `striped`, `hoverable`, `showIndex`, `stickyHeader` (false defaults). Tokens control radius, padding and sizes instead of numerous inputs. Candidate spacing prototypes 8/12/16px block padding, not approved pixel contract; verify touch and text zoom. Color is not sole status cue. No appearance-specific controllers or separate components.
 
-Theme fallback chain component token → existing semantic token → standalone CSS fallback. Active Select CSS already reads `--rv-color-surface`, `--rv-color-text`, `--rv-color-border` and `--rv-color-focus`. Theme exposes these through its styling mappings along with motion duration tokens. Confirm Table’s specific fallback mapping during visual review; do not shadow inherited tokens on host. Candidate tokens `--rv-table-bg`, `--rv-table-border-color`, `--rv-table-radius`, `--rv-table-header-bg`, `--rv-table-header-color`, `--rv-table-row-hover-bg`, `--rv-table-row-selected-bg`, `--rv-table-row-striped-bg`, `--rv-table-cell-padding-block`, `--rv-table-cell-padding-inline`, `--rv-table-focus-color`, `--rv-table-row-error-bg`, `--rv-table-skeleton-bg`, `--rv-table-skeleton-highlight`, `--rv-table-motion-duration`. Use logical properties, no !important or ::ng-deep, support RTL, light/dark, high contrast, reduced motion, standalone styling and optional Theme. CSS classes rv-; library data attrs data-rv- (not unprefixed data-state).
+Theme fallback chain component token → existing semantic token → standalone CSS fallback. Active Select CSS already reads `--rv-color-surface`, `--rv-color-text`, `--rv-color-border` and `--rv-color-focus`. Theme exposes these through its styling mappings along with motion duration tokens. Confirm Table’s specific fallback mapping during visual review; do not shadow inherited tokens on host. Candidate tokens `--rv-table-bg`, `--rv-table-border-color`, `--rv-table-radius`, `--rv-table-header-bg`, `--rv-table-header-color`, `--rv-table-row-hover-bg`, `--rv-table-row-selected-bg`, `--rv-table-row-stripe-bg`, `--rv-table-cell-padding-block`, `--rv-table-cell-padding-inline`, `--rv-table-focus-color`, `--rv-table-row-error-bg`, `--rv-table-skeleton-bg`, `--rv-table-skeleton-highlight`, `--rv-table-motion-duration`. Use logical properties, no !important or ::ng-deep, support RTL, light/dark, high contrast, reduced motion, standalone styling and optional Theme. CSS classes rv-; library data attrs data-rv- (not unprefixed data-state).
 
 **Acceptance:** five appearances × light/dark × LTR/RTL, density, hover, selection, error, loading, CSS/SCSS/Tailwind/Bootstrap integration without dependencies; changing appearance preserves tracked DOM/focus.
 
@@ -38,9 +38,29 @@ Candidate implementation comparison: no-span fast path; dense page-local matrix 
 
 ## TABLE-RENDER-003: Template and loading presentation
 
-Candidate selectors: `rvCell`, `rvHeader`, `rvEditor`, `rvFilter` keyed by column ID; `rvRowActions`, `rvRowDetails`, `rvToolbar`, `rvFooter`, `rvSkeleton`, `rvEmpty`, `rvError` optional table slots. Begin with required cell/header/toolbar/empty/loading slots; admit additional slots with corresponding features. Use typed context guards with an input carrying the column type when value inference is required. A string ID alone does not carry that type. Verify actual Angular inference with positive and negative fixtures. No arbitrary DOM extraction to build model. Example `<ng-template rvCell="status" let-row>{{ row.status }}</ng-template>`: proposed implicit row plus named context/value; validate template type inference. Consumer may compose Select/Datepicker/Menu/Modal and owns their business behavior.
+`rvToolbar` is an admitted optional `ng-template[rvToolbar]` slot. It is
+context-free, appears before and outside the native `<table>`, and accepts one
+template containing any number of consumer-defined controls or layout rows.
+It replaces the built-in search toolbar when present. It has no filter model,
+default fields, debounce, submit/apply event, query binding or API behavior.
+The consumer owns its form state, validation, layout, debounce, requests,
+cancellation, response mapping, export actions and business rules; it updates
+the `rows` input when its result changes. No projected toolbar is required for
+simple use. Without one, `[searchable]="true"` retains the optional built-in
+search. The existing managed `load` query path is independent and optional.
 
-Initial/new page loading: render bounded skeleton rows with matching visible column geometry, default up to min(pageSize, 10) proposal, decorative and outside keyboard navigation. Preserve caption/header when possible. Same-query refreshing: existing rows with small indicator, no skeleton replacement. Empty dataset and no matching results distinct. Error with retry, preserve old rows only if same query and label stale/error; no mixed paginator. Loading accessible status, aria-busy, no announcements for each skeleton cell. Respect reduced motion, no mandatory animation. Row/cell pending independent from table loading.
+Other candidate selectors include `rvCell`, `rvHeader`, `rvEditor`, `rvFilter`
+keyed by column ID; `rvRowActions`, `rvRowDetails`, `rvFooter`, `rvSkeleton`,
+`rvEmpty` and `rvError`. Use typed context guards with an input carrying the
+column type when value inference is required. A string ID alone does not carry
+that type. Verify actual Angular inference with positive and negative fixtures.
+No arbitrary DOM extraction to build model. Example
+`<ng-template rvCell="status" let-row>{{ row.status }}</ng-template>`:
+proposed implicit row plus named context/value; validate template type inference.
+Consumer may compose Select/Datepicker/Menu/Modal and owns their business
+behavior.
+
+Initial/new page loading: render bounded skeleton rows with matching visible column geometry, default page size capped at 100 (accepted unpaged count or five when unknown), decorative and outside keyboard navigation. Preserve caption/header when possible. Same-query refreshing: existing rows by default, optional skeleton replacement via refreshAppearance. Empty dataset and no matching results distinct. Error with retry, preserve old rows only if same query and label stale/error; no mixed paginator. Loading accessible status, aria-busy, no announcements for each skeleton cell. Respect reduced motion, no mandatory animation. Row/cell pending independent from table loading.
 
 **Acceptance:** geometry/layout shift, refresh retains focus, new page doesn't show old page as new, errors and retry, localized status/labels, keyboard ignores skeleton.
 
@@ -170,3 +190,25 @@ and evaluates advanced body layout only when that branch renders.
 Span resolution indexes configured columns and allocates coordinates only
 for callback spans. The supported virtual scope remains fixed-height,
 flat and read-only. See the hardening verification for browser evidence.
+
+
+## Optional appearance and page motion
+
+Structural native layout is independent of public `theme.css`. Default visual
+styles use `@layer rivinia-table`, native scope boundaries and the existing
+`--rv-*` fallback chain. The consumer declares layer precedence; no runtime
+style detection. Motion attaches to accepted page identity, is body-only,
+direction-aware, and has a reduced-motion opt-out. Loading placeholders honor
+visible/control columns, density line boxes and a capped page-size count.
+
+Real-consumer visual hardening: search reserves the icon lane with logical
+geometry and CSS tokens, independently of the appearance padding. Page motion
+uses opacity plus directional clipping, not translation; genuine horizontal
+overflow remains scrollable. Sticky, pinned and virtual bodies fade only.
+For flat paged tables (or opted-in unpaged refresh), a browser render read
+samples at most eight accepted row heights and first-row column proportions;
+only numeric geometry is retained per layout. Initial, grouped, merged and
+virtual skeletons use native layout/density fallbacks. No DOM measurement
+runs on the server. Distinct row, stripe and hover tokens remain optional;
+placeholder rows inherit row/stripe appearance but are not interactive.
+Selection has priority over hover and stripe. No new runtime theme dependency.

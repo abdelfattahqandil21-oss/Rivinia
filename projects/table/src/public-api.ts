@@ -14,6 +14,7 @@ export type {
   TableFilter,
   TableFilterValue,
   TablePagination,
+  TableExternalPage,
   TableQuery,
   TableQueryContext,
   TableQueryHandler,

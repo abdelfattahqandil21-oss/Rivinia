@@ -37,6 +37,282 @@ The template descriptor must be the one included in the columns array.
 When a replacement fails identity validation, the previous accepted data
 remains visible with an error message.
 
+## Usage levels and styling migration
+
+### Level 1 — Native UI, consumer-owned records
+
+Import the optional appearance once in global `styles.css` (or `styles.scss`).
+The native table and its interactions work without the stylesheet; default
+appearance, visual placeholders and page motion require it.
+
+```css
+@import '@rivinia/table/theme.css';
+```
+
+```ts
+import { signal } from '@angular/core';
+import { tableColumn } from '@rivinia/table';
+import { RiviniaTableComponent } from '@rivinia/table/ui';
+
+interface Order { id: number; customer: string; total: number }
+const column = tableColumn<Order>();
+const columns = [
+  column.accessor('customer', { header: 'Customer', sortable: true }),
+  column.accessor('total', { header: 'Total', sortable: true, align: 'end' }),
+];
+const rows = signal<readonly Order[]>([]);
+const loading = signal(false);
+```
+
+Expose the values on your standalone component and import
+`RiviniaTableComponent` there.
+
+```html
+<rv-table [rows]="rows()" [columns]="columns" rowKey="id" [loading]="loading()" />
+```
+
+Your service fetches the data. Replace the rows signal on success. Neither
+`loading` nor the toolbar starts a request. Set `dataError` for failures and
+handle `retry` if you expose retry behavior. Save changes via `cellEdit` or
+`rowEdit`, then update the authoritative rows by ID. No managed cache,
+query context, or imperative refresh is required.
+
+### Level 2 — Local interactions
+
+```html
+<rv-table [rows]="rows()" [columns]="columns" rowKey="id"
+  [searchable]="true" [pagination]="true" [pageSize]="20" />
+```
+
+Supply the complete collection. Local search and sortable column descriptors
+work before page slicing. `rvToolbar` can replace the search UI with any
+consumer-owned Angular template/component. Business filters remain external;
+they can replace rows without changing the table query. Local query features
+are optional and do not imply HTTP. Use `datasetKey` when changing to a logically
+new dataset and selection/edit state should be reset.
+
+### Level 3 — Controlled external page (recommended for server pagination)
+
+```ts
+import { signal } from '@angular/core';
+import type { TableExternalPage, TablePagination, TableSort } from '@rivinia/table';
+
+// Inside the component, with Order defined as above:
+readonly result = signal<{ rows: readonly Order[]; page: TableExternalPage }>({
+  rows: [], page: { pageIndex: 0, pageSize: 20, total: 0 },
+});
+readonly loading = signal(false);
+readonly error = signal<unknown>(undefined);
+
+// Methods called from the template. The consumer's request pipeline is responsible
+// for cancellation/latest-result checks, filters, and persistence.
+loadPage(page: TablePagination): void {
+  this.requestPage(page, this.result().page.sorting ?? []);
+}
+changeSort(sorting: readonly TableSort[]): void {
+  this.requestPage({ pageIndex: 0, pageSize: this.result().page.pageSize }, sorting);
+}
+acceptPage(rows: readonly Order[], page: TableExternalPage): void {
+  this.result.set({ rows, page });
+  this.loading.set(false);
+}
+```
+
+`requestPage` above is an application method (not a library API). Implement it
+using your own HttpClient / RxJS pipeline, e.g. `switchMap` with error handling
+and teardown. Accept only the current response. On an error, keep or replace
+your result deliberately and set the error/loading signals.
+
+```html
+<rv-table [rows]="result().rows" [externalPage]="result().page"
+  [columns]="columns" rowKey="id" [loading]="loading()" [dataError]="error()"
+  (pageChange)="loadPage($event)" (sortChange)="changeSort($event)" />
+```
+
+External metadata is the **accepted** page, not the in-flight request.
+Publish rows and metadata atomically. `pageIndex` is zero-based; `pageSize`
+is positive; `total` is the nonnegative total record count. The accepted page
+index must be valid for the total (0 for empty datasets); no more than one
+page of rows may be supplied. Clamp or reload after deletions in the consumer.
+Sort order is reported through `sorting` and is never applied again locally.
+The page controls are enabled by `externalPage` itself; do not add `[load]`.
+Built-in search is suppressed in this mode; use your own toolbar if needed.
+One navigation action emits one `pageChange`; it does not optimistically
+advance the displayed page. Sort emits only `sortChange`; decide the desired
+page in the consumer. A page-size request resets page index to zero.
+`setQuery()` and `refresh()` return false in this mode. External mode is intended
+as a stable configuration per table instance; recreate the instance if switching
+between managed and external data ownership. It does not add an HTTP dependency.
+
+### Level 4 — Advanced managed query (existing opt-in API)
+
+The existing `load`/`TableQueryHandler`, `initialPage`, query callbacks and
+bounded cache are available for applications that deliberately delegate the
+request lifecycle to Table. Only this level uses the managed `context.commit`,
+`context.fail`, `context.onCleanup`, cache invalidation and managed refresh
+protocol described below. Do not combine it with `externalPage`.
+
+### Level 5 — Headless, no UI or CSS import
+
+```ts
+import { DestroyRef, inject, signal } from '@angular/core';
+import { tableColumn } from '@rivinia/table';
+import { createTable } from '@rivinia/table/headless';
+
+interface Row { id: number; name: string }
+// Inside an Angular owner:
+readonly rows = signal<readonly Row[]>([]);
+readonly columns = signal([tableColumn<Row>().accessor('name', {
+  header: 'Name', sortable: true,
+})]);
+readonly rowKey = signal<'id'>('id');
+readonly state = createTable({ rows: this.rows, columns: this.columns, rowKey: this.rowKey });
+
+constructor() {
+  inject(DestroyRef).onDestroy(() => this.state.dispose());
+}
+```
+
+Render `state.view().rows`, `state.view().columns`, or `state.snapshot()` in
+any UI. The headless owner controls teardown; `createTable()` also accepts
+optional signal-based query settings and `externalPage` metadata. External
+mode exposes the accepted page without a second sort/filter/page pass.
+`exportTableCsv`, `flattenTableTree` and `aggregateTableRows` are standalone
+headless utilities; they do not require `RiviniaTableComponent`.
+
+### Theme cascade: CSS only
+
+Use a single global stylesheet and declare the application's layer order
+**before** imports. For example (Tailwind v4, Bootstrap optional):
+
+```css
+@layer bootstrap, theme, base, rivinia-theme, rivinia-adapter,
+  rivinia-consumer-tokens, rivinia-table-structure, rivinia-table, components, utilities, app;
+@import 'bootstrap/dist/css/bootstrap.css' layer(bootstrap);
+@import 'tailwindcss';
+@import '@rivinia/theme/theme.css';
+@import '@rivinia/theme/bootstrap-mapping.css';
+@import '@rivinia/table/theme.css';
+
+@layer app {
+  rv-table.orders {
+    --rv-table-header-bg: var(--rv-color-primary, #004578);
+    --rv-table-page-motion-duration: 200ms;
+    --rv-table-radius: 8px;
+  }
+  rv-table.orders .rv-table-page-button { border-radius: 50%; }
+}
+```
+
+Omit packages that are not installed. The Bootstrap adapter is activated by
+`data-rv-adapter="bootstrap"` and `data-bs-theme="light"` or `"dark"` on an
+appropriate theme scope; use the existing Theme adapters rather than detecting
+frameworks in TypeScript. Consumer token mappings can also be declared directly.
+The existing Rivinia theme layers retain their names. Later declared layers win
+for ordinary declarations on the same element; unlayered ordinary CSS wins
+against layered ordinary CSS. `!important` has different cascade rules and
+reverses layer order; Rivinia Table does not use it. Custom properties set on
+nearer elements can override inherited values independently of layer order.
+
+The appearance uses native `@scope (rv-table) to (rv-table)` and the internal
+`data-rv-table-part` marker to prevent styling nested tables and projected
+controls. Use browsers that support CSS scope (the three-browser gate verifies
+this on the workspace Playwright versions). Application overrides can use the
+public classes below. Core native layout, sticky/pinned positioning, minimum
+control dimensions, alignment and virtual geometry remain in encapsulated
+component CSS. Overriding those invariants directly can break behavior; use
+inputs and geometry tokens where provided. Sticky/pinned background fallbacks
+remain in `rivinia-table-structure` for legibility without the default theme. No runtime CSS
+loader or framework dependency is introduced. Default styling must be imported
+explicitly after upgrading from the previous alpha candidate.
+
+### Motion and loading contract
+
+- `pageAnimation` defaults to true; `[pageAnimation]="false"` disables page motion.
+- The initial accepted page is static. Next/Previous/numbered page navigation
+  animates the body only, after acceptance; the toolbar, caption, headers and
+  pagination remain stable. RTL reverses the directional reveal. The body is never translated, so page
+  motion does not create horizontal scroll overflow. Sticky/pinned bodies fade only. No timer delays data or forces fake loading.
+- Local pagination never shows a skeleton solely for navigation. Remote/controlled
+  in-flight loading retains accepted rows by default. Use
+  `refreshAppearance="skeleton"` to replace the body during refresh; the configured
+  `loadingAppearance`/`loadingTemplate` still determines its presentation.
+- Initial loading defaults to skeletons; one per visible column and control
+  column. Placeholder rows follow the page size up to 100, or the accepted unpaged
+  row count (5 if unknown), or `skeletonRowCount` (clamped 1–100). First load uses
+  the native column layout and density; after accepted flat paged rows (or opted-in
+  unpaged skeleton refresh), Table samples at most eight row heights and first-row
+  column width proportions. Subsequent placeholders reuse that numeric geometry
+  for the same layout. It is an estimate, not a guarantee for arbitrary custom
+  templates, wrapping after resize, grouping, merged cells or virtualization.
+  Custom templates and CSS tokens remain available. Skeleton rows inherit normal
+  row and stripe colors but do not respond to hover. Selected rows override hover
+  and stripes. The old `--rv-table-row-highlight` remains a shared fallback.
+- Reduced-motion preferences disable CSS page motion, pulse and spinner motion.
+  No rows are recreated merely to animate; regular keyed rendering, editing and
+  focus rules still apply.
+
+**Public classes:** `.rv-table-toolbar`, `.rv-table-search-toolbar`,
+`.rv-table-search`, `.rv-table-search-icon`, `.rv-table-pagination`,
+`.rv-table-pagination-summary`, `.rv-table-pagination-controls`,
+`.rv-table-page-size`, `.rv-table-page-navigation`, `.rv-table-page-button`,
+`.rv-table-page-ellipsis`, `.rv-table-sort`, `.rv-table-editor`,
+`.rv-table-loading-skeleton`, `.rv-table-spinner`.
+
+The following component tokens use existing global-theme fallbacks where
+applicable. See the distributed `theme.css` and structural CSS for exact values.
+
+- `--rv-table-accent`
+- `--rv-table-bg`
+- `--rv-table-border-color`
+- `--rv-table-cell-align`
+- `--rv-table-cell-padding-block`
+- `--rv-table-cell-padding-inline`
+- `--rv-table-color`
+- `--rv-table-control-bg`
+- `--rv-table-control-border`
+- `--rv-table-control-color`
+- `--rv-table-control-height`
+- `--rv-table-control-hover-bg`
+- `--rv-table-control-radius`
+- `--rv-table-density-padding`
+- `--rv-table-error-color`
+- `--rv-table-filled-bg`
+- `--rv-table-focus-color`
+- `--rv-table-font-family`
+- `--rv-table-font-size`
+- `--rv-table-group-bg`
+- `--rv-table-header-align`
+- `--rv-table-header-bg`
+- `--rv-table-header-color`
+- `--rv-table-line-height`
+- `--rv-table-motion-duration`
+- `--rv-table-muted`
+- `--rv-table-page-active-bg`
+- `--rv-table-page-active-border`
+- `--rv-table-page-active-color`
+- `--rv-table-page-motion-distance`
+- `--rv-table-page-motion-duration`
+- `--rv-table-page-motion-easing`
+- `--rv-table-pending-opacity`
+- `--rv-table-radius`
+- `--rv-table-row-height`
+- `--rv-table-row-bg`
+- `--rv-table-row-stripe-bg`
+- `--rv-table-row-hover-bg`
+- `--rv-table-row-highlight` (legacy shared fallback)
+- `--rv-table-search-icon-inset`
+- `--rv-table-search-icon-size`
+- `--rv-table-search-icon-gap`
+- `--rv-table-selected-bg`
+- `--rv-table-selected-color`
+- `--rv-table-skeleton-bg`
+- `--rv-table-skeleton-duration`
+- `--rv-table-skeleton-height` (bar height)
+- `--rv-table-skeleton-row-height` (optional geometry override)
+- `--rv-table-skeleton-width` (bar width)
+- `--rv-table-skeleton-radius`
+
 ## Local processing
 
 Set `sortable: true` or `filterable: true` on participating columns.
@@ -53,6 +329,64 @@ table.setQuery({
   pagination: { pageIndex: 0, pageSize: 20 },
 });
 ```
+
+## Consumer-owned toolbar
+
+Import `RiviniaTableToolbarDirective` from `@rivinia/table/ui` and place one
+`ng-template[rvToolbar]` inside `rv-table` when the page needs business-specific
+filters or actions.
+
+```ts
+import {
+  RiviniaTableComponent,
+  RiviniaTableToolbarDirective,
+} from '@rivinia/table/ui';
+```
+
+```html
+<rv-table
+  [rows]="rows()"
+  [columns]="columns"
+  rowKey="id"
+  caption="Missions"
+  [loading]="loading()"
+  [dataError]="error()"
+>
+  <ng-template rvToolbar>
+    <div class="mission-filters">
+      <div class="filter-row">
+        <label>From date <input type="date" /></label>
+        <label>To date <input type="date" /></label>
+      </div>
+      <div class="filter-row">
+        <label>Inspector <select><option>All</option></select></label>
+        <label>Mobile number <input type="tel" /></label>
+        <label>Governorate <select><option>All</option></select></label>
+      </div>
+    </div>
+  </ng-template>
+</rv-table>
+```
+
+The slot is context-free and is rendered above, not inside, the native table.
+It may contain any Angular controls and as many layout rows as the consumer
+needs. Its presence replaces the built-in search toolbar, even if
+`[searchable]="true"` is also set. Without the slot, `[searchable]="true"`
+continues to provide the optional simple table search.
+
+Rivinia does not interpret toolbar fields, provide filter schemas, choose
+debounce intervals, issue requests, map API responses, or decide when filters
+are applied. The consumer owns control state, validation, layout, debounce,
+request cancellation, export actions and business rules. After an API response,
+replace the consumer-owned `rows`; pass `loading` and `dataError` only when the
+table should present those states. The toolbar does not mutate `TableQuery`,
+call `load`, or emit a filter event. The existing `load` integration remains a
+separate optional managed-query path; do not use it as a second owner for the
+same request flow.
+
+Only one `rvToolbar` template is allowed. Put multiple rows and controls inside
+that single template. Give every interactive control an accessible label and
+style its layout in the consumer application.
 
 ## Delegated processing and caching
 
@@ -168,7 +502,7 @@ widths and is enabled only for flat, unmerged headers and bodies.
 `appearance` supports outline, filled, underline, plain and grid.
 `density` supports compact, comfortable and spacious. Striping, hover
 highlighting, header style and sticky headers are independent options.
-Theme tokens are optional. Use normal `dir` on the host or an ancestor.
+Theme tokens are optional. Import `@rivinia/table/theme.css` for the default appearance. Use normal `dir` on the host or an ancestor.
 
 ## Alignment and table perimeter
 

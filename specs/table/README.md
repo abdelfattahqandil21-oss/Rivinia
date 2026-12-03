@@ -8,7 +8,11 @@ Target: 2.0.0-alpha.2
 
 ## Purpose and responsibility
 
-Own generic structured data presentation, columns, sorting, filtering, selection, pagination, merged cells and editing.
+Own generic structured data presentation, columns, table interactions, selection,
+pagination, merged cells and editing. Consumers own business-specific filter
+controls, filter semantics, API requests, debounce, export actions and
+application workflows. Optional local query behavior remains a table feature;
+a custom toolbar does not participate in that query pipeline.
 
 ## Core integration
 
@@ -152,6 +156,24 @@ The verification plan maps them back to the baseline.
 
 **Acceptance:** Sort, page and replace rows while keyboard focus is inside the table.
 
+### TABLE-UI-006: Consumer-owned toolbar
+
+**Requirement:** Table MUST expose one optional, context-free Angular toolbar
+template outside the native table. The consumer MUST own its controls, state,
+validation, filter semantics, debounce, API requests, response mapping and
+actions. The toolbar MUST NOT implicitly read or mutate `TableQuery`, invoke
+`load`, or emit a library-defined filter event. When present, it replaces the
+built-in search toolbar. When absent, the optional built-in search remains
+available.
+
+**Acceptance:** A strict AOT and browser fixture renders multiple consumer
+controlled rows containing text, date, select and action controls. Consumer
+interactions update consumer-owned rows; Table query state is not changed by
+the slot. The custom toolbar is outside the native table, suppresses the
+built-in search, preserves keyboard/accessibility behavior and hydrates
+without DOM mismatch. A table without the slot still renders built-in search
+when `searchable` is enabled.
+
 ### TABLE-PERF-001: Large data
 
 **Requirement:** Performance features MUST preserve row and cell semantics.
@@ -177,7 +199,7 @@ lifecycle semantics, and entry points before implementation.
 
 Prepare acceptance tests during Build.
 
-No runtime acceptance tests have been executed.
+Runtime acceptance evidence and outstanding gates are recorded in verification.md.
 
 ## TABLE-FINAL checkpoint
 
@@ -185,3 +207,36 @@ See the [implemented contracts](architecture-api.md#final-implementation-checkpo
 [lifecycle rules](data-lifecycle.md#final-implementation-checkpoint), and
 [rendering compatibility matrix](rendering-design.md#final-implementation-checkpoint).
 The verification report records the remaining readiness gates.
+
+
+## TABLE-DX-001: Consumer-owned data
+
+The default path MUST accept rows and typed columns without managed loading.
+`externalPage` enables already-paged rows and `pageChange`/`sortChange` intent
+events. The consumer owns acquisition, cancellation, persistence, sorting and
+filtering. No local re-slicing/re-sorting of external results. `load` and query
+context remain opt-in. Headless and UI share identity validation.
+
+Acceptance: source and packed external-page tests verify identity, accepted
+page metadata, and no local reprocessing of external records.
+
+## TABLE-THEME-001: Optional appearance
+
+Publish `@rivinia/table/theme.css` as a package asset and export with CSS side
+effects. Keep native structural invariants in the UI component. Scope default
+appearance to owned parts, honor existing Rivinia global token fallbacks and
+consumer cascade layers; no runtime discovery, !important or ::ng-deep.
+
+Acceptance: packed CSS export and browser cascade tests verify default,
+consumer overrides, and functional rendering without the theme.
+
+## TABLE-MOTION-001: Accepted-page motion and placeholders
+
+Animate only accepted page transitions; no delay, fake loading, layout
+recreation, or motion under reduced-motion preferences. Retain accepted rows
+while refreshing unless opted out. Placeholder count follows the page size
+within the 100-row cap; visible columns and control columns determine width.
+
+Acceptance: packed browser tests across Chromium, Firefox, WebKit, source and
+packed unit tests, no-theme CSR, actual theme/Bootstrap mapping, deterministic
+SSR and strict AOT. Keep the known upstream hydration retention exception open.

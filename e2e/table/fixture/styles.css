@@ -1,0 +1,2 @@
+@layer rivinia-theme, rivinia-adapter, rivinia-consumer-tokens, rivinia-table-structure, rivinia-table, app;
+@import '@rivinia/table/theme.css';

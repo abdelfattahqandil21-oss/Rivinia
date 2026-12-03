@@ -268,6 +268,18 @@ supply a typed `parseEdit`. For default editing the component emits a
 change request, and the consumer narrows the heterogeneous output by
 column or value type before persisting it.
 
+### Consumer-owned toolbar
+
+The UI exports `RiviniaTableToolbarDirective` (`ng-template[rvToolbar]`) as a
+context-free presentation slot. It is not a Table input and exposes no Table
+state or commands. At most one slot is accepted. If supplied, it replaces the
+built-in search markup; its template may contain multiple rows and arbitrary
+consumer Angular controls. It does not dispatch query changes or requests.
+Consumers that own business filters call their own services and replace
+`rows`, while `loading` and `dataError` are presentation inputs. The optional
+`load`/query pipeline remains a separate integration mode and is not invoked
+by the toolbar slot.
+
 ### UI API inventory
 
 - Sources and query: `rows`, `columns`, `rowKey`, `searchable`,
@@ -276,9 +288,22 @@ column or value type before persisting it.
 - Presentation and layout: `caption`, `tableId`, `showIndex`,
   `appearance`, `density`, `headerAppearance`, `striped`, `hoverable`,
   `stickyHeader`, `columnState`, `groupBy`, `footer`, `rowDetails`,
-  `virtualization`, and the descriptor-bound `rvTableCell`.
+  `virtualization`, the descriptor-bound `rvTableCell`, and the
+  context-free consumer-owned `rvToolbar` template slot.
 - Interaction: `selectionMode`, `showPageSelection`, `selectionChange`,
   `rowState`, `pendingHidden`, `rowActions`, `rowEditing`, `cellEdit`,
   and `rowEdit`.
 - Commands: `setQuery`, `refresh`, `invalidateCache`, `clearSelection`,
   and `setColumnState`. The column model also emits `columnStateChange`.
+
+
+## Consumer-first API checkpoint
+
+`externalPage: TableExternalPage | undefined` (root type) contains zero-based
+pageIndex, pageSize, total and optional accepted sorting. It is incompatible
+with managed `load`. `pageChange: TablePagination` and `sortChange: readonly
+TableSort[]` express intent; only the consumer publishes accepted rows and
+metadata. Headless accepts `externalPage` as an optional signal in
+`TableQueryOptions`. Local processing remains opt-in and managed callbacks
+retain the existing contract. `pageAnimation`, `refreshAppearance` and
+`skeletonRowCount` control presentation; no business events from `rvToolbar`.

@@ -10,6 +10,11 @@ test('hydrates grouped and merged cells, preserves ID selection, and commits a n
     const server = await serverContext.newPage();
     await server.goto(baseURL ?? '/');
     const report = server.getByRole('table', { name: 'Enterprise report' });
+    const customToolbar = server.getByRole('group', { name: 'Custom toolbar filters' });
+    await expect(customToolbar).toBeVisible();
+    await expect(
+      server.getByRole('table', { name: 'Custom toolbar records' }).getByRole('rowheader'),
+    ).toHaveText(['Shared services', 'Logistics', 'Compliance']);
     await expect(report.locator('thead tr')).toHaveCount(3);
     await expect(report.getByRole('columnheader', { name: 'Organization' })).toHaveAttribute(
       'scope',
@@ -143,6 +148,56 @@ test('cancels stale cell and row drafts when the same identity receives a new re
   await replace.click();
   await expect(rowEditor).toHaveCount(0);
   await expect(row).toContainText('212');
+});
+
+test('renders a consumer-owned multi-row toolbar without coupling it to Table search', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const enterprise = page.locator('table-enterprise');
+  const table = enterprise.getByRole('table', { name: 'Custom toolbar records', exact: true });
+  const owner = table.locator('xpath=ancestor::rv-table[1]');
+  const filters = owner.getByRole('group', { name: 'Custom toolbar filters' });
+
+  await expect(filters).toBeVisible();
+  await expect(owner.locator('.rv-table-toolbar')).toHaveCount(1);
+  await expect(filters.locator('.enterprise-filter-row, .enterprise-filter-actions')).toHaveCount(
+    3,
+  );
+  await expect(owner.locator('.rv-table-search')).toHaveCount(0);
+  await expect(owner.locator('table .rv-table-toolbar')).toHaveCount(0);
+  await expect(filters.getByRole('textbox', { name: 'Search records' })).toBeVisible();
+  await expect(filters.getByRole('combobox', { name: 'Record state' })).toBeVisible();
+  await expect(filters.getByLabel('From date')).toBeVisible();
+  await expect(filters.getByLabel('Mobile number')).toBeVisible();
+  await expect(filters.getByLabel('Custom toolbar result count')).toHaveText('3');
+  await expect(enterprise.getByLabel('Custom toolbar table query')).toHaveText('');
+  await expect(table.getByRole('rowheader')).toHaveText([
+    'Shared services',
+    'Logistics',
+    'Compliance',
+  ]);
+
+  await filters.getByRole('textbox', { name: 'Search records' }).fill('compliance');
+  await expect(table.getByRole('rowheader')).toHaveText(['Compliance']);
+  await expect(filters.getByLabel('Custom toolbar result count')).toHaveText('1');
+  await expect(enterprise.getByLabel('Custom toolbar table query')).toHaveText('');
+
+  await filters.getByRole('combobox', { name: 'Record state' }).selectOption('Active');
+  await expect(table.getByRole('rowheader')).toHaveCount(0);
+  await filters.getByRole('button', { name: 'Reset filters' }).click();
+  await expect(table.getByRole('rowheader')).toHaveText([
+    'Shared services',
+    'Logistics',
+    'Compliance',
+  ]);
+
+  const defaultSearchTable = enterprise.getByRole('table', {
+    name: 'Enterprise report',
+    exact: true,
+  });
+  const defaultSearchOwner = defaultSearchTable.locator('xpath=ancestor::rv-table[1]');
+  await expect(defaultSearchOwner.locator('.rv-table-search')).toHaveCount(1);
 });
 
 test('does not resurrect a cell draft after pagination or optimistic hiding', async ({ page }) => {

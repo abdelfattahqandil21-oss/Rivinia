@@ -42,3 +42,9 @@ export class RiviniaTableHeaderDirective {
     );
   }
 }
+
+/** Context-free slot for consumer-owned filters, search controls and actions. */
+@Directive({ selector: 'ng-template[rvToolbar]' })
+export class RiviniaTableToolbarDirective {
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}

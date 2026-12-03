@@ -6,6 +6,7 @@ import type {
   TableColumnDefaults,
   TableColumn,
   TableId,
+  TableExternalPage,
   TableQuery,
   TableQueryHandler,
   TableResult,
@@ -17,6 +18,7 @@ import { createRemoteQuery } from './remote-query';
 import type { TableCacheOptions } from './table-cache';
 import { isNonblank, resolveTableRowId } from './table-identity';
 
+/** Reactive, consumer-owned records, column definitions and stable row identity. */
 export interface TableSource<TRow> {
   readonly rows: Signal<readonly TRow[]>;
   readonly columns: Signal<readonly TableColumnDefinition<NoInfer<TRow>>[]>;
@@ -102,6 +104,8 @@ function validatePagination(page: TableQuery['pagination']): void {
 }
 
 export interface TableQueryOptions<TRow> {
+  /** A consumer-owned page bypasses local query stages and managed loading. */
+  readonly externalPage?: Signal<TableExternalPage | undefined>;
   readonly columnDefaults?: Signal<TableColumnDefaults<TRow> | undefined>;
   readonly searchable?: Signal<TableBehavior<TRow>>;
   readonly pagination?: Signal<TableBehavior<TRow>>;
@@ -113,6 +117,9 @@ export interface TableQueryOptions<TRow> {
   readonly datasetKey?: Signal<TableId | undefined>;
 }
 
+/** Creates signal-derived table state without rendering or HTTP dependencies.
+ * Call dispose when the owner is destroyed. Managed loading is optional.
+ */
 export function createTable<TRow>(
   source: TableSource<TRow>,
   options: TableQueryOptions<NoInfer<TRow>> = {},
@@ -239,10 +246,32 @@ export function createTable<TRow>(
     options.locale?.(),
   ];
   const remote = createRemoteQuery(prepare, remoteOwner, () => options.cache?.() ?? true);
-  const mode = computed(() => !!options.load?.() || delegated());
-  const query = computed(() =>
-    mode() && remote.owned() ? (remote.state().query ?? localQuery()) : localQuery(),
-  );
+  const external = computed(() => {
+    const page = options.externalPage?.();
+    if (!page) return undefined;
+    if (options.load?.()) throw new Error('externalPage cannot be combined with load.');
+    validatePagination(page);
+    if (
+      !Number.isSafeInteger(page.total) ||
+      page.total < 0 ||
+      page.pageIndex > Math.max(0, Math.ceil(page.total / page.pageSize) - 1)
+    ) {
+      throw new Error('Invalid external Table page metadata.');
+    }
+    return page;
+  });
+  const mode = computed(() => !external() && (!!options.load?.() || delegated()));
+  const query = computed<TableQuery>(() => {
+    const page = external();
+    if (page)
+      return {
+        pagination: { pageIndex: page.pageIndex, pageSize: page.pageSize },
+        search: '',
+        filters: null,
+        sorting: page.sorting ?? [],
+      };
+    return mode() && remote.owned() ? (remote.state().query ?? localQuery()) : localQuery();
+  });
   const seedSource = computed(() => ({
     initial: options.initialPage?.(),
     owner: remoteOwner(),
@@ -272,6 +301,24 @@ export function createTable<TRow>(
   });
   const loadError = computed(() => (mode() && remote.owned() ? remote.state().error : undefined));
   const data = computed(() => {
+    const externalPage = external();
+    if (externalPage) {
+      const rows = snapshot().rows;
+      const start = externalPage.pageIndex * externalPage.pageSize;
+      if (
+        rows.length > externalPage.pageSize ||
+        (rows.length && start + rows.length > externalPage.total)
+      ) {
+        throw new Error('External Table rows do not match page metadata.');
+      }
+      return {
+        rows,
+        start,
+        pageIndex: externalPage.pageIndex,
+        total: externalPage.total,
+        hasNext: undefined,
+      };
+    }
     if (!mode()) return { ...local.view(), hasNext: undefined };
     const state = remote.owned() ? remote.state() : undefined;
     const page = query().pagination;
@@ -299,8 +346,9 @@ export function createTable<TRow>(
   });
   const view = computed(() => ({ ...data(), columns: visibleColumns() }));
 
+  /** Local or managed query update; external pages are controlled by their owner. */
   function setQuery(patch: Partial<TableQuery>): boolean {
-    if (disposed) return false;
+    if (disposed || external()) return false;
     const previous = query();
     snapshot();
     const conditions: TableBehavior<TRow>[] = [];
@@ -361,8 +409,9 @@ export function createTable<TRow>(
     return true;
   }
 
+  /** Re-run a managed request. Returns false for consumer-owned or local rows. */
   function refresh(): boolean {
-    if (disposed) return false;
+    if (disposed || external()) return false;
     const load = options.load?.() ?? currentHandler;
     if (!load) return false;
     const current = query();

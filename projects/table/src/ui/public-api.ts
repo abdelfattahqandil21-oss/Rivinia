@@ -16,6 +16,7 @@ export { RiviniaTableColumnDirective } from './table-column.directive';
 export {
   RiviniaTableNamedCellDirective,
   RiviniaTableHeaderDirective,
+  RiviniaTableToolbarDirective,
 } from './table-templates.directive';
 export type { TableHeaderContext } from './table-templates.directive';
 export type {

@@ -7,12 +7,22 @@ export default defineConfig({
     { name: 'chromium', use: { browserName: 'chromium' } },
     {
       name: 'firefox',
-      testMatch: ['table.spec.ts', 'enterprise.spec.ts', 'layout-prototype.spec.ts'],
+      testMatch: [
+        'table.spec.ts',
+        'enterprise.spec.ts',
+        'layout-prototype.spec.ts',
+        'controlled.spec.ts',
+      ],
       use: { browserName: 'firefox' },
     },
     {
       name: 'webkit',
-      testMatch: ['table.spec.ts', 'enterprise.spec.ts', 'layout-prototype.spec.ts'],
+      testMatch: [
+        'table.spec.ts',
+        'enterprise.spec.ts',
+        'layout-prototype.spec.ts',
+        'controlled.spec.ts',
+      ],
       use: { browserName: 'webkit' },
     },
   ],

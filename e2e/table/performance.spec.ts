@@ -102,6 +102,10 @@ for (const [name, path, hydrate] of [
 ] as const) {
   test(name + ' after 100 create/destroy cycles', async ({ page, context }) => {
     test.setTimeout(120_000);
+    test.skip(
+      hydrate,
+      'Parked by project decision: known upstream Angular hydration-retention behavior; keep this regression probe for re-evaluation after the Angular fix.',
+    );
     const response = await page.goto(path);
     if (!response) throw new Error('Missing fixture response');
     expect((await response.text()).includes('ngh=')).toBe(hydrate);

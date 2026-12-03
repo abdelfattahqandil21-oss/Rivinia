@@ -96,6 +96,7 @@ Representative datasets 100, 1k, 10k, 100k local rows; 10/25/50/100 columns wher
 | TABLE-RENDER-005 | property tests for coverage/overlap, valid sections, geometry, page and pin constraints |
 | TABLE-A11Y-001 | keyboard, axe supplemental, screen reader manual, complex headers, focus across paging |
 | TABLE-SSR-001 | concurrent SSR requests, import, deterministic markup and IDs, hydration, transferred initial data |
+| TABLE-UI-006 | Strict AOT and packed SSR/browser fixture for one multi-row `rvToolbar`; custom controls update consumer-owned rows, do not mutate Table query, suppress built-in search, remain outside native table and pass keyboard/axe checks |
 | TABLE-PERF-002/003 | scaling/profile/bundle evidence above |
 
 Production packed consumer fixture, unit tests, Chromium/Firefox/WebKit E2E, SSR/hydration, integration Table inside Modal with Select/Datepicker/Forms/Menu/Toast templates (when those packages are available), multiple independent/lazy instances. Test fake clock for TTL and deferred requests; do not use wall-clock sleeps for race correctness. Record baseline commit, commands, output, browser versions, failures and exceptions. No test run against new Table exists yet; specs only.
@@ -199,6 +200,7 @@ behavior and helps classify historical cases before the affected build slice.
 | TABLE-UI-003 | Mobile viewport, zoom, logical alignment, no document overflow, theme and visual states. RENDER-001/002. |
 | TABLE-UI-004 | Nested wheel, touch and keyboard scrolling and sticky intersection in LTR and RTL. RENDER-002. |
 | TABLE-UI-005 | Preserve a surviving control through replacements, otherwise restore eligible focus; no focus steal or leaving/skeleton tab stops. RENDER-003/004, A11Y-001. |
+| TABLE-UI-006 | Packed AOT/SSR and browser proof for custom toolbar precedence, multiple consumer rows, accessible controls, consumer-owned row replacement and no Table query coupling. RENDER-003, A11Y-001, SSR-001. |
 | TABLE-PERF-001 | Stage, accessor, layout, DOM and retention measurements over scaling fixtures; lazy bundle and lifecycle evidence. PERF-002/003, LIFE-002, INT-PERF-001. |
 
 Historical cases reviewed by test name include the concrete column array
@@ -960,3 +962,63 @@ Remaining decisions:
 
 No Core or Select source changes were reported.
 No commit, push, merge or publication was performed.
+
+
+## Final candidate evidence gates (pending execution)
+
+| Contract | Prepared evidence |
+|---|---|
+| TABLE-DX-001 | `external-page.spec.ts`, `controlled.spec.ts`: external no reprocessing, one event, accepted coordinates and ordering |
+| TABLE-THEME-001 | Packed asset/export, real theme/Bootstrap mapping tokens, application layer override, bare CSR |
+| TABLE-MOTION-001 | Local/controlled navigation, RTL/reduced motion, placeholder count, no fake local loading |
+
+Run previous unit/AOT/SSR/browser regression suites as well. The Bootstrap
+fixture exercises the actual Rivinia mapping with representative Bootstrap
+variables, not a full installed Bootstrap app; Tailwind/Bootstrap coexistence
+is additionally a real-consumer verification item. Known Angular hydration
+retention remains deferred; do not interpret a skip as a fix. READY remains
+false until local/browser/consumer evidence is reviewed.
+
+
+Visual regression gate: search icon logical spacing in both directions; no extra
+horizontal overflow during accepted page motion; real wide content still scrolls;
+flat-row numeric skeleton geometry; distinct stripe and hover styles with
+non-interactive placeholders. Run the controlled browser suite on all three
+engines; real-consumer visual acceptance remains separate.
+
+## 2026-12-03 Visual hardening checkpoint
+
+Owner authorized closing the Table development batch and creating a local commit.
+The visual-hardening vendor is `@rivinia/table@2.0.0-alpha.2`.
+SHA-256: `fc7d606f39ce386ccac3b0f066808b3f97e33801070c9871d3522cc68950ef74`.
+
+- Source and packed unit suites: 57/57 each.
+- Targeted browser suite: 18/18 across Chromium, Firefox and WebKit.
+- Full browser suite: 70 passed, zero failed, one deferred.
+- Packed AOT, seven invalid binding rejections, deterministic prerender,
+  four concurrent isolated SSR requests, CSS export and headless isolation passed.
+- CSR teardown: 100 created, 100 destroyed, no retained nodes.
+- Real Consumer: vendor bytes matched and production build passed.
+  Initial bundle 683.23 kB; existing 500 kB warning and peer warnings remain.
+- Hydration retention is deferred, not fixed. The strict hydration gate
+  remains open. Manual assistive-technology and historical integration
+  coverage remain open. Full installed Bootstrap/Tailwind coexistence
+  has not been established by the representative token fixture.
+- Consumer visual approval is not equivalent to exhaustive accessibility
+  acceptance. Operations migration is optional and was not performed.
+
+### Isolated current render measurements
+
+One Chromium worker, existing verified packed fixture, no concurrent suite.
+These are current measurements, not a same-session comparison with V4 or
+Batch 01. No new threshold or performance waiver is inferred.
+
+| Rows | Warm samples | Median ms | p95 ms | Cleared heap delta B |
+| --- | ---: | ---: | ---: | ---: |
+| 100 | 15 | 18.20 | 26.70 | 1620780 |
+| 1000 | 15 | 140.60 | 217.10 | 1893872 |
+| 10000 | 3 | 1989.50 | 2042.70 | 1931480 |
+
+Disposition: development checkpoint; TEST_PREPARED, not READY_FOR_DEPLOY.
+Performance baseline comparison and remaining acceptance gates need review.
+No push, tag, merge or publication authorized by this checkpoint.

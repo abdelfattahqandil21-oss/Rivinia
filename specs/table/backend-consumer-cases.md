@@ -42,6 +42,57 @@ function commitPage<TRow>(
 
 `TableQueryContext` is supplied by `@rivinia/table`. The consumer maps its query to its own backend protocol and commits the already-paginated page. Do not send a paginated response as `kind: 'rows'`; that variant is for a complete result that still needs the Table's local slicing pipeline.
 
+## Consumer-owned business filters and toolbar
+
+For business-specific filters, the consumer can own the entire query flow and
+pass the returned rows to Table. This is the preferred shape when the page
+needs a particular combination of date range, inspector, phone number,
+governorate, status, or other domain fields.
+
+```html
+<rv-table
+  [rows]="rows()"
+  [columns]="columns"
+  rowKey="id"
+  caption="Missions"
+  [loading]="loading()"
+  [dataError]="error()"
+>
+  <ng-template rvToolbar>
+    <div class="mission-filters">
+      <div class="filter-row">
+        <label>From date <input type="date" /></label>
+        <label>To date <input type="date" /></label>
+      </div>
+      <div class="filter-row">
+        <label>Inspector <select><option>All</option></select></label>
+        <label>Mobile number <input type="tel" /></label>
+        <label>Governorate <select><option>All</option></select></label>
+      </div>
+      <div class="filter-actions">
+        <button type="button">Search</button>
+        <button type="button">Reset</button>
+        <button type="button">Export</button>
+      </div>
+    </div>
+  </ng-template>
+</rv-table>
+```
+
+The example controls are illustrative; the consumer binds them to its own
+form/signals and service. It may fetch on submit, debounce changes, send only
+the selected fields, or combine all fields. No fixed debounce duration or
+filter shape is imposed. The consumer validates values, cancels/supersedes
+requests, maps the response and replaces `rows`. Table only presents the
+accepted rows and the supplied loading/error state. The slot is outside the
+native table, accepts multiple rows, and suppresses the built-in search.
+Import `RiviniaTableToolbarDirective` from `@rivinia/table/ui`.
+
+This path is separate from the optional managed `load` integration described
+below. Choose one request owner for a given table; do not run both paths for
+the same query. If the API returns a partial page, do not enable local paging
+over that partial page as though it were the complete dataset.
+
 ## Case 1 — Plain array (easiest)
 
 Endpoint:
@@ -262,3 +313,12 @@ The Table emits edit/action intent; the consumer calls its API, handles success/
 - [ ] Columns remain consumer-defined; no runtime inference from row keys.
 - [ ] A successful mutation updates the authoritative consumer data or invalidates the page cache.
 - [ ] Dataset/tenant changes update `datasetKey` and isolate cached/selected/edit state.
+
+
+## Recommended external-page integration
+
+For a server-paged endpoint, bind `rows` plus `externalPage` and consume
+`pageChange`/`sortChange`. Keep form filters and request cancellation in the
+application. For endpoints returning the entire collection, use only `rows`
+and optionally enable local operations. Managed query examples remain advanced
+opt-in examples, not the default HTTP integration.

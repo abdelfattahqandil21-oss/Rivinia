@@ -103,7 +103,11 @@ test('preserves valid DOM on rejection, isolates instances and supports teardown
 test('reports no automated accessibility violations on the native fixture', async ({ page }) => {
   await page.goto('/');
   const results = await new AxeBuilder({ page }).include('rv-table').analyze();
-  expect(results.violations.map(({ id }) => id)).toEqual([]);
+  const violations = results.violations.map(({ id, nodes }) => ({
+    id,
+    nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
+  }));
+  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 });
 
 test('explicit TS and projected column definitions support translation and conditional columns', async ({

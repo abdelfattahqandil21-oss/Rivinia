@@ -171,3 +171,12 @@ Pagination compares unchanged criteria by reference and bypasses local key
 serialization. Remote caching retains canonical keys for result ownership.
 A terminal handler context severs its request callbacks and previous-result
 reference while preserving stale-return and late-cleanup behavior.
+
+
+## Consumer-owned external mode
+
+The owner publishes rows and accepted page metadata together. A request does
+not change the accepted page; consumer controls loading/error/race policy.
+External page metadata is validated and rows are not processed again locally.
+Changing rows directly reconciles local data, so cache invalidation and refresh
+are not required outside managed mode. Mode is intended to be stable per owner.

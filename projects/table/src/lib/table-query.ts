@@ -1,8 +1,16 @@
 export type TableSort = { readonly columnId: string; readonly direction: 'asc' | 'desc' };
 
+/** Zero-based page index and positive page size. */
 export interface TablePagination {
   readonly pageIndex: number;
   readonly pageSize: number;
+}
+
+/** Metadata for a page already obtained by the consumer. Publish with its rows atomically. */
+export interface TableExternalPage extends TablePagination {
+  readonly total: number;
+  /** Current accepted server sort; omit for an unsorted result. */
+  readonly sorting?: readonly TableSort[];
 }
 
 export type TableFilterValue = string | number | boolean | Date | null;
@@ -39,12 +47,16 @@ export type TableResult<TRow> =
       readonly revision?: string | number;
     };
 
+/** Advanced managed-load context. Not required for consumer-owned requests. */
 export interface TableQueryContext<TRow> {
   readonly query: TableQuery;
   readonly signal: AbortSignal;
   readonly current: boolean;
+  /** Accept a result only while this request owns the current query. */
   commit(result: TableResult<TRow>): boolean;
+  /** Report an error only while this request owns the current query. */
   fail(error: unknown): boolean;
+  /** Register teardown for work owned by this managed request. */
   onCleanup(cleanup: () => void): void;
 }
 

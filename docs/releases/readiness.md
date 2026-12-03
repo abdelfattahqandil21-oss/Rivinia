@@ -13,7 +13,7 @@ Target: 2.0.0-alpha.2
 | menu | PLANNED | Target member |
 | modal | PLANNED | Target member |
 | select | TEST_PREPARED | Target member |
-| table | PLANNED | Target member |
+| table | TEST_PREPARED | Target member |
 | theme | TEST_PREPARED | Target member |
 | toast | PLANNED | Target member |
 
@@ -68,3 +68,11 @@ The [implementation candidate](../../specs/select/implementation-candidate.md)
 adds public entries and prepares new tests. The prior checkpoint describes the
 earlier internal-only build; its results do not verify these new APIs. Select
 remains TEST_PREPARED until actual applicable acceptance evidence is recorded.
+
+## Table visual-hardening checkpoint (2026-12-03)
+
+Table development and packed regression verification are substantially complete.
+See [Table verification](../../specs/table/verification.md) for the 57 source,
+57 packed, 70 passing browser cases, deferred hydration test, consumer build,
+and isolated current performance measurements. The status stays TEST_PREPARED
+until the remaining acceptance and performance gates are reviewed.

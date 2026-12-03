@@ -29,6 +29,9 @@ import type {
   TableCellContext,
   TableColumn,
   TableId,
+  TableExternalPage,
+  TablePagination,
+  TableSort,
   TableQuery,
   TableQueryHandler,
   TableResult,
@@ -42,6 +45,7 @@ import { RiviniaTableColumnDirective } from './table-column.directive';
 import {
   RiviniaTableHeaderDirective,
   RiviniaTableNamedCellDirective,
+  RiviniaTableToolbarDirective,
 } from './table-templates.directive';
 import { positionColumns, type TableColumnPresentation } from './column-presentation';
 import { groupTableRows, type TableRowGroup } from './row-groups';
@@ -66,6 +70,13 @@ interface Edit<TRow> {
 interface RowDraft<TRow> {
   readonly column: TableColumn<TRow>;
   readonly value: string;
+}
+
+/** Numeric geometry only: no retained DOM, row data, or custom template references. */
+interface SkeletonGeometry {
+  readonly key: string;
+  readonly widths: readonly number[];
+  readonly heights: readonly number[];
 }
 
 interface RowEditor<TRow> {
@@ -112,58 +123,121 @@ export interface TablePendingContext<TRow> {
     '[attr.data-rv-hoverable]': 'hoverable() ? "" : null',
     '[attr.data-rv-mutation-motion]': 'rowState() ? "" : null',
     '[attr.data-rv-sticky]': 'stickyHeader() ? "" : null',
+    '[attr.data-rv-page-motion]': 'pageMotion()',
   },
 })
 export class RiviniaTableComponent<TRow> {
+  /** Authoritative rows: complete local collection or one accepted external page. */
   readonly rows = input.required<readonly TRow[]>();
+  /** Typed column descriptors; alternative to projected rv-column definitions. */
   readonly columns = input<readonly TableColumnDefinition<NoInfer<TRow>>[]>();
+  /** Default column behavior; descriptor-specific values take precedence. */
   readonly columnDefaults = input<TableColumnDefaults<NoInfer<TRow>>>();
+  /** Stable, unique string or finite numeric identity. Never use the row index. */
   readonly rowKey = input.required<TableRowKey<NoInfer<TRow>>>();
+  /** Native table caption and accessible name; independent of the toolbar. */
   readonly caption = input<string>();
+  /** Default logical alignment for body cells. */
   readonly cellAlign = input<TableCellAlignment>('start');
+  /** Default logical alignment for headers; inherits cellAlign when omitted. */
   readonly headerAlign = input<TableCellAlignment>();
+  /** Accessible name of the built-in local search input. */
   readonly searchLabel = input('Search');
+  /** Placeholder for the built-in search input. */
   readonly searchPlaceholder = input('Search records…');
+  /** Available positive page sizes; the active size is always included. */
   readonly pageSizeOptions = input<readonly number[]>([10, 20, 50, 100]);
+  /** Show the page-size selector when pagination is active. */
   readonly showPageSize = input(true, { transform: booleanAttribute });
+  /** Optional consumer-owned replacement for the page-size control. */
   readonly pageSizeTemplate = input<TemplateRef<TablePageSizeContext>>();
+  /** Override accessible and visible pagination labels. */
   readonly paginationLabels = input<Partial<TablePaginationLabels>>();
+  /** Stable ID namespace for complex header associations. */
   readonly tableId = input<string>();
+  /** Include a presentation-based row-number column. */
   readonly showIndex = input(false, { transform: booleanAttribute });
+  /** Optional built-in local search. A custom toolbar replaces its presentation. */
   readonly searchable = input<TableBehavior<NoInfer<TRow>>>(false);
+  /** Enables local pagination or an advanced managed pagination handler. */
   readonly pagination = input<TableBehavior<NoInfer<TRow>>>(false);
+  /** Initial local/managed page size; external mode uses externalPage.pageSize. */
   readonly pageSize = input(20);
+  /** Locale for local comparison and search. */
   readonly locale = input('en');
+  /** Advanced managed loader. Omit for consumer-owned HTTP or externalPage. */
   readonly load = input<TableQueryHandler<NoInfer<TRow>>>();
+  /** Optional SSR seed for managed loading; not used in external mode. */
   readonly initialPage = input<TableResult<NoInfer<TRow>>>();
+  /** Identity of the logical dataset; changing it resets selection, drafts and remote cache ownership. */
   readonly datasetKey = input<TableId>();
+  /** Optional managed-load cache policy. No application request cache is created for external rows. */
   readonly cache = input<boolean | TableCacheOptions>(true);
+  /** Native table border and surface variant; requires default or custom appearance CSS. */
   readonly appearance = input<TableAppearance>('outline');
+  /** Default text-cell spacing variant. */
   readonly density = input<TableDensity>('comfortable');
+  /** Header color variant. */
   readonly headerAppearance = input<TableHeaderAppearance>('filled');
+  /** Enable alternating row background in the theme. */
   readonly striped = input(false, { transform: booleanAttribute });
+  /** Enable row hover feedback in the theme. */
   readonly hoverable = input(false, { transform: booleanAttribute });
+  /** Keep native headers at the start of the scrolling viewport. */
   readonly stickyHeader = input(false, { transform: booleanAttribute });
+  /** Consumer-owned pending mutation status for each row. */
   readonly rowState = input<(row: NoInfer<TRow>) => TableRowState>();
+  /** IDs temporarily removed from presentation without mutating source rows. */
   readonly pendingHidden = input<ReadonlySet<TableId>>();
+  /** Consumer-owned loading state. Changes presentation, never starts requests. */
   readonly loading = input(false, { transform: booleanAttribute });
+  /** Consumer-owned data acquisition failure; no request is issued automatically. */
   readonly dataError = input<unknown>();
+  /** Placeholder presentation used while loading without accepted rows. */
   readonly loadingAppearance = input<TableLoadingAppearance>('skeleton');
+  /** Retain accepted rows by default; opt into placeholders on refresh. */
+  readonly refreshAppearance = input<'retain' | 'skeleton'>('retain');
+  /** Override placeholder count (1–100); otherwise use page size, accepted unpaged rows, or five. */
+  readonly skeletonRowCount = input<number>();
+  /** Animate committed page transitions, respecting reduced motion. */
+  readonly pageAnimation = input(true, { transform: booleanAttribute });
+  /** Metadata for already-paged rows. No managed load or local re-slicing occurs. */
+  readonly externalPage = input<TableExternalPage>();
+  /** Requested external page, emitted once per navigation action. The owner loads it. */
+  readonly pageChange = output<TablePagination>();
+  /** Requested external ordering; the owner decides when to load and reset the page. */
+  readonly sortChange = output<readonly TableSort[]>();
+  /** Placeholder style for pending rows. */
   readonly rowLoadingAppearance = input<TableLoadingAppearance>('spinner');
+  /** Placeholder style for pending cells. */
   readonly cellLoadingAppearance = input<TableLoadingAppearance>('spinner');
+  /** Predicate describing cells with an application-owned pending operation. */
   readonly cellPending = input<(row: NoInfer<TRow>, columnId: string) => boolean>();
+  /** Optional consumer template for the loading body. */
   readonly loadingTemplate = input<TemplateRef<unknown>>();
+  /** Optional consumer template for empty results. */
   readonly emptyTemplate = input<TemplateRef<unknown>>();
+  /** Optional template for row or cell pending indicators. */
   readonly pendingTemplate = input<TemplateRef<TablePendingContext<NoInfer<TRow>>>>();
+  /** Enable bounded diagnostics; no row or search values are recorded. */
   readonly debug = input(false, { transform: booleanAttribute });
+  /** Emits a retry intent when no managed request can be refreshed. */
   readonly retry = output();
+  /** Row selection policy, keyed by stable record identity. */
   readonly selectionMode = input<TableSelectionMode>('none');
+  /** Expose selection of all eligible rows on the current page. */
   readonly showPageSelection = input(false, { transform: booleanAttribute });
+  /** Controlled presentation state for column visibility, order, width and pinning. */
   readonly columnState = model<readonly TableColumnPresentation[]>([]);
+  /** Template for expandable row detail content. */
   readonly rowDetails = input<TemplateRef<{ readonly $implicit: NoInfer<TRow> }>>();
+  /** Template inserted into the native table footer; the consumer owns its cells. */
   readonly footer = input<TemplateRef<unknown>>();
+  /** Enable validated row-level editing in compatible layouts. */
   readonly rowEditing = input(false, { transform: booleanAttribute });
+  /** Fixed-height read-only virtualization for supported flat layouts. */
   readonly virtualization = input<TableVirtualization>();
+  /** Consumer-owned template for row operation controls. */
   readonly rowActions = input<
     TemplateRef<{
       readonly $implicit: NoInfer<TRow>;
@@ -171,10 +245,15 @@ export class RiviniaTableComponent<TRow> {
       readonly rowIndex: number;
     }>
   >();
+  /** Grouping descriptor for compatible unpaged reports. */
   readonly groupBy = input<(row: NoInfer<TRow>) => TableRowGroup>();
+  /** Legacy local/managed query changes; external requests use pageChange/sortChange. */
   readonly queryChange = output<TableQuery>();
+  /** Emits selected row IDs, not source positions. */
   readonly selectionChange = output<readonly TableId[]>();
+  /** Accepted cell edit; persistence and source updates remain with the consumer. */
   readonly cellEdit = output<TableCellEdit<TRow>>();
+  /** Accepted row edit; persistence remains with the consumer. */
   readonly rowEdit = output<readonly TableCellEdit<TRow>[]>();
 
   private readonly projectedColumns = contentChildren(RiviniaTableColumnDirective);
@@ -197,6 +276,16 @@ export class RiviniaTableComponent<TRow> {
   private readonly cells = contentChildren(RiviniaTableCellDirective);
   private readonly namedCells = contentChildren(RiviniaTableNamedCellDirective);
   private readonly namedHeaders = contentChildren(RiviniaTableHeaderDirective);
+  private readonly toolbarSlots = contentChildren(RiviniaTableToolbarDirective, {
+    descendants: true,
+  });
+  protected readonly toolbarTemplate = computed(() => {
+    const slots = this.toolbarSlots();
+    if (slots.length > 1) {
+      throw new Error('rv-table accepts at most one ng-template[rvToolbar].');
+    }
+    return slots[0]?.template;
+  });
   protected readonly templates = computed(() => {
     const cells = this.cells();
     const named = this.namedCells();
@@ -275,17 +364,63 @@ export class RiviniaTableComponent<TRow> {
       Number(!!this.rowDetails()) +
       Number(!!this.rowActions() || this.rowEditable()),
   );
-  protected readonly skeletonColumns = computed(() =>
-    Array.from(
-      { length: this.displayView().columns.length + this.controlColumnCount() },
-      (_, index) => index,
-    ),
-  );
+  protected readonly skeletonColumns = computed(() => [
+    ...Array.from({ length: this.controlColumnCount() }, () => 'start' as const),
+    ...this.displayView().columns.map((column) => column.align ?? this.cellAlign()),
+  ]);
   protected readonly skeletonRows = computed(() => {
-    const pageSize = this.table.query().pagination?.pageSize;
-    const count = pageSize === undefined ? 5 : Math.min(pageSize, 10);
+    const requested =
+      this.skeletonRowCount() ??
+      this.table.query().pagination?.pageSize ??
+      (this.displayView().rows.length || 5);
+    const count = Number.isSafeInteger(requested) ? Math.min(100, Math.max(1, requested)) : 5;
     return Array.from({ length: count }, (_, index) => index);
   });
+  private readonly skeletonGeometry = signal<SkeletonGeometry | undefined>(undefined);
+  private readonly skeletonLayoutKey = computed(() =>
+    JSON.stringify([
+      this.datasetKey(),
+      this.density(),
+      this.appearance(),
+      this.locale(),
+      this.cellAlign(),
+      this.showIndex(),
+      this.selectionMode(),
+      !!this.rowDetails(),
+      !!this.rowActions(),
+      this.rowEditable(),
+      this.displayView().columns.map((column) => [
+        column.id,
+        this.columnWidth(column),
+        column.minWidth,
+        column.maxWidth,
+      ]),
+    ]),
+  );
+  protected readonly measuredSkeleton = computed(() => {
+    const geometry = this.skeletonGeometry();
+    return geometry?.key === this.skeletonLayoutKey() && !this.virtualConfig()
+      ? geometry
+      : undefined;
+  });
+
+  protected skeletonRowHeight(index: number): string | null {
+    const heights = this.measuredSkeleton()?.heights;
+    const height = heights?.length ? heights.at(index % heights.length) : undefined;
+    return height === undefined ? null : `${String(height)}px`;
+  }
+
+  protected skeletonCellWidth(index: number): string | null {
+    const width = this.measuredSkeleton()?.widths.at(index);
+    return width === undefined ? null : `${String(width)}%`;
+  }
+
+  protected readonly pageMotion = signal<string | null>(null);
+  protected readonly showLoadingBody = computed(
+    () =>
+      this.displayStatus() === 'loading' ||
+      (this.displayStatus() === 'refreshing' && this.refreshAppearance() === 'skeleton'),
+  );
   protected readonly pageCount = computed(() => {
     const page = this.table.query().pagination;
     const total = this.displayView().total;
@@ -316,7 +451,7 @@ export class RiviniaTableComponent<TRow> {
     const view = this.displayView();
     return {
       start: view.rows.length ? view.start + 1 : 0,
-      end: view.start + view.rows.length,
+      end: view.rows.length ? view.start + view.rows.length : 0,
     };
   });
   protected readonly canGoNext = computed(() => {
@@ -340,6 +475,7 @@ export class RiviniaTableComponent<TRow> {
     return status;
   });
   private readonly trace = signal<DiagnosticTrace | undefined>(undefined);
+  /** Read-only derived presentation state; use signals to observe changes. */
   readonly state = {
     status: this.displayStatus,
     loading: computed(
@@ -585,6 +721,133 @@ export class RiviniaTableComponent<TRow> {
         }
       }
     });
+    // Sample accepted flat rows after rendering; the server and initial loads use CSS fallbacks.
+    // Never measure virtual/merged layouts, and never walk the entire unpaged dataset.
+    afterRenderEffect({
+      read: () => {
+        const view = this.displayView();
+        const key = this.skeletonLayoutKey();
+        if (
+          this.virtualConfig() ||
+          this.groupBy() ||
+          view.columns.some(
+            (column) => column.rowSpan !== undefined || column.colSpan !== undefined,
+          )
+        ) {
+          this.skeletonGeometry.set(undefined);
+          return;
+        }
+        if (
+          this.loadingAppearance() !== 'skeleton' ||
+          (!this.table.query().pagination && this.refreshAppearance() !== 'skeleton')
+        )
+          return;
+        const status = this.displayStatus();
+        if (this.showLoadingBody() || (status !== 'ready' && status !== 'idle')) return;
+        const table =
+          this.scrollViewport()?.nativeElement.querySelector<HTMLTableElement>(':scope > table');
+        const body = table?.tBodies.item(0);
+        if (!body || !view.rows.length) {
+          this.skeletonGeometry.set(undefined);
+          return;
+        }
+        const count = view.columns.length + this.controlColumnCount();
+        const first = body.rows.item(0);
+        if (!first || first.cells.length !== count || !first.hasAttribute('data-rv-row')) {
+          this.skeletonGeometry.set(undefined);
+          return;
+        }
+        const widths = Array.from(first.cells, (cell) => cell.getBoundingClientRect().width);
+        const total = widths.reduce((sum, width) => sum + width, 0);
+        if (!Number.isFinite(total) || total <= 0 || widths.some((width) => width <= 0)) return;
+        const heights: number[] = [];
+        for (let index = 0; index < Math.min(8, body.rows.length); index++) {
+          const row = body.rows.item(index);
+          if (!row || !row.hasAttribute('data-rv-row') || row.cells.length !== count) break;
+          const height = row.getBoundingClientRect().height;
+          if (height > 0 && Number.isFinite(height)) heights.push(height);
+        }
+        if (heights.length) {
+          this.skeletonGeometry.set({
+            key,
+            widths: widths.map((width) => (width / total) * 100),
+            heights,
+          });
+        }
+      },
+    });
+    // The displayed page, not the requested query, is the motion boundary.
+    // Render effects never run on the server; the first accepted page is static.
+    let previousPage: number | undefined;
+    let previousSize: number | undefined;
+    let previousRows: readonly unknown[] | undefined;
+    let previousQuery: TableQuery | undefined;
+    let previousDataset = this.datasetKey();
+    let sequence = false;
+    afterRenderEffect(() => {
+      const view = this.displayView();
+      const query = this.table.query();
+      const page = query.pagination;
+      const status = this.displayStatus();
+      const dataset = this.datasetKey();
+      const enabled = this.pageAnimation();
+      if (!Object.is(previousDataset, dataset)) {
+        previousPage = undefined;
+        previousSize = undefined;
+        previousRows = undefined;
+        previousQuery = undefined;
+        previousDataset = dataset;
+        this.pageMotion.set(null);
+      }
+      if (!enabled || !page || status === 'error') {
+        this.pageMotion.set(null);
+        previousPage = undefined;
+        previousSize = undefined;
+        previousRows = undefined;
+        previousQuery = undefined;
+        previousDataset = dataset;
+        return;
+      }
+      if (status === 'loading' || status === 'refreshing' || status === 'stale') {
+        this.pageMotion.set(null);
+        return;
+      }
+      const sameCriteria =
+        previousQuery !== undefined &&
+        previousQuery.search === query.search &&
+        previousQuery.filters === query.filters &&
+        previousQuery.sorting.length === query.sorting.length &&
+        previousQuery.sorting.every((sort, index) => {
+          const current = query.sorting.at(index);
+          return (
+            current !== undefined &&
+            sort.columnId === current.columnId &&
+            sort.direction === current.direction
+          );
+        });
+      if (
+        sameCriteria &&
+        previousPage !== undefined &&
+        previousSize === page.pageSize &&
+        previousPage !== view.pageIndex &&
+        view.rows.length > 0
+      ) {
+        sequence = !sequence;
+        this.pageMotion.set(
+          `${view.pageIndex > previousPage ? 'next' : 'previous'}-${sequence ? 'a' : 'b'}`,
+        );
+      } else if (
+        previousPage !== view.pageIndex ||
+        previousSize !== page.pageSize ||
+        previousRows !== view.rows
+      ) {
+        this.pageMotion.set(null);
+      }
+      previousPage = view.pageIndex;
+      previousSize = page.pageSize;
+      previousRows = view.rows;
+      previousQuery = query;
+    });
     afterRenderEffect((onCleanup) => {
       if (!this.virtualConfig()) return;
       const viewport = this.scrollViewport()?.nativeElement;
@@ -613,7 +876,22 @@ export class RiviniaTableComponent<TRow> {
       const row = rows[index];
       const candidates = row ? this.focusCandidates(row) : [];
       const pagination = host.querySelector<HTMLElement>('nav');
-      const pageControls = pagination ? this.focusCandidates(pagination) : [];
+      const navigation = pagination?.querySelector<HTMLElement>('.rv-table-page-navigation');
+      const directionalButtons = navigation
+        ? [...navigation.querySelectorAll<HTMLButtonElement>('button')].slice(0, 2)
+        : [];
+      const preferredPageButton =
+        (directionalButtons[1] && !directionalButtons[1].disabled
+          ? directionalButtons[1]
+          : directionalButtons[0] && !directionalButtons[0].disabled
+            ? directionalButtons[0]
+            : navigation?.querySelector<HTMLButtonElement>('button:not(:disabled)')) ?? undefined;
+      const pageControls = pagination
+        ? [
+            ...(preferredPageButton ? [preferredPageButton] : []),
+            ...this.focusCandidates(pagination).filter((item) => item !== preferredPageButton),
+          ]
+        : [];
       const fallback = this.focusCandidates(host).filter((item) => !item.closest('tbody'));
       this.focusedRow.set(undefined);
       focusFirstEligible([...candidates, ...pageControls, ...fallback, host], host);
@@ -658,6 +936,7 @@ export class RiviniaTableComponent<TRow> {
     ].filter((node) => node.closest('rv-table') === host);
   }
 
+  /** Update local/managed query; returns false for externalPage. */
   setQuery(patch: Partial<TableQuery>): boolean {
     const accepted = this.table.setQuery(patch);
     this.record(accepted ? 'requested' : 'blocked');
@@ -665,12 +944,14 @@ export class RiviniaTableComponent<TRow> {
     return accepted;
   }
 
+  /** Refresh an advanced managed load. Consumer-owned requests are refreshed by the owner. */
   refresh(): boolean {
     const accepted = this.table.refresh();
     this.record(accepted ? 'requested' : 'blocked');
     return accepted;
   }
 
+  /** Invalidate only the optional managed query cache. */
   invalidateCache(): void {
     this.table.invalidateCache();
   }
@@ -784,7 +1065,9 @@ export class RiviniaTableComponent<TRow> {
     const previous = current.find(({ columnId: id }) => id === columnId);
     const direction = !previous ? 'asc' : previous.direction === 'asc' ? 'desc' : undefined;
     const sorting = multi ? current.filter(({ columnId: id }) => id !== columnId) : [];
-    this.setQuery({ sorting: direction ? [...sorting, { columnId, direction }] : sorting });
+    const next: readonly TableSort[] = direction ? [...sorting, { columnId, direction }] : sorting;
+    if (this.externalPage()) this.sortChange.emit(next);
+    else this.setQuery({ sorting: next });
   }
 
   protected ariaSort(columnId: string): 'ascending' | 'descending' | null {
@@ -801,7 +1084,9 @@ export class RiviniaTableComponent<TRow> {
     const pageSize = typeof value === 'number' ? value : Number(value);
     if (!page || !Number.isSafeInteger(pageSize) || pageSize <= 0 || pageSize === page.pageSize)
       return;
-    this.setQuery({ pagination: { ...page, pageIndex: 0, pageSize } });
+    const next = { pageIndex: 0, pageSize };
+    if (this.externalPage()) this.pageChange.emit(next);
+    else this.setQuery({ pagination: next });
   }
 
   protected goto(pageIndex: number): void {
@@ -810,7 +1095,10 @@ export class RiviniaTableComponent<TRow> {
     const requested = Math.max(0, Math.trunc(pageIndex));
     const count = this.pageCount();
     const bounded = count === undefined ? requested : Math.min(requested, Math.max(0, count - 1));
-    if (bounded !== page.pageIndex) this.setQuery({ pagination: { ...page, pageIndex: bounded } });
+    if (bounded === page.pageIndex) return;
+    const next = { pageIndex: bounded, pageSize: page.pageSize };
+    if (this.externalPage()) this.pageChange.emit(next);
+    else this.setQuery({ pagination: next });
   }
 
   // Lazily indexed only while editing: O(P + C) to build, O(1) average lookup.

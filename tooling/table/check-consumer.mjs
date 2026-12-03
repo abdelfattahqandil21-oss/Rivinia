@@ -48,7 +48,12 @@ for (const name of ['core', 'table']) {
   run('tar', ['-xzf', filename, '-C', target, '--strip-components=1']);
 }
 const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
-assert.deepEqual(Object.keys(manifest.exports), ['.', './headless', './ui', './package.json']);
+assert.deepEqual(
+  Object.keys(manifest.exports).sort(),
+  ['.', './headless', './ui', './package.json', './theme.css'].sort(),
+);
+assert.equal(manifest.exports['./theme.css'], './theme.css');
+assert.ok(readFileSync(join(installed, 'theme.css'), 'utf8').includes('@layer rivinia-table'));
 assert.deepEqual(Object.keys(manifest.dependencies), ['@rivinia/core', 'tslib']);
 assert.deepEqual(Object.keys(manifest.peerDependencies).sort(), [
   '@angular/common',
@@ -74,9 +79,16 @@ writeJson(join(fixture, 'angular.json'), {
           builder: '@angular/build:application',
           options,
           configurations: {
-            hydration: { server: 'main.server.ts', outputMode: 'static', outputPath: 'hydration' },
+            hydration: {
+              server: 'main.server.ts',
+              outputMode: 'static',
+              outputPath: 'hydration',
+              styles: ['styles.css'],
+            },
+            bare: { outputPath: 'bare', baseHref: '/bare/' },
             dynamic: {
               browser: 'dynamic.browser.ts',
+              styles: ['styles.css'],
               server: 'dynamic.server.ts',
               ssr: { entry: 'request.server.ts' },
               outputMode: 'server',
@@ -198,6 +210,8 @@ run(cli('ng'), ['build', 'consumer', '--configuration', 'hydration', '--stats-js
 });
 assert.equal(readFileSync(ssrPath, 'utf8'), firstSSR);
 console.log('Two production prerenders emitted byte-identical HTML.');
+run(cli('ng'), ['build', 'consumer', '--configuration', 'bare'], { stdio: 'inherit' });
+cpSync(join(fixture, 'bare/browser'), join(fixture, 'hydration/browser/bare'), { recursive: true });
 
 const installedModules = (configuration) => {
   const stats = JSON.parse(
@@ -222,7 +236,7 @@ assert.deepEqual(
   installedModules('hydration')
     .map(([file]) => file)
     .sort(),
-  ['rivinia-table-headless.mjs', 'rivinia-table-ui.mjs', 'rivinia-table.mjs'],
+  ['rivinia-table-headless.mjs', 'rivinia-table-ui.mjs', 'rivinia-table.mjs', 'theme.css'],
 );
 console.table(installedModules('hydration').map(([module, bytes]) => ({ module, bytes })));
 

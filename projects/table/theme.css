@@ -1,0 +1,596 @@
+/* Optional public appearance. Uses the existing Rivinia global-token fallback chain.
+ * Declare your preferred layer order before imports. No framework detection or runtime CSS.
+ * Scope boundaries prevent outer table appearance from styling nested tables.
+ */
+@layer rivinia-table-structure, rivinia-table;
+@layer rivinia-table {
+  @scope (rv-table) to (rv-table) {
+    :scope {
+      --_rv-table-density-padding: 0.625rem;
+      font-family: var(--rv-table-font-family, var(--rv-font-family, system-ui, sans-serif));
+      font-size: var(--rv-table-font-size, var(--rv-font-size-sm, 0.875rem));
+      line-height: var(--rv-table-line-height, var(--rv-line-height-normal, 1.5));
+      color: var(--rv-table-color, var(--rv-color-text, CanvasText));
+    }
+
+    table[data-rv-table-part] {
+      background: var(--rv-table-bg, var(--rv-color-surface, Canvas));
+    }
+
+    caption[data-rv-table-part],
+    th[data-rv-table-part],
+    td[data-rv-table-part] {
+      padding: var(
+          --rv-table-cell-padding-block,
+          var(--rv-table-density-padding, var(--_rv-table-density-padding))
+        )
+        var(--rv-table-cell-padding-inline, 0.75rem);
+      text-align: start;
+    }
+
+    th[data-rv-table-part],
+    td[data-rv-table-part] {
+      border-block-end: 1px solid
+        var(
+          --rv-table-border-color,
+          var(--rv-color-border, color-mix(in srgb, CanvasText 18%, Canvas))
+        );
+    }
+
+    :scope:is([data-rv-density='compact']) {
+      --_rv-table-density-padding: 0.375rem;
+    }
+
+    :scope:is([data-rv-density='spacious']) {
+      --_rv-table-density-padding: 0.875rem;
+    }
+
+    :scope:is([data-rv-appearance='outline'])
+      tbody:last-of-type
+      > tr:last-child
+      > :is(th, td)[data-rv-table-part],
+    :scope:is([data-rv-appearance='grid'])
+      tbody:last-of-type
+      > tr:last-child
+      > :is(th, td)[data-rv-table-part],
+    :scope:is([data-rv-appearance='filled'])
+      tbody:last-of-type
+      > tr:last-child
+      > :is(th, td)[data-rv-table-part] {
+      border-block-end: 0;
+    }
+
+    :scope:is([data-rv-appearance='grid']) :is(th, td):last-child[data-rv-table-part] {
+      border-inline-end: 0;
+    }
+
+    :scope:is([data-rv-appearance='grid']) :is(th, td)[data-rv-table-part] {
+      border-inline-end: 1px solid
+        var(
+          --rv-table-border-color,
+          var(--rv-color-border, color-mix(in srgb, CanvasText 18%, Canvas))
+        );
+    }
+
+    :scope:is([data-rv-appearance='plain']) :is(th, td)[data-rv-table-part] {
+      border: 0;
+    }
+
+    :scope:is([data-rv-appearance='filled']) table[data-rv-table-part],
+    :scope:is([data-rv-header='filled']) thead[data-rv-table-part] {
+      background: var(--rv-table-filled-bg, var(--rv-color-surface-raised, ButtonFace));
+    }
+
+    tbody tr:is([data-rv-row], [data-rv-skeleton-row])[data-rv-table-part] {
+      background: var(--rv-table-row-bg, transparent);
+    }
+
+    :scope[data-rv-striped]
+      tbody
+      tr:nth-child(even):is([data-rv-row], [data-rv-skeleton-row]):not(
+        [data-rv-selected]
+      )[data-rv-table-part] {
+      background: var(
+        --rv-table-row-stripe-bg,
+        var(--rv-table-row-highlight, var(--rv-color-surface-raised, ButtonFace))
+      );
+    }
+
+    /* A loading placeholder is not an interactive record. Selection wins over hover. */
+    :scope[data-rv-hoverable]
+      tbody
+      tr[data-rv-row]:not([data-rv-selected]):hover[data-rv-table-part] {
+      background: var(
+        --rv-table-row-hover-bg,
+        var(--rv-table-row-highlight, var(--rv-color-surface-hover, ButtonFace))
+      );
+    }
+
+    tbody tr[data-rv-selected][data-rv-table-part] {
+      background: var(
+        --rv-table-selected-bg,
+        var(--rv-color-surface-selected, color-mix(in srgb, Highlight 16%, Canvas))
+      );
+      color: var(--rv-table-selected-color, var(--rv-color-on-selected, CanvasText));
+    }
+
+    tbody
+      tr:is(
+        [data-rv-state='deleting'],
+        [data-rv-state='inserting'],
+        [data-rv-state='updating']
+      )[data-rv-table-part] {
+      opacity: var(--rv-table-pending-opacity, 0.72);
+    }
+
+    :scope:is([data-rv-sticky]) thead[data-rv-table-part] {
+      background-color: var(--rv-table-header-bg, var(--rv-color-surface-raised, ButtonFace));
+    }
+
+    .rv-table-toolbar[data-rv-table-part] {
+      margin-block-end: 0.75rem;
+    }
+
+    .rv-table-search-toolbar[data-rv-table-part] {
+      gap: 0.75rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .rv-table-search[data-rv-table-part] {
+      gap: 0.75rem;
+      color: var(
+        --rv-table-muted,
+        var(--rv-color-text-muted, color-mix(in srgb, CanvasText 72%, Canvas))
+      );
+      font-weight: 500;
+    }
+
+    .rv-table-search-icon[data-rv-table-part] {
+      color: var(
+        --rv-table-muted,
+        var(--rv-color-text-muted, color-mix(in srgb, CanvasText 72%, Canvas))
+      );
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :scope:is([data-rv-mutation-motion]) tbody tr[data-rv-table-part] {
+        transition: opacity var(--rv-table-motion-duration, 150ms) ease;
+      }
+    }
+
+    :is(th, td)[data-rv-pinned][data-rv-table-part] {
+      background-color: var(--rv-table-bg, var(--rv-color-surface, Canvas));
+    }
+
+    caption[data-rv-table-part] {
+      font-size: var(--rv-font-size-md, 1rem);
+      font-weight: 600;
+      padding-inline: 0;
+    }
+
+    th[data-rv-table-part] {
+      font-weight: 600;
+    }
+
+    tfoot[data-rv-table-part] {
+      border-block-start: 1px solid
+        var(
+          --rv-table-border-color,
+          var(--rv-color-border, color-mix(in srgb, CanvasText 18%, Canvas))
+        );
+    }
+
+    th[scope='rowgroup'][data-rv-table-part],
+    tfoot[data-rv-table-part] {
+      background: var(--rv-table-group-bg, var(--rv-color-surface-raised, ButtonFace));
+      font-weight: 600;
+    }
+
+    :scope:is([data-rv-header='brand']) thead[data-rv-table-part] {
+      background: var(--rv-table-header-bg, var(--rv-color-primary, Highlight));
+      color: var(--rv-table-header-color, var(--rv-color-on-primary, HighlightText));
+    }
+
+    button[data-rv-table-part],
+    input:not([type='checkbox'])[data-rv-table-part],
+    select[data-rv-table-part] {
+      border: 1px solid var(--rv-table-control-border, var(--rv-color-border, GrayText));
+      border-radius: var(
+        --rv-table-control-radius,
+        var(--rv-control-radius, var(--rv-radius-md, 0.5rem))
+      );
+      background: var(--rv-table-control-bg, var(--rv-color-surface, Canvas));
+      color: var(--rv-table-control-color, var(--rv-color-text, CanvasText));
+      font: inherit;
+      padding: 0.25rem 0.625rem;
+    }
+
+    button[data-rv-table-part] {
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    button:not(:disabled):hover[data-rv-table-part] {
+      background: var(--rv-table-control-hover-bg, var(--rv-color-surface-hover, ButtonFace));
+    }
+
+    button:disabled[data-rv-table-part] {
+      cursor: default;
+      color: var(--rv-color-text-disabled, GrayText);
+      background: var(--rv-color-surface-disabled, ButtonFace);
+    }
+
+    input[type='checkbox'][data-rv-table-part] {
+      margin: 0;
+      accent-color: var(--rv-table-accent, var(--rv-color-primary, #005fcc));
+      cursor: pointer;
+    }
+
+    .rv-table-sort[data-rv-table-part] {
+      gap: 0.5rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-weight: inherit;
+      text-align: start;
+    }
+
+    .rv-table-sort:not(:disabled):hover[data-rv-table-part] {
+      background: transparent;
+      text-decoration: underline;
+    }
+
+    .rv-table-sort-indicator[data-rv-table-part]::before {
+      content: '↕';
+      font-weight: 400;
+      opacity: 0.75;
+    }
+
+    th[aria-sort='ascending'] .rv-table-sort-indicator[data-rv-table-part]::before {
+      content: '↑';
+      opacity: 1;
+    }
+
+    th[aria-sort='descending'] .rv-table-sort-indicator[data-rv-table-part]::before {
+      content: '↓';
+      opacity: 1;
+    }
+
+    :is(th, td)[data-rv-editable]:not([data-rv-editing])[data-rv-table-part] {
+      cursor: text;
+    }
+
+    :is(th, td)[data-rv-editable]:not([data-rv-editing]):hover[data-rv-table-part] {
+      box-shadow: inset 0 0 0 1px var(--rv-table-focus-color, var(--rv-color-focus, Highlight));
+    }
+
+    :is(th, td)[data-rv-editing][data-rv-table-part] {
+      box-shadow: inset 0 0 0 2px var(--rv-table-focus-color, var(--rv-color-focus, Highlight));
+    }
+
+    :is(
+        button,
+        input,
+        select,
+        [data-rv-editable],
+        .rv-table-virtual
+      ):focus-visible[data-rv-table-part] {
+      outline: 2px solid var(--rv-table-focus-color, var(--rv-color-focus, Highlight));
+      outline-offset: -2px;
+    }
+
+    input[aria-invalid='true'][data-rv-table-part] {
+      border-color: var(--rv-table-error-color, var(--rv-color-danger, Mark));
+    }
+
+    span[role='alert'][data-rv-table-part] {
+      margin-block-start: 0.25rem;
+      color: var(--rv-table-error-color, var(--rv-color-danger-text, CanvasText));
+    }
+
+    .rv-table-row-editor[data-rv-table-part] {
+      gap: 0.75rem;
+    }
+
+    .rv-table-row-editor label[data-rv-table-part] {
+      gap: 0.25rem;
+    }
+
+    .rv-table-pagination[data-rv-table-part] {
+      gap: 1rem;
+      margin-block-start: 1rem;
+      padding-block-start: 0.875rem;
+      border-block-start: 1px solid
+        var(
+          --rv-table-border-color,
+          var(--rv-color-border, color-mix(in srgb, CanvasText 18%, Canvas))
+        );
+    }
+
+    .rv-table-pagination-summary[data-rv-table-part],
+    .rv-table-pagination-controls[data-rv-table-part],
+    .rv-table-page-size[data-rv-table-part],
+    .rv-table-page-navigation[data-rv-table-part] {
+      gap: 0.5rem;
+    }
+
+    .rv-table-pagination-summary[data-rv-table-part] {
+      color: var(
+        --rv-table-muted,
+        var(--rv-color-text-muted, color-mix(in srgb, CanvasText 72%, Canvas))
+      );
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rv-table-pagination-controls[data-rv-table-part] {
+      gap: 1rem;
+    }
+
+    .rv-table-page-size[data-rv-table-part] {
+      color: var(
+        --rv-table-muted,
+        var(--rv-color-text-muted, color-mix(in srgb, CanvasText 72%, Canvas))
+      );
+      font-size: 0.8125rem;
+    }
+
+    .rv-table-page-size select[data-rv-table-part] {
+      cursor: pointer;
+    }
+
+    .rv-table-page-navigation[data-rv-table-part] {
+      gap: 0.25rem;
+    }
+
+    .rv-table-pagination .rv-table-page-button[data-rv-table-part] {
+      padding: 0.25rem;
+      border-radius: var(--rv-table-control-radius, var(--rv-control-radius, 0.5rem));
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rv-table-pagination .rv-table-page-button[aria-current='page'][data-rv-table-part] {
+      border-color: var(--rv-table-page-active-border, var(--rv-color-primary, Highlight));
+      background: var(--rv-table-page-active-bg, var(--rv-color-primary, Highlight));
+      color: var(--rv-table-page-active-color, var(--rv-color-on-primary, HighlightText));
+    }
+
+    .rv-table-page-ellipsis[data-rv-table-part],
+    .rv-table-current-page[data-rv-table-part] {
+      color: var(
+        --rv-table-muted,
+        var(--rv-color-text-muted, color-mix(in srgb, CanvasText 72%, Canvas))
+      );
+      text-align: center;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rv-table-directional-icon[data-rv-table-part] {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    @media (forced-colors: active) {
+      :is(th, td)[data-rv-editable]:hover[data-rv-table-part],
+      :is(th, td)[data-rv-editing][data-rv-table-part] {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+
+      tbody tr[data-rv-selected][data-rv-table-part] {
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+
+    .rv-table-loading-skeleton[data-rv-table-part] {
+      position: relative;
+      background: none;
+    }
+
+    .rv-table-spinner[data-rv-table-part] {
+      margin-inline-start: 0.5rem;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: rv-table-spin 0.8s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rv-table-spinner[data-rv-table-part] {
+        animation: none;
+      }
+    }
+
+    :scope:is([data-rv-appearance='outline']) table[data-rv-table-part],
+    :scope:is([data-rv-appearance='grid']) table[data-rv-table-part],
+    :scope:is([data-rv-appearance='filled']) table[data-rv-table-part] {
+      border: 1px solid
+        var(
+          --rv-table-border-color,
+          var(--rv-color-border, color-mix(in srgb, CanvasText 18%, Canvas))
+        );
+      border-radius: var(--rv-table-radius, var(--rv-radius-lg, 0.75rem));
+    }
+
+    :scope:is([data-rv-appearance='plain']) table[data-rv-table-part],
+    :scope:is([data-rv-appearance='underline']) table[data-rv-table-part] {
+      border: 0;
+      border-radius: 0;
+    }
+
+    :scope:is([data-rv-appearance='outline'])
+      thead
+      tr:first-child
+      > :first-child[data-rv-table-part],
+    :scope:is([data-rv-appearance='grid']) thead tr:first-child > :first-child[data-rv-table-part],
+    :scope:is([data-rv-appearance='filled'])
+      thead
+      tr:first-child
+      > :first-child[data-rv-table-part] {
+      border-start-start-radius: var(--rv-table-radius, var(--rv-radius-lg, 0.75rem));
+      background: inherit;
+    }
+
+    :scope:is([data-rv-appearance='outline'])
+      thead
+      tr:first-child
+      > :last-child[data-rv-table-part],
+    :scope:is([data-rv-appearance='grid']) thead tr:first-child > :last-child[data-rv-table-part],
+    :scope:is([data-rv-appearance='filled'])
+      thead
+      tr:first-child
+      > :last-child[data-rv-table-part] {
+      border-start-end-radius: var(--rv-table-radius, var(--rv-radius-lg, 0.75rem));
+      background: inherit;
+    }
+
+    :scope:is([data-rv-appearance='outline'])
+      tbody:last-of-type
+      > tr:last-child
+      > :first-child[data-rv-table-part],
+    :scope:is([data-rv-appearance='grid'])
+      tbody:last-of-type
+      > tr:last-child
+      > :first-child[data-rv-table-part],
+    :scope:is([data-rv-appearance='filled'])
+      tbody:last-of-type
+      > tr:last-child
+      > :first-child[data-rv-table-part] {
+      border-end-start-radius: var(--rv-table-radius, var(--rv-radius-lg, 0.75rem));
+      background: inherit;
+    }
+
+    :scope:is([data-rv-appearance='outline'])
+      tbody:last-of-type
+      > tr:last-child
+      > :last-child[data-rv-table-part],
+    :scope:is([data-rv-appearance='grid'])
+      tbody:last-of-type
+      > tr:last-child
+      > :last-child[data-rv-table-part],
+    :scope:is([data-rv-appearance='filled'])
+      tbody:last-of-type
+      > tr:last-child
+      > :last-child[data-rv-table-part] {
+      border-end-end-radius: var(--rv-table-radius, var(--rv-radius-lg, 0.75rem));
+      background: inherit;
+    }
+
+    :scope:is([data-rv-header='brand']) thead th[data-rv-table-part] {
+      background: var(--rv-table-header-bg, var(--rv-color-primary, Highlight));
+      color: var(--rv-table-header-color, var(--rv-color-on-primary, HighlightText));
+    }
+
+    :scope:is([data-rv-header='filled']) thead th[data-rv-table-part] {
+      background: var(--rv-table-filled-bg, var(--rv-color-surface-raised, ButtonFace));
+      color: var(--rv-table-header-color, var(--rv-color-text, CanvasText));
+    }
+
+    .rv-table-loading-skeleton[data-rv-table-part]::before {
+      content: '';
+      display: block;
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 50%;
+      block-size: var(--rv-table-skeleton-height, 0.75rem);
+      translate: 0 -50%;
+      border-radius: var(--rv-table-skeleton-radius, 0.25rem);
+      background: var(--rv-table-skeleton-bg, var(--rv-color-surface-raised, ButtonFace));
+    }
+    .rv-table-loading-skeleton[data-rv-skeleton-align='center'] {
+      margin-inline: auto;
+    }
+    .rv-table-loading-skeleton[data-rv-skeleton-align='end'] {
+      margin-inline-start: auto;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .rv-table-loading-skeleton[data-rv-table-part]::before {
+        animation: rv-table-skeleton-pulse var(--rv-table-skeleton-duration, 1.4s) ease-in-out
+          infinite;
+      }
+      :scope[data-rv-page-motion] tbody[data-rv-table-part] {
+        --_rv-table-page-offset: var(--rv-table-page-motion-distance, 6px);
+        animation-duration: var(--rv-table-page-motion-duration, 180ms);
+        animation-timing-function: var(--rv-table-page-motion-easing, ease-out);
+      }
+      :scope:dir(rtl)[data-rv-page-motion^='next'] tbody[data-rv-table-part],
+      :scope:dir(ltr)[data-rv-page-motion^='previous'] tbody[data-rv-table-part] {
+        --_rv-table-page-offset: calc(-1 * var(--rv-table-page-motion-distance, 6px));
+      }
+      /* Sticky/pinned content fades only. Reveal never changes scroll geometry. */
+      :scope[data-rv-sticky][data-rv-page-motion] tbody[data-rv-table-part],
+      :scope[data-rv-page-motion] tbody[data-rv-table-part]:has([data-rv-pinned]) {
+        --_rv-table-page-offset: 0px;
+      }
+      :scope[data-rv-page-motion$='-a'] tbody[data-rv-table-part] {
+        animation-name: rv-table-page-enter-a;
+      }
+      :scope[data-rv-page-motion$='-b'] tbody[data-rv-table-part] {
+        animation-name: rv-table-page-enter-b;
+      }
+      :scope[data-rv-sticky][data-rv-page-motion$='-a'] tbody[data-rv-table-part],
+      :scope[data-rv-page-motion$='-a'] tbody[data-rv-table-part]:has([data-rv-pinned]),
+      :scope[data-rv-page-motion$='-a'] .rv-table-virtual tbody[data-rv-table-part] {
+        animation-name: rv-table-page-fade-a;
+      }
+      :scope[data-rv-sticky][data-rv-page-motion$='-b'] tbody[data-rv-table-part],
+      :scope[data-rv-page-motion$='-b'] tbody[data-rv-table-part]:has([data-rv-pinned]),
+      :scope[data-rv-page-motion$='-b'] .rv-table-virtual tbody[data-rv-table-part] {
+        animation-name: rv-table-page-fade-b;
+      }
+    }
+  }
+  @keyframes rv-table-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes rv-table-skeleton-pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes rv-table-page-fade-a {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes rv-table-page-fade-b {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes rv-table-page-enter-a {
+    from {
+      opacity: 0.55;
+      clip-path: inset(
+        0 max(0px, calc(-1 * var(--_rv-table-page-offset))) 0 max(0px, var(--_rv-table-page-offset))
+      );
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+  @keyframes rv-table-page-enter-b {
+    from {
+      opacity: 0.55;
+      clip-path: inset(
+        0 max(0px, calc(-1 * var(--_rv-table-page-offset))) 0 max(0px, var(--_rv-table-page-offset))
+      );
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+}
