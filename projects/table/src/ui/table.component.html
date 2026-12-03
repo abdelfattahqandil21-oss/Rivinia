@@ -5,8 +5,7 @@
 @let actions = rowActions();
 @let canEditRow = rowEditable();
 @let editingRow = rowEditor();
-@let controls =
-  (index ? 1 : 0) + (selectable ? 1 : 0) + (details ? 1 : 0) + (actions || canEditRow ? 1 : 0);
+@let controls = controlColumnCount();
 @let width = view.columns.length + controls;
 @let page = table.query().pagination;
 @let status = displayStatus();
@@ -18,7 +17,6 @@
 @if (searchable()) {
   <div class="rv-table-toolbar">
     <label class="rv-table-search">
-      <span class="rv-table-search-label">{{ searchLabel() }}</span>
       <span class="rv-table-search-control">
         <svg
           class="rv-table-search-icon"
@@ -189,94 +187,106 @@
           </tr>
         }
       </thead>
-      @if (simple) {
+      @if (status === 'loading') {
         <tbody>
-          @if (status === 'loading') {
+          @if (loadingTemplate(); as template) {
             <tr>
-              <td [attr.colspan]="view.columns.length + (index ? 1 : 0)">
-                @if (loadingTemplate(); as template) {
-                  <ng-container [ngTemplateOutlet]="template" />
-                } @else if (loadingAppearance() === 'skeleton') {
-                  <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
-                } @else if (loadingAppearance() === 'spinner') {
-                  <span class="rv-table-spinner" aria-hidden="true"></span>
-                }
+              <td [attr.colspan]="width">
+                <ng-container [ngTemplateOutlet]="template" />
               </td>
             </tr>
-          } @else {
-            @for (entry of view.rows; track entry.id; let rowIndex = $index) {
-              <tr data-rv-row>
-                @if (index) {
-                  <td>{{ view.start + rowIndex + 1 }}</td>
-                }
-                @for (cell of simpleColumns(); track cell.column.id; let columnIndex = $index) {
-                  @let column = cell.column;
-                  @let template = cell.template;
-                  @let value = column.accessor(entry.row);
-                  @if (column.rowHeader) {
-                    <th
-                      scope="row"
-                      [class]="cellClass(column, entry.row)"
-                      [style.text-align]="column.align"
-                    >
-                      @if (template) {
-                        <ng-container
-                          [ngTemplateOutlet]="template"
-                          [ngTemplateOutletContext]="{
-                            $implicit: entry.row,
-                            value,
-                            rowId: entry.id,
-                            columnId: column.id,
-                            rowIndex,
-                            columnIndex,
-                            absoluteRowIndex: rowAbsoluteIndex(entry.id, rowIndex),
-                          }"
-                        />
-                      } @else {
-                        {{ column.formatter ? column.formatter(value, entry.row) : value }}
-                      }
-                    </th>
-                  } @else {
-                    <td [class]="cellClass(column, entry.row)" [style.text-align]="column.align">
-                      @if (template) {
-                        <ng-container
-                          [ngTemplateOutlet]="template"
-                          [ngTemplateOutletContext]="{
-                            $implicit: entry.row,
-                            value,
-                            rowId: entry.id,
-                            columnId: column.id,
-                            rowIndex,
-                            columnIndex,
-                            absoluteRowIndex: rowAbsoluteIndex(entry.id, rowIndex),
-                          }"
-                        />
-                      } @else {
-                        {{ column.formatter ? column.formatter(value, entry.row) : value }}
-                      }
-                    </td>
-                  }
+          } @else if (loadingAppearance() === 'skeleton') {
+            @for (row of skeletonRows(); track row) {
+              <tr aria-hidden="true">
+                @for (column of skeletonColumns(); track column) {
+                  <td>
+                    <span class="rv-table-loading-skeleton"></span>
+                  </td>
                 }
               </tr>
-            } @empty {
-              @if (
-                status === 'error'
-                  ? ''
-                  : table.query().search || table.query().filters
-                    ? 'No matching rows'
-                    : 'No rows';
-                as message
-              ) {
-                <tr>
-                  <td [attr.colspan]="view.columns.length + (index ? 1 : 0)">
-                    @if (emptyTemplate(); as template) {
-                      <ng-container [ngTemplateOutlet]="template" />
+            }
+          } @else if (loadingAppearance() === 'spinner') {
+            <tr aria-hidden="true">
+              <td [attr.colspan]="width">
+                <span class="rv-table-spinner"></span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      } @else if (simple) {
+        <tbody>
+          @for (entry of view.rows; track entry.id; let rowIndex = $index) {
+            <tr data-rv-row>
+              @if (index) {
+                <td>{{ view.start + rowIndex + 1 }}</td>
+              }
+              @for (cell of simpleColumns(); track cell.column.id; let columnIndex = $index) {
+                @let column = cell.column;
+                @let template = cell.template;
+                @let value = column.accessor(entry.row);
+                @if (column.rowHeader) {
+                  <th
+                    scope="row"
+                    [class]="cellClass(column, entry.row)"
+                    [style.text-align]="column.align"
+                  >
+                    @if (template) {
+                      <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="{
+                          $implicit: entry.row,
+                          value,
+                          rowId: entry.id,
+                          columnId: column.id,
+                          rowIndex,
+                          columnIndex,
+                          absoluteRowIndex: rowAbsoluteIndex(entry.id, rowIndex),
+                        }"
+                      />
                     } @else {
-                      {{ message }}
+                      {{ column.formatter ? column.formatter(value, entry.row) : value }}
+                    }
+                  </th>
+                } @else {
+                  <td [class]="cellClass(column, entry.row)" [style.text-align]="column.align">
+                    @if (template) {
+                      <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="{
+                          $implicit: entry.row,
+                          value,
+                          rowId: entry.id,
+                          columnId: column.id,
+                          rowIndex,
+                          columnIndex,
+                          absoluteRowIndex: rowAbsoluteIndex(entry.id, rowIndex),
+                        }"
+                      />
+                    } @else {
+                      {{ column.formatter ? column.formatter(value, entry.row) : value }}
                     }
                   </td>
-                </tr>
+                }
               }
+            </tr>
+          } @empty {
+            @if (
+              status === 'error'
+                ? ''
+                : table.query().search || table.query().filters
+                  ? 'No matching rows'
+                  : 'No rows';
+              as message
+            ) {
+              <tr>
+                <td [attr.colspan]="view.columns.length + (index ? 1 : 0)">
+                  @if (emptyTemplate(); as template) {
+                    <ng-container [ngTemplateOutlet]="template" />
+                  } @else {
+                    {{ message }}
+                  }
+                </td>
+              </tr>
             }
           }
         </tbody>
@@ -299,311 +309,292 @@
                 </th>
               </tr>
             }
-            @if (status === 'loading') {
-              <tr>
-                <td [attr.colspan]="width">
-                  @if (loadingTemplate(); as template) {
-                    <ng-container [ngTemplateOutlet]="template" />
-                  } @else if (loadingAppearance() === 'skeleton') {
-                    <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
-                  } @else if (loadingAppearance() === 'spinner') {
-                    <span class="rv-table-spinner" aria-hidden="true"></span>
-                  }
-                </td>
-              </tr>
-            } @else {
-              @for (entry of group.rows; track entry.id; let groupIndex = $index) {
-                @let rowIndex = group.offset + groupIndex;
-                @let spanRow = layout.spans.get(rowIndex);
-                @let mappedColumns = layout.visible.get(rowIndex);
-                @let state = rowPresentation(entry.row);
-                @let rowBusy =
-                  state === 'inserting' || state === 'updating' || state === 'deleting';
-                <tr
-                  data-rv-row
-                  [attr.aria-rowindex]="virtual ? rowIndex + 2 : null"
-                  [attr.data-rv-state]="state === 'idle' ? null : state"
-                  [attr.aria-busy]="rowBusy ? 'true' : null"
-                  [attr.data-rv-selected]="selected().has(entry.id) ? '' : null"
-                >
-                  @if (index) {
-                    <td>{{ view.start + rowIndex + 1 }}</td>
-                  }
-                  @if (selectable) {
-                    <td>
-                      <input
-                        type="checkbox"
-                        [checked]="selected().has(entry.id)"
-                        [disabled]="state === 'deleting'"
-                        [attr.aria-label]="'Select row ' + (view.start + rowIndex + 1)"
-                        (change)="toggleSelection(entry.id)"
-                      />
-                    </td>
-                  }
-                  @if (details) {
-                    <td>
-                      <button
-                        type="button"
-                        [attr.aria-expanded]="expanded().has(entry.id)"
-                        (click)="toggleDetails(entry.id)"
-                      >
-                        Details
-                      </button>
-                    </td>
-                  }
-                  @if (actions || canEditRow) {
-                    <td>
-                      @if (state !== 'deleting') {
-                        @if (actions) {
-                          <ng-container
-                            [ngTemplateOutlet]="actions"
-                            [ngTemplateOutletContext]="{
-                              $implicit: entry.row,
-                              rowId: entry.id,
-                              rowIndex,
-                            }"
-                          />
-                        }
-                        @if (canEditRow) {
-                          <button
-                            type="button"
-                            class="rv-table-edit-row"
-                            (click)="beginRowEdit(entry.id, entry.row, $event)"
-                          >
-                            Edit row
-                          </button>
-                        }
-                      }
-                    </td>
-                  }
-                  @for (
-                    column of mappedColumns ?? view.columns;
-                    track column.id;
-                    let visibleIndex = $index
-                  ) {
-                    @let columnIndex =
-                      mappedColumns
-                        ? (layout.indices.get(column.id) ?? visibleIndex)
-                        : visibleIndex;
-                    @let span = spanRow?.get(columnIndex);
-                    @let template = custom?.get(column);
-                    @let value = column.accessor(entry.row);
-                    @let position = pins?.get(column.id);
-                    @let pending = pendingScope(entry.row, column.id, rowBusy);
-                    @let pendingAppearance =
-                      pending === 'row' ? rowLoadingAppearance() : cellLoadingAppearance();
-                    @let pendingSlot = pendingTemplate();
-                    @let editable =
-                      !pending && !!column.prepareEdit && (column.canEdit?.(entry.row) ?? true);
-                    @let activeEdit = !!edit && edit.id === entry.id && edit.column === column;
-                    @if (column.rowHeader) {
-                      <th
-                        scope="row"
-                        [attr.id]="hasHeaderIds ? rowHeaderId(entry.id, column.id) : null"
-                        [attr.headers]="
-                          cellHeaders(
+            @for (entry of group.rows; track entry.id; let groupIndex = $index) {
+              @let rowIndex = group.offset + groupIndex;
+              @let spanRow = layout.spans.get(rowIndex);
+              @let mappedColumns = layout.visible.get(rowIndex);
+              @let state = rowPresentation(entry.row);
+              @let rowBusy = state === 'inserting' || state === 'updating' || state === 'deleting';
+              <tr
+                data-rv-row
+                [attr.aria-rowindex]="virtual ? rowIndex + 2 : null"
+                [attr.data-rv-state]="state === 'idle' ? null : state"
+                [attr.aria-busy]="rowBusy ? 'true' : null"
+                [attr.data-rv-selected]="selected().has(entry.id) ? '' : null"
+              >
+                @if (index) {
+                  <td>{{ view.start + rowIndex + 1 }}</td>
+                }
+                @if (selectable) {
+                  <td>
+                    <input
+                      type="checkbox"
+                      [checked]="selected().has(entry.id)"
+                      [disabled]="state === 'deleting'"
+                      [attr.aria-label]="'Select row ' + (view.start + rowIndex + 1)"
+                      (change)="toggleSelection(entry.id)"
+                    />
+                  </td>
+                }
+                @if (details) {
+                  <td>
+                    <button
+                      type="button"
+                      [attr.aria-expanded]="expanded().has(entry.id)"
+                      (click)="toggleDetails(entry.id)"
+                    >
+                      Details
+                    </button>
+                  </td>
+                }
+                @if (actions || canEditRow) {
+                  <td>
+                    @if (state !== 'deleting') {
+                      @if (actions) {
+                        <ng-container
+                          [ngTemplateOutlet]="actions"
+                          [ngTemplateOutletContext]="{
+                            $implicit: entry.row,
+                            rowId: entry.id,
                             rowIndex,
-                            columnIndex,
-                            span?.rows ?? 1,
-                            span?.columns ?? 1,
-                            rowHeaderId(entry.id, column.id)
-                          )
-                        "
-                        [attr.rowspan]="span?.rows"
-                        [attr.colspan]="span?.columns"
-                        [attr.data-rv-pinned]="position ? '' : null"
-                        [style.inset-inline-start]="position?.start"
-                        [style.inset-inline-end]="position?.end"
-                        [style.text-align]="column.align"
-                        [class]="cellClass(column, entry.row)"
-                        [attr.data-rv-editable]="editable ? '' : null"
-                        [attr.aria-busy]="pending ? 'true' : null"
-                        [attr.data-rv-editing]="activeEdit ? '' : null"
-                        [attr.tabindex]="editable && !activeEdit ? 0 : null"
-                        [attr.aria-keyshortcuts]="editable && !activeEdit ? 'Enter F2' : null"
-                        (dblclick)="beginEdit(entry.id, entry.row, column, value, $event)"
-                        (keydown)="beginEdit(entry.id, entry.row, column, value, $event)"
-                      >
-                        @if (pending && pendingSlot && (pending === 'cell' || visibleIndex === 0)) {
-                          <ng-container
-                            [ngTemplateOutlet]="pendingSlot"
-                            [ngTemplateOutletContext]="{
-                              $implicit: entry.row,
-                              columnId: column.id,
-                              scope: pending,
-                            }"
-                          />
-                        } @else if (pending && pendingAppearance === 'skeleton') {
-                          <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
-                        } @else if (edit && edit.id === entry.id && edit.column === column) {
-                          <input
-                            #editorInput
-                            class="rv-table-editor"
-                            type="text"
-                            [attr.aria-label]="'Edit ' + headerText(column.header)"
-                            [attr.aria-invalid]="edit.invalid ? 'true' : null"
-                            [value]="edit.draft"
-                            (input)="draftEdit(editorInput.value)"
-                            (keydown)="finishEdit($event)"
-                          />
-                          @if (edit.invalid) {
-                            <span role="alert">Enter a valid value</span>
-                          }
-                        } @else if (template) {
-                          <ng-container
-                            [ngTemplateOutlet]="template"
-                            [ngTemplateOutletContext]="{
-                              $implicit: entry.row,
-                              value,
-                              rowId: entry.id,
-                              columnId: column.id,
-                              rowIndex,
-                              columnIndex,
-                              absoluteRowIndex: rowAbsoluteIndex(entry.id, rowIndex),
-                            }"
-                          />
-                        } @else {
-                          {{ column.formatter ? column.formatter(value, entry.row) : value }}
-                        }
-                        @if (
-                          pending &&
-                          !pendingSlot &&
-                          pendingAppearance === 'spinner' &&
-                          (pending === 'cell' || visibleIndex === 0)
-                        ) {
-                          <span class="rv-table-spinner" aria-hidden="true"></span>
-                        }
-                      </th>
-                    } @else {
-                      <td
-                        [attr.headers]="
-                          cellHeaders(rowIndex, columnIndex, span?.rows ?? 1, span?.columns ?? 1)
-                        "
-                        [attr.rowspan]="span?.rows"
-                        [attr.colspan]="span?.columns"
-                        [attr.data-rv-pinned]="position ? '' : null"
-                        [style.inset-inline-start]="position?.start"
-                        [style.inset-inline-end]="position?.end"
-                        [style.text-align]="column.align"
-                        [class]="cellClass(column, entry.row)"
-                        [attr.data-rv-editable]="editable ? '' : null"
-                        [attr.aria-busy]="pending ? 'true' : null"
-                        [attr.data-rv-editing]="activeEdit ? '' : null"
-                        [attr.tabindex]="editable && !activeEdit ? 0 : null"
-                        [attr.aria-keyshortcuts]="editable && !activeEdit ? 'Enter F2' : null"
-                        (dblclick)="beginEdit(entry.id, entry.row, column, value, $event)"
-                        (keydown)="beginEdit(entry.id, entry.row, column, value, $event)"
-                      >
-                        @if (pending && pendingSlot && (pending === 'cell' || visibleIndex === 0)) {
-                          <ng-container
-                            [ngTemplateOutlet]="pendingSlot"
-                            [ngTemplateOutletContext]="{
-                              $implicit: entry.row,
-                              columnId: column.id,
-                              scope: pending,
-                            }"
-                          />
-                        } @else if (pending && pendingAppearance === 'skeleton') {
-                          <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
-                        } @else if (edit && edit.id === entry.id && edit.column === column) {
-                          <input
-                            #editorInput
-                            class="rv-table-editor"
-                            type="text"
-                            [attr.aria-label]="'Edit ' + headerText(column.header)"
-                            [attr.aria-invalid]="edit.invalid ? 'true' : null"
-                            [value]="edit.draft"
-                            (input)="draftEdit(editorInput.value)"
-                            (keydown)="finishEdit($event)"
-                          />
-                          @if (edit.invalid) {
-                            <span role="alert">Enter a valid value</span>
-                          }
-                        } @else if (template) {
-                          <ng-container
-                            [ngTemplateOutlet]="template"
-                            [ngTemplateOutletContext]="{
-                              $implicit: entry.row,
-                              value,
-                              rowId: entry.id,
-                              columnId: column.id,
-                              rowIndex,
-                              columnIndex,
-                              absoluteRowIndex: rowAbsoluteIndex(entry.id, rowIndex),
-                            }"
-                          />
-                        } @else {
-                          {{ column.formatter ? column.formatter(value, entry.row) : value }}
-                        }
-                        @if (
-                          pending &&
-                          !pendingSlot &&
-                          pendingAppearance === 'spinner' &&
-                          (pending === 'cell' || visibleIndex === 0)
-                        ) {
-                          <span class="rv-table-spinner" aria-hidden="true"></span>
-                        }
-                      </td>
+                          }"
+                        />
+                      }
+                      @if (canEditRow) {
+                        <button
+                          type="button"
+                          class="rv-table-edit-row"
+                          (click)="beginRowEdit(entry.id, entry.row, $event)"
+                        >
+                          Edit row
+                        </button>
+                      }
                     }
-                  }
-                </tr>
-                @if (editingRow && editingRow.id === entry.id) {
-                  <tr>
-                    <td [attr.colspan]="width">
-                      <div class="rv-table-row-editor" role="group" aria-label="Edit row">
-                        @for (draft of editingRow.drafts; track draft.column.id) {
-                          <label>
-                            {{ headerText(draft.column.header) }}
-                            <input
-                              #draftInput
-                              type="text"
-                              [value]="draft.value"
-                              [attr.aria-invalid]="
-                                editingRow.invalidId === draft.column.id ? 'true' : null
-                              "
-                              (input)="draftRowCell(draft.column.id, draftInput.value)"
-                            />
-                          </label>
-                        }
-                        @if (editingRow.invalidId) {
+                  </td>
+                }
+                @for (
+                  column of mappedColumns ?? view.columns;
+                  track column.id;
+                  let visibleIndex = $index
+                ) {
+                  @let columnIndex =
+                    mappedColumns ? (layout.indices.get(column.id) ?? visibleIndex) : visibleIndex;
+                  @let span = spanRow?.get(columnIndex);
+                  @let template = custom?.get(column);
+                  @let value = column.accessor(entry.row);
+                  @let position = pins?.get(column.id);
+                  @let pending = pendingScope(entry.row, column.id, rowBusy);
+                  @let pendingAppearance =
+                    pending === 'row' ? rowLoadingAppearance() : cellLoadingAppearance();
+                  @let pendingSlot = pendingTemplate();
+                  @let editable =
+                    !pending && !!column.prepareEdit && (column.canEdit?.(entry.row) ?? true);
+                  @let activeEdit = !!edit && edit.id === entry.id && edit.column === column;
+                  @if (column.rowHeader) {
+                    <th
+                      scope="row"
+                      [attr.id]="hasHeaderIds ? rowHeaderId(entry.id, column.id) : null"
+                      [attr.headers]="
+                        cellHeaders(
+                          rowIndex,
+                          columnIndex,
+                          span?.rows ?? 1,
+                          span?.columns ?? 1,
+                          rowHeaderId(entry.id, column.id)
+                        )
+                      "
+                      [attr.rowspan]="span?.rows"
+                      [attr.colspan]="span?.columns"
+                      [attr.data-rv-pinned]="position ? '' : null"
+                      [style.inset-inline-start]="position?.start"
+                      [style.inset-inline-end]="position?.end"
+                      [style.text-align]="column.align"
+                      [class]="cellClass(column, entry.row)"
+                      [attr.data-rv-editable]="editable ? '' : null"
+                      [attr.aria-busy]="pending ? 'true' : null"
+                      [attr.data-rv-editing]="activeEdit ? '' : null"
+                      [attr.tabindex]="editable && !activeEdit ? 0 : null"
+                      [attr.aria-keyshortcuts]="editable && !activeEdit ? 'Enter F2' : null"
+                      (dblclick)="beginEdit(entry.id, entry.row, column, value, $event)"
+                      (keydown)="beginEdit(entry.id, entry.row, column, value, $event)"
+                    >
+                      @if (pending && pendingSlot && (pending === 'cell' || visibleIndex === 0)) {
+                        <ng-container
+                          [ngTemplateOutlet]="pendingSlot"
+                          [ngTemplateOutletContext]="{
+                            $implicit: entry.row,
+                            columnId: column.id,
+                            scope: pending,
+                          }"
+                        />
+                      } @else if (pending && pendingAppearance === 'skeleton') {
+                        <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
+                      } @else if (edit && edit.id === entry.id && edit.column === column) {
+                        <input
+                          #editorInput
+                          class="rv-table-editor"
+                          type="text"
+                          [attr.aria-label]="'Edit ' + headerText(column.header)"
+                          [attr.aria-invalid]="edit.invalid ? 'true' : null"
+                          [value]="edit.draft"
+                          (input)="draftEdit(editorInput.value)"
+                          (keydown)="finishEdit($event)"
+                        />
+                        @if (edit.invalid) {
                           <span role="alert">Enter a valid value</span>
                         }
-                        <button type="button" (click)="finishRowEdit($event, true)">
-                          Save row
-                        </button>
-                        <button type="button" (click)="finishRowEdit($event, false)">
-                          Cancel row edit
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                }
-                @if (details && expanded().has(entry.id)) {
-                  <tr>
-                    <td [attr.colspan]="width">
-                      <ng-container
-                        [ngTemplateOutlet]="details"
-                        [ngTemplateOutletContext]="{ $implicit: entry.row }"
-                      />
-                    </td>
-                  </tr>
-                }
-              } @empty {
-                @if (status !== 'error') {
-                  <tr>
-                    <td [attr.colspan]="width">
-                      @if (emptyTemplate(); as template) {
-                        <ng-container [ngTemplateOutlet]="template" />
+                      } @else if (template) {
+                        <ng-container
+                          [ngTemplateOutlet]="template"
+                          [ngTemplateOutletContext]="{
+                            $implicit: entry.row,
+                            value,
+                            rowId: entry.id,
+                            columnId: column.id,
+                            rowIndex,
+                            columnIndex,
+                            absoluteRowIndex: rowAbsoluteIndex(entry.id, rowIndex),
+                          }"
+                        />
                       } @else {
-                        {{
-                          table.query().search || table.query().filters
-                            ? 'No matching rows'
-                            : 'No rows'
-                        }}
+                        {{ column.formatter ? column.formatter(value, entry.row) : value }}
+                      }
+                      @if (
+                        pending &&
+                        !pendingSlot &&
+                        pendingAppearance === 'spinner' &&
+                        (pending === 'cell' || visibleIndex === 0)
+                      ) {
+                        <span class="rv-table-spinner" aria-hidden="true"></span>
+                      }
+                    </th>
+                  } @else {
+                    <td
+                      [attr.headers]="
+                        cellHeaders(rowIndex, columnIndex, span?.rows ?? 1, span?.columns ?? 1)
+                      "
+                      [attr.rowspan]="span?.rows"
+                      [attr.colspan]="span?.columns"
+                      [attr.data-rv-pinned]="position ? '' : null"
+                      [style.inset-inline-start]="position?.start"
+                      [style.inset-inline-end]="position?.end"
+                      [style.text-align]="column.align"
+                      [class]="cellClass(column, entry.row)"
+                      [attr.data-rv-editable]="editable ? '' : null"
+                      [attr.aria-busy]="pending ? 'true' : null"
+                      [attr.data-rv-editing]="activeEdit ? '' : null"
+                      [attr.tabindex]="editable && !activeEdit ? 0 : null"
+                      [attr.aria-keyshortcuts]="editable && !activeEdit ? 'Enter F2' : null"
+                      (dblclick)="beginEdit(entry.id, entry.row, column, value, $event)"
+                      (keydown)="beginEdit(entry.id, entry.row, column, value, $event)"
+                    >
+                      @if (pending && pendingSlot && (pending === 'cell' || visibleIndex === 0)) {
+                        <ng-container
+                          [ngTemplateOutlet]="pendingSlot"
+                          [ngTemplateOutletContext]="{
+                            $implicit: entry.row,
+                            columnId: column.id,
+                            scope: pending,
+                          }"
+                        />
+                      } @else if (pending && pendingAppearance === 'skeleton') {
+                        <span class="rv-table-loading-skeleton" aria-hidden="true"></span>
+                      } @else if (edit && edit.id === entry.id && edit.column === column) {
+                        <input
+                          #editorInput
+                          class="rv-table-editor"
+                          type="text"
+                          [attr.aria-label]="'Edit ' + headerText(column.header)"
+                          [attr.aria-invalid]="edit.invalid ? 'true' : null"
+                          [value]="edit.draft"
+                          (input)="draftEdit(editorInput.value)"
+                          (keydown)="finishEdit($event)"
+                        />
+                        @if (edit.invalid) {
+                          <span role="alert">Enter a valid value</span>
+                        }
+                      } @else if (template) {
+                        <ng-container
+                          [ngTemplateOutlet]="template"
+                          [ngTemplateOutletContext]="{
+                            $implicit: entry.row,
+                            value,
+                            rowId: entry.id,
+                            columnId: column.id,
+                            rowIndex,
+                            columnIndex,
+                            absoluteRowIndex: rowAbsoluteIndex(entry.id, rowIndex),
+                          }"
+                        />
+                      } @else {
+                        {{ column.formatter ? column.formatter(value, entry.row) : value }}
+                      }
+                      @if (
+                        pending &&
+                        !pendingSlot &&
+                        pendingAppearance === 'spinner' &&
+                        (pending === 'cell' || visibleIndex === 0)
+                      ) {
+                        <span class="rv-table-spinner" aria-hidden="true"></span>
                       }
                     </td>
-                  </tr>
+                  }
                 }
+              </tr>
+              @if (editingRow && editingRow.id === entry.id) {
+                <tr>
+                  <td [attr.colspan]="width">
+                    <div class="rv-table-row-editor" role="group" aria-label="Edit row">
+                      @for (draft of editingRow.drafts; track draft.column.id) {
+                        <label>
+                          {{ headerText(draft.column.header) }}
+                          <input
+                            #draftInput
+                            type="text"
+                            [value]="draft.value"
+                            [attr.aria-invalid]="
+                              editingRow.invalidId === draft.column.id ? 'true' : null
+                            "
+                            (input)="draftRowCell(draft.column.id, draftInput.value)"
+                          />
+                        </label>
+                      }
+                      @if (editingRow.invalidId) {
+                        <span role="alert">Enter a valid value</span>
+                      }
+                      <button type="button" (click)="finishRowEdit($event, true)">Save row</button>
+                      <button type="button" (click)="finishRowEdit($event, false)">
+                        Cancel row edit
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+              @if (details && expanded().has(entry.id)) {
+                <tr>
+                  <td [attr.colspan]="width">
+                    <ng-container
+                      [ngTemplateOutlet]="details"
+                      [ngTemplateOutletContext]="{ $implicit: entry.row }"
+                    />
+                  </td>
+                </tr>
+              }
+            } @empty {
+              @if (status !== 'error') {
+                <tr>
+                  <td [attr.colspan]="width">
+                    @if (emptyTemplate(); as template) {
+                      <ng-container [ngTemplateOutlet]="template" />
+                    } @else {
+                      {{
+                        table.query().search || table.query().filters
+                          ? 'No matching rows'
+                          : 'No rows'
+                      }}
+                    }
+                  </td>
+                </tr>
               }
             }
             @if (virtual?.after) {

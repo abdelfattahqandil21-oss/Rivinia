@@ -268,6 +268,24 @@ export class RiviniaTableComponent<TRow> {
       rows: hidden?.size ? view.rows.filter(({ id }) => !hidden.has(id)) : view.rows,
     };
   });
+  protected readonly controlColumnCount = computed(
+    () =>
+      Number(this.showIndex()) +
+      Number(this.selectionMode() !== 'none') +
+      Number(!!this.rowDetails()) +
+      Number(!!this.rowActions() || this.rowEditable()),
+  );
+  protected readonly skeletonColumns = computed(() =>
+    Array.from(
+      { length: this.displayView().columns.length + this.controlColumnCount() },
+      (_, index) => index,
+    ),
+  );
+  protected readonly skeletonRows = computed(() => {
+    const pageSize = this.table.query().pagination?.pageSize;
+    const count = pageSize === undefined ? 5 : Math.min(pageSize, 10);
+    return Array.from({ length: count }, (_, index) => index);
+  });
   protected readonly pageCount = computed(() => {
     const page = this.table.query().pagination;
     const total = this.displayView().total;

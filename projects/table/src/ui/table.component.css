@@ -404,10 +404,6 @@ span[role='alert'] {
   line-height: 1;
 }
 
-:host-context([dir='rtl']) .rv-table-directional-icon {
-  transform: scaleX(-1);
-}
-
 @media (max-width: 36rem) {
   .rv-table-pagination,
   .rv-table-pagination-controls {
