@@ -714,7 +714,10 @@
 
 .rv-select-option {
   gap: var(--rv-select-option-gap, var(--rv-space-2, 0.5rem));
-  padding: var(--rv-select-option-padding-block, var(--rv-select-default-option-padding-block, 0.5rem))
+  padding: var(
+      --rv-select-option-padding-block,
+      var(--rv-select-default-option-padding-block, 0.5rem)
+    )
     var(--rv-select-option-padding-inline, var(--rv-select-default-option-padding-inline, 0.625rem));
 }
 
