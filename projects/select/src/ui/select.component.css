@@ -22,6 +22,10 @@
 
 .rv-select-field[data-size='small'] {
   --rv-select-control-height: var(--rv-control-height-sm, 2rem);
+  --rv-select-default-option-min-height: var(--rv-select-control-height);
+  --rv-select-default-option-padding-block: 0.25rem;
+  --rv-select-default-option-padding-inline: 0.5rem;
+  --rv-select-default-list-padding: 0.25rem;
 }
 
 .rv-select-field[data-size='large'] {
@@ -417,7 +421,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  padding: 0.375rem;
+  padding: var(--rv-select-default-list-padding, 0.375rem);
   outline-offset: -2px;
 }
 
@@ -702,13 +706,16 @@
 }
 
 .rv-select-option:not(.rv-select-option-virtual) {
-  min-block-size: var(--rv-select-option-min-height, var(--rv-control-height-md, 2.5rem));
+  min-block-size: var(
+    --rv-select-option-min-height,
+    var(--rv-select-default-option-min-height, var(--rv-control-height-md, 2.5rem))
+  );
 }
 
 .rv-select-option {
   gap: var(--rv-select-option-gap, var(--rv-space-2, 0.5rem));
-  padding: var(--rv-select-option-padding-block, 0.5rem)
-    var(--rv-select-option-padding-inline, 0.625rem);
+  padding: var(--rv-select-option-padding-block, var(--rv-select-default-option-padding-block, 0.5rem))
+    var(--rv-select-option-padding-inline, var(--rv-select-default-option-padding-inline, 0.625rem));
 }
 
 .rv-select-option[aria-selected='false'][aria-disabled='false']:hover {
