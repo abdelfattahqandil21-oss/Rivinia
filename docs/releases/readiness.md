@@ -11,7 +11,7 @@ Target: 2.0.0-alpha.2
 | http | TEST_PREPARED | Target member |
 | i18n | TEST_PREPARED | Target member |
 | menu | PLANNED | Target member |
-| modal | PLANNED | Target member |
+| modal | TEST_PREPARED | Target member |
 | select | TEST_PREPARED | Target member |
 | table | TEST_PREPARED | Target member |
 | theme | TEST_PREPARED | Target member |
@@ -86,3 +86,18 @@ See [Toast implementation checkpoint](../../specs/toast/implementation.md)
 for evidence and open gates. Status remains TEST_PREPARED pending actual
 Rivinia Modal integration, manual accessibility, full framework cascade
 and remaining acceptance review. Release approval is not inferred.
+
+## Modal presentation checkpoint — 2026-12-03
+
+The final presentation and routing candidate exported verified Core, Toast,
+and Modal alpha.2 packages. Browser verification recorded 45/45 Modal,
+42/42 Toast, 36/36 targeted Select, and 70/71 Table tests (one previously
+deferred Angular hydration-retention test). The external consumer installed
+matching package bytes and passed its production build; the owner accepted
+the nested modal playground and authorized a local checkpoint.
+
+Modal development is closed for this checkpoint, not admitted for deployment.
+Keep TEST_PREPARED pending remaining applicable gates: Menu and Datepicker
+integration, manual assistive technology, retained-heap baseline, complete
+cascade coverage, cross-manager inactive presentation, and native scoped View
+Transition verification beyond the tested fallback. No publication authorized.

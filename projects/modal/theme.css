@@ -1,0 +1,235 @@
+/* Optional presentation. Structural styles remain in the native panel. */
+@layer rivinia-modal {
+  @scope (rv-modal-panel) to (rv-modal-panel) {
+    .rv-modal-dialog {
+      --rv-modal-motion-enabled: 1;
+      color: var(--rv-modal-color, var(--rv-color-text, #182230));
+      background: var(--rv-modal-bg, var(--rv-color-surface, #fff));
+      border: var(--rv-modal-border, 1px solid var(--rv-color-border, #d7dee8));
+      border-radius: var(--rv-modal-radius, var(--rv-radius-lg, 0.875rem));
+      box-shadow: var(--rv-modal-shadow, 0 24px 72px #10182838, 0 4px 16px #10182815);
+    }
+    .rv-modal-dialog[data-size='full'],
+    .rv-modal-dialog[data-maximized] {
+      border-radius: var(--rv-modal-full-radius, 0);
+    }
+    .rv-modal-dialog::backdrop {
+      background: var(--rv-modal-backdrop, var(--rv-color-backdrop, #10182870));
+      backdrop-filter: blur(var(--rv-modal-backdrop-blur, 0px));
+    }
+    .rv-modal-dialog[data-inactive]::backdrop {
+      background: transparent;
+      backdrop-filter: none;
+    }
+    .rv-modal-dialog[data-loading='backdrop'] {
+      background: transparent;
+      color: var(--rv-modal-loading-color, #fff);
+      box-shadow: none;
+      border: 0;
+    }
+    .rv-modal-dialog[data-loading='backdrop']:not([data-inactive])::backdrop {
+      background: var(--rv-modal-loading-backdrop, rgb(0 0 0 / 65%));
+      backdrop-filter: blur(var(--rv-modal-loading-blur, 0px));
+    }
+    .rv-modal-preloading .rv-modal-spinner {
+      --rv-modal-spinner-size: var(--rv-modal-preload-spinner-size, 3rem);
+      border-color: #ffffff45;
+      border-inline-end-color: var(--rv-modal-spinner-color, currentColor);
+    }
+    .rv-modal-preload-close {
+      background: transparent;
+      border: 1px solid currentColor;
+      border-radius: var(--rv-modal-control-radius, 0.5rem);
+      padding: 0.375rem 0.75rem;
+      cursor: pointer;
+    }
+    .rv-modal-dialog[data-loading='overlay'] .rv-modal-loading {
+      background: var(--rv-modal-loading-overlay-bg, transparent);
+    }
+
+    .rv-modal-header {
+      background: var(--rv-modal-header-bg, transparent);
+      border-radius: var(--rv-modal-header-radius, 0);
+      border-block-end: var(--rv-modal-header-border, 1px solid var(--rv-color-border, #d7dee8));
+      box-shadow: var(--rv-modal-header-shadow, none);
+    }
+    .rv-modal-title {
+      margin: 0;
+      font-size: var(--rv-modal-title-size, 1.125rem);
+      font-weight: 650;
+      line-height: 1.4;
+    }
+    .rv-modal-description {
+      margin: 0.25rem 0 0;
+      color: var(--rv-modal-muted, var(--rv-color-text-muted, #526070));
+      font-size: 0.875rem;
+    }
+    .rv-modal-body {
+      background: var(--rv-modal-body-bg, transparent);
+    }
+    .rv-modal-footer {
+      background: var(--rv-modal-footer-bg, transparent);
+      border-radius: var(--rv-modal-footer-radius, 0);
+      border-block-start: var(--rv-modal-footer-border, 1px solid var(--rv-color-border, #d7dee8));
+      box-shadow: var(--rv-modal-footer-shadow, none);
+    }
+    :is(.rv-modal-icon-button, .rv-modal-action, .rv-modal-more > summary) {
+      font: inherit;
+      color: inherit;
+      background: var(--rv-color-surface, #fff);
+      border: 1px solid var(--rv-color-border, #d7dee8);
+      border-radius: var(--rv-modal-control-radius, var(--rv-radius-sm, 0.5rem));
+      cursor: pointer;
+    }
+    .rv-modal-icon-button {
+      border-color: transparent;
+      background: transparent;
+    }
+    .rv-modal-action,
+    .rv-modal-more > summary {
+      padding: 0.5rem 0.875rem;
+      min-block-size: 2.25rem;
+      box-sizing: border-box;
+    }
+    .rv-modal-action[data-appearance='primary'] {
+      background: var(--rv-color-primary, #005fcc);
+      color: var(--rv-color-on-primary, #fff);
+      border-color: transparent;
+    }
+    .rv-modal-action[data-appearance='danger'] {
+      background: var(--rv-color-danger-bg, #fee2e2);
+      color: var(--rv-color-danger-text, #991b1b);
+    }
+    .rv-modal-action[data-appearance='ghost'] {
+      background: transparent;
+      border-color: transparent;
+    }
+    :is(.rv-modal-icon-button, .rv-modal-action):disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    :is(.rv-modal-icon-button, .rv-modal-more > summary):hover {
+      background: var(--rv-color-surface-hover, #eef2f7);
+    }
+    :is(.rv-modal-icon-button, .rv-modal-action, .rv-modal-more > summary):focus-visible {
+      outline: 2px solid var(--rv-color-focus, #005fcc);
+      outline-offset: 2px;
+    }
+    .rv-modal-skeleton span {
+      background: var(--rv-modal-skeleton-bg, var(--rv-color-surface-active, #e2e8f0));
+      border-radius: var(--rv-modal-skeleton-radius, 0.375rem);
+    }
+    .rv-modal-spinner {
+      box-sizing: border-box;
+      border: 2px solid var(--rv-color-border, #d7dee8);
+      border-inline-end-color: var(--rv-modal-spinner-color, var(--rv-color-primary, #005fcc));
+      border-radius: 50%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .rv-modal-dialog[open]:not([data-motion='none']) {
+        transition:
+          opacity var(--rv-modal-restore-duration, 180ms) var(--rv-modal-restore-easing, ease-out),
+          inline-size var(--rv-modal-resize-duration, 0ms) var(--rv-modal-resize-easing, ease-out),
+          block-size var(--rv-modal-resize-duration, 0ms) var(--rv-modal-resize-easing, ease-out);
+      }
+      .rv-modal-dialog[open][data-inactive]:not([data-motion='none']) {
+        transition: opacity var(--rv-modal-inactive-duration, 180ms)
+          var(--rv-modal-inactive-easing, ease-out);
+      }
+      .rv-modal-dialog[open]:not([data-closing]):not([data-motion='none']) {
+        animation: var(--rv-modal-enter-name, rv-modal-enter) var(--rv-modal-enter-duration, 180ms)
+          var(--rv-modal-enter-easing, ease-out) var(--rv-modal-enter-delay, 0ms);
+      }
+      .rv-modal-dialog[open][data-closing]:not([data-motion='none']) {
+        animation: var(--rv-modal-exit-name, rv-modal-exit) var(--rv-modal-exit-duration, 140ms)
+          var(--rv-modal-exit-easing, ease-in) var(--rv-modal-exit-delay, 0ms) both;
+      }
+      .rv-modal-dialog[open]:not([data-motion='none'])::backdrop {
+        transition:
+          background-color var(--rv-modal-backdrop-duration, 180ms)
+            var(--rv-modal-backdrop-easing, ease-out),
+          backdrop-filter var(--rv-modal-backdrop-duration, 180ms)
+            var(--rv-modal-backdrop-easing, ease-out);
+      }
+      .rv-modal-dialog[open]:not([data-motion='none']):not([data-inactive])::backdrop {
+        animation: var(--rv-modal-backdrop-name, rv-modal-backdrop-in)
+          var(--rv-modal-backdrop-duration, 180ms) var(--rv-modal-backdrop-easing, ease-out);
+      }
+      .rv-modal-dialog[open][data-closing]:not([data-motion='none'])::backdrop {
+        animation: var(--rv-modal-backdrop-exit-name, rv-modal-backdrop-out)
+          var(--rv-modal-exit-duration, 140ms) var(--rv-modal-exit-easing, ease-in) both;
+      }
+      .rv-modal-dialog[open]:not([data-motion='none']) .rv-modal-loading,
+      .rv-modal-dialog[open]:not([data-motion='none']) .rv-modal-revealed {
+        animation: var(--rv-modal-loading-name, rv-modal-enter)
+          var(--rv-modal-loading-duration, 180ms) var(--rv-modal-loading-easing, ease-out);
+      }
+      .rv-modal-dialog:not([data-motion='none']) .rv-modal-spinner {
+        animation: var(--rv-modal-spinner-name, rv-modal-spin)
+          var(--rv-modal-spinner-duration, 0.8s) linear infinite;
+      }
+      .rv-modal-dialog:not([data-motion='none']) .rv-modal-skeleton span {
+        animation: var(--rv-modal-skeleton-name, rv-modal-pulse)
+          var(--rv-modal-skeleton-duration, 1.5s) ease-in-out infinite alternate;
+      }
+    }
+    @media (max-width: 40rem) {
+      .rv-modal-dialog[data-fullscreen-mobile] {
+        border-radius: var(--rv-modal-full-radius, 0);
+      }
+    }
+    @media (forced-colors: active) {
+      .rv-modal-dialog {
+        border: 1px solid CanvasText;
+      }
+      .rv-modal-skeleton span {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+  @keyframes rv-modal-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes rv-modal-exit {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes rv-modal-backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes rv-modal-backdrop-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes rv-modal-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes rv-modal-pulse {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

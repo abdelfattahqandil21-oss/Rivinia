@@ -139,4 +139,4 @@ lifecycle semantics, and entry points before implementation.
 
 Prepare acceptance tests during Build.
 
-No runtime acceptance tests have been executed.
+The [implementation candidate](implementation.md) describes the proposed runtime changes and acceptance matrix. Execution and owner acceptance are required before release.

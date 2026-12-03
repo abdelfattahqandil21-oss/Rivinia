@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { registerDocumentOverlay } from '../../projects/core/src/public-api';
+import {
+  registerDocumentOverlay,
+  observeActiveNativeModal,
+} from '../../projects/core/src/public-api';
 import type {
   DocumentOverlayHandle,
   DocumentOverlayOptions,
@@ -73,6 +76,40 @@ afterEach(() => {
 });
 
 describe('document overlay adapter', () => {
+  it('observes registered native modal transitions and stops delivery after disposal', () => {
+    const seen: (HTMLDialogElement | null)[] = [];
+    const watch = observeActiveNativeModal(document, (dialog) => {
+      seen.push(dialog);
+    });
+    const native = () => {
+      const dialog = document.createElement('dialog');
+      dialog.open = true;
+      document.body.append(dialog);
+      vi.spyOn(dialog, 'matches').mockImplementation((selector) => selector === ':modal');
+      return dialog;
+    };
+    try {
+      const first = native();
+      const parent = register(first, { kind: 'modal', nativeDialog: true });
+      const second = native();
+      const child = register(second, { kind: 'modal', nativeDialog: true, parentId: parent.id });
+      const passive = register(element(), {
+        kind: 'passive',
+        dismissOnEscape: false,
+        dismissOnOutside: false,
+      });
+      passive.dispose();
+      expect(seen).toEqual([null, first, second]);
+      child.dispose();
+      parent.dispose();
+      expect(seen).toEqual([null, first, second, first, null]);
+    } finally {
+      watch.dispose();
+    }
+    const next = register(native(), { kind: 'modal', nativeDialog: true });
+    next.dispose();
+    expect(seen).toHaveLength(5);
+  });
   it('shares listeners and releases them when the last registration is removed', () => {
     const add = vi.spyOn(document, 'addEventListener');
     const remove = vi.spyOn(document, 'removeEventListener');
@@ -312,5 +349,34 @@ describe('application scope and detach observation', () => {
     panel.remove();
     await Promise.resolve();
     expect(handle.disposed).toBe(true);
+  });
+});
+
+describe('physical ownership inference', () => {
+  it('infers a nested interactive owner only when origin and panel share the registered modal', () => {
+    const modal = element();
+    const origin = element(modal);
+    const panel = element(modal);
+    const parentDismiss = vi.fn();
+    const childDismiss = vi.fn();
+    const parent = register(modal, { kind: 'modal', onDismiss: parentDismiss });
+    const child = register(panel, { origin, onDismiss: childDismiss });
+    expect(escape(panel).defaultPrevented).toBe(true);
+    expect(childDismiss).toHaveBeenCalledTimes(1);
+    expect(parentDismiss).not.toHaveBeenCalled();
+    parent.dispose();
+    expect(child.disposed).toBe(true);
+  });
+  it('does not infer an external portal or explicit independent participant', () => {
+    const modal = element();
+    const origin = element(modal);
+    const external = element();
+    const internal = element(modal);
+    const parent = register(modal, { kind: 'modal' });
+    const detached = register(external, { origin });
+    const independent = register(internal, { origin, inferParent: false });
+    parent.dispose();
+    expect(detached.disposed).toBe(false);
+    expect(independent.disposed).toBe(false);
   });
 });

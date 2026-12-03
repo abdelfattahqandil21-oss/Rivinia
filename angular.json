@@ -273,6 +273,7 @@
           "options": {
             "tsConfig": "projects/modal/tsconfig.lib.json",
             "outputPath": "dist/modal",
+            "assets": ["projects/modal/theme.css"],
             "compilationMode": "partial",
             "deleteOutputPath": true,
             "allowedNonPeerDependencies": ["^@rivinia/core$"]

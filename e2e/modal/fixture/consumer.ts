@@ -1,14 +1,34 @@
 import { Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import type { TemplateRef } from '@angular/core';
 import { RiviniaModal } from '@rivinia/modal';
-import type { ModalAction, ModalRef, ModalTemplateContext } from '@rivinia/modal';
-import { RiviniaModalHostComponent } from '@rivinia/modal/ui';
+import type {
+  ModalAction,
+  ModalControls,
+  ModalInactive,
+  ModalLoading,
+  ModalRef,
+  ModalTemplateContext,
+} from '@rivinia/modal';
+import {
+  RiviniaModalHostComponent,
+  RiviniaModalComponent,
+  RiviniaModalHeaderDirective,
+  RiviniaModalBodyDirective,
+  RiviniaModalFooterDirective,
+} from '@rivinia/modal/ui';
 import { RiviniaToast } from '@rivinia/toast';
 import { RiviniaToastViewportComponent } from '@rivinia/toast/ui';
 
 @Component({
   selector: 'modal-consumer',
-  imports: [RiviniaModalHostComponent, RiviniaToastViewportComponent],
+  imports: [
+    RiviniaModalHostComponent,
+    RiviniaToastViewportComponent,
+    RiviniaModalComponent,
+    RiviniaModalHeaderDirective,
+    RiviniaModalBodyDirective,
+    RiviniaModalFooterDirective,
+  ],
   template: `
     <main [attr.dir]="rtl() ? 'rtl' : 'ltr'" [attr.data-rv-theme]="dark() ? 'dark' : 'light'">
       <section class="page">
@@ -18,8 +38,15 @@ import { RiviniaToastViewportComponent } from '@rivinia/toast/ui';
         <div class="controls">
           <button type="button" (click)="open()">Open editor</button>
           <button type="button" (click)="openGuarded()">Open guarded editor</button>
+          <button type="button" (click)="openGuarded('hide')">Open hidden parent</button>
+          <button type="button" (click)="openGuarded('dim')">Open dimmed parent</button>
+          <button type="button" (click)="openLoading()">Open loading lab</button>
+          <button type="button" (click)="openDefaultLoading()">Open default backdrop loader</button>
           <button type="button" (click)="openStatic()">Open static dialog</button>
           <button type="button" (click)="openActions()">Open actions</button>
+          <button type="button" (click)="openEnterprise()">Open enterprise</button>
+          <button type="button" (click)="openFailed()">Open failed import</button>
+          <button type="button" (click)="declarative.set(true)">Open declarative</button>
           <button type="button" (click)="rtl.set(!rtl())">Toggle direction</button>
           <button type="button" (click)="dark.set(!dark())">Toggle theme</button>
         </div>
@@ -41,7 +68,38 @@ import { RiviniaToastViewportComponent } from '@rivinia/toast/ui';
           <button type="button" (click)="resolveChild(true)">Discard changes</button
           ><button type="button" (click)="resolveChild(false)">Keep editing</button></ng-template
         >
+        <ng-template #loadingControls>
+          <p>Waiting for consumer data</p>
+          <button type="button" (click)="loadingMode.set(false)">Finish loading</button>
+        </ng-template>
+        <ng-template #loadingBody>
+          <label>Persistent draft <input value="original" /></label>
+          <button type="button" (click)="loadingMode.set('overlay')">Cover body</button>
+          <button type="button" (click)="loadingMode.set('skeleton')">Show skeleton</button>
+          <button type="button" (click)="loadingMode.set('spinner')">Show spinner</button>
+          <button type="button" (click)="loadingMode.set('backdrop')">Show backdrop</button>
+          <button type="button" (click)="loadingMode.set('custom')">Show custom loader</button>
+          <button type="button" (click)="notify()">Notify during lab</button>
+        </ng-template>
         <ng-template #plain><p>Consumer-owned content without a default footer.</p></ng-template>
+        <ng-template #enterpriseFooter let-modal>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between">
+            <button type="button" (click)="closeControls(modal)">Cancel registration</button>
+            <button type="submit" form="enterprise-form">Send registration</button>
+          </div>
+        </ng-template>
+        <rv-modal [(open)]="declarative" title="Declarative dialog" size="sm">
+          <ng-template rvModalHeader><h2>Custom header</h2></ng-template>
+          <ng-template rvModalBody
+            ><label>Draft <input value="original" /></label
+          ></ng-template>
+          <ng-template rvModalFooter let-modal
+            ><button type="button" (click)="closeControls(modal)">
+              Custom cancel
+            </button></ng-template
+          >
+        </rv-modal>
+        <button type="button" (click)="notify()">Notify outside</button>
         <rv-modal-host />
         <rv-toast-viewport />
       </section>
@@ -107,6 +165,35 @@ export class ModalConsumer {
   private readonly confirmation =
     viewChild.required<TemplateRef<ModalTemplateContext>>('confirmation');
   private readonly plain = viewChild.required<TemplateRef<ModalTemplateContext>>('plain');
+  private readonly enterpriseFooter =
+    viewChild.required<TemplateRef<ModalTemplateContext>>('enterpriseFooter');
+  private readonly loadingControls =
+    viewChild.required<TemplateRef<ModalTemplateContext>>('loadingControls');
+  private readonly loadingBody =
+    viewChild.required<TemplateRef<ModalTemplateContext>>('loadingBody');
+  protected readonly loadingMode = signal<ModalLoading>('backdrop');
+  protected openLoading(): void {
+    this.loadingMode.set('backdrop');
+    this.modal.open(this.loadingBody(), {
+      owner: this.owner,
+      title: 'Loading lab',
+      size: 'lg',
+      loading: this.loadingMode,
+      loadingTemplate: this.loadingControls(),
+      maximizable: true,
+      motion: 'view-transition',
+      panelClass: 'motion-lab',
+    });
+  }
+  protected openDefaultLoading(): void {
+    this.modal.open(this.plain(), {
+      owner: this.owner,
+      title: 'Default preload',
+      loading: 'backdrop',
+      motion: 'none',
+    });
+  }
+  protected readonly declarative = signal(false);
   protected readonly rtl = signal(false);
   protected readonly dark = signal(false);
   protected readonly result = signal('none');
@@ -134,16 +221,22 @@ export class ModalConsumer {
     this.observe(
       this.modal.openModal<string>(
         { kind: 'template', template: this.editor() },
-        { title: 'Edit project', owner: this.owner },
+        {
+          title: 'Edit project',
+          description: 'Edit the project details.',
+          maximizable: true,
+          owner: this.owner,
+        },
       ),
     );
   }
-  protected openGuarded(): void {
+  protected openGuarded(inactive: ModalInactive = 'keep'): void {
     this.observe(
       this.modal.openModal<string>(
         { kind: 'template', template: this.editor() },
         {
           title: 'Edit project',
+          inactive,
           owner: this.owner,
           guards: [
             async ({ id, intent }) => {
@@ -165,7 +258,7 @@ export class ModalConsumer {
     this.observe(
       this.modal.openModal<string>(
         { kind: 'template', template: this.plain() },
-        { title: 'Static dialog', closeOnEscape: false, owner: this.owner },
+        { title: 'Static dialog', height: 'auto', closeOnEscape: false, owner: this.owner },
       ),
     );
   }
@@ -176,6 +269,38 @@ export class ModalConsumer {
         { title: 'Report actions', actions: this.actions, owner: this.owner },
       ),
     );
+  }
+  protected openEnterprise(): void {
+    this.observe(
+      this.modal.openLazy<string>(
+        async () => {
+          await new Promise<void>((resolve) => setTimeout(resolve, 1200));
+          return (await import('./enterprise')).EnterpriseCase;
+        },
+        {
+          title: 'Enterprise registration',
+          size: '7xl',
+          height: '85dvh',
+          maximizable: true,
+          footer: this.enterpriseFooter(),
+          owner: this.owner,
+          inactive: 'hide',
+        },
+      ),
+    );
+  }
+  protected openFailed(): void {
+    this.observe(
+      this.modal.openLazy<string>(() => Promise.reject(new Error('fixture failure')), {
+        title: 'Failed import',
+        owner: this.owner,
+      }),
+    );
+  }
+  protected closeControls(controls: ModalControls): void {
+    controls.cancel('button').catch(() => {
+      this.result.set('error');
+    });
   }
   private observe(ref: ModalRef<string>): void {
     this.current = ref;
@@ -189,7 +314,18 @@ export class ModalConsumer {
     );
   }
   protected notify(): void {
-    this.toast.info({ title: 'Notification', message: 'The editor stays open.', duration: 0 });
+    this.toast.info({
+      title: 'Notification',
+      message: 'The editor stays open.',
+      duration: 0,
+      action: {
+        label: 'Retry global',
+        dismissAfterPress: false,
+        onPress: () => {
+          this.performed.update((n) => n + 1);
+        },
+      },
+    });
   }
   protected save(name: string): void {
     this.current?.confirm(name).catch(() => {

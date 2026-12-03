@@ -126,3 +126,52 @@ describe('modal ownership and typed settlement', () => {
     manager.destroy();
   });
 });
+
+describe('presentation retirement', () => {
+  it('keeps a guarded reference pending until the optional exit finishes', async () => {
+    const manager = createModalManager<string>();
+    const ref = manager.open<number>('editor');
+    let finish: () => void = () => {
+      throw new Error('missing resolver');
+    };
+    const animation = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    let cleaned = 0;
+    manager.attach(
+      ref.id,
+      () => {
+        cleaned++;
+      },
+      () => animation,
+    );
+    const close = ref.confirm(42);
+    expect(ref.pending()).toBe(true);
+    expect(manager.entries()).toHaveLength(1);
+    expect(await ref.dismiss()).toBe(false);
+    expect(() => manager.open('child', { parentId: ref.id })).toThrow();
+    finish();
+    expect(await close).toBe(true);
+    expect(cleaned).toBe(1);
+    expect(await ref.result).toEqual({ status: 'confirmed', value: 42 });
+  });
+  it('force teardown settles once even if an exit never finishes', async () => {
+    const manager = createModalManager<string>();
+    const ref = manager.open('editor');
+    const animation = new Promise<void>(() => {
+      /* intentionally pending */
+    });
+    manager.attach(
+      ref.id,
+      () => {
+        /* owned cleanup */
+      },
+      () => animation,
+    );
+    const close = ref.dismiss();
+    expect(manager.force(ref.id)).toBe(true);
+    expect(await close).toBe(false);
+    expect(await ref.result).toEqual({ status: 'owner-destroyed' });
+    expect(manager.entries()).toEqual([]);
+  });
+});

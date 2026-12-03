@@ -1,5 +1,5 @@
 export { createModalManager } from './lib/modal-manager';
-export { RiviniaModal } from './lib/rivinia-modal';
+export { RiviniaModal, MODAL_CONTEXT, injectModal, resolveModalValue } from './lib/rivinia-modal';
 export type {
   ModalResult,
   ModalReason,
@@ -13,6 +13,11 @@ export type {
 } from './lib/modal-types';
 export type {
   ModalAction,
+  ModalScroll,
+  ModalLoading,
+  ModalInactive,
+  ModalMotion,
+  ModalValue,
   ModalTemplateContext,
   ModalContent,
   ModalOpenOptions,

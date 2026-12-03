@@ -163,3 +163,7 @@ rv-toast-viewport {
 ```
 
 Default styles are optional and layered under `rivinia-toast`. Global theme tokens remain fallbacks; ordinary consumer CSS may override appearance. Custom templates do not receive forced button styles. Real modal action interoperability, manual assistive technology and consumer visual acceptance are separate release gates.
+
+## Native Modal integration
+
+The application-level viewport automatically follows the active registered Rivinia native dialog. The same Angular view, manager, notification IDs, queue and operation tickets remain alive. Global notifications remain application-owned and return to the original viewport location on modal retirement. Pointer/focus pauses are released when the viewport physically moves; explicit pauses and remaining durations are retained. A viewport declared inside a dialog remains local (use a distinct manager when a second viewport is needed). The routing uses Core, not a dependency on Modal. Custom template bindings stay in their declaration context, but ancestor-dependent CSS and inherited tokens follow the new DOM location; prefer tokens on the viewport or document. This contract applies to registered native dialogs, not arbitrary unregistered third-party dialogs. Screen-reader announcements across reparenting and closed shadow-root scenarios are not covered by this contract.

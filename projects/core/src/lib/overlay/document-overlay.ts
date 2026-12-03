@@ -1,4 +1,4 @@
-import { composedParent } from '../platform/composed-dom';
+import { composedContains, composedParent } from '../platform/composed-dom';
 import { createResourceScope } from '../resources/resource-scope';
 import type { ResourceHandle } from '../resources/resource-scope';
 import type { OwnershipId } from '../ownership/ownership-tree';
@@ -13,6 +13,8 @@ export type OverlayDismissalRequest =
 export interface DocumentOverlayOptions extends OverlayOptions {
   readonly panel: Element;
   readonly origin?: Element;
+  /** Disable physical-ancestry inference for an explicitly independent interactive root. */
+  readonly inferParent?: boolean;
   readonly nativeDialog?: true;
   readonly onDismiss: (request: OverlayDismissalRequest) => void;
   readonly onDispose?: () => void;
@@ -42,9 +44,40 @@ interface DocumentState {
   remove(id: OwnershipId): void;
   setInteractionEnabled(id: OwnershipId, enabled: boolean): void;
   releaseIfEmpty(): void;
+  activeNativeModal(): HTMLDialogElement | null;
 }
 
 const documents = new WeakMap<Document, DocumentState>();
+const modalChangeEvent = 'rivinia:active-native-modal-change';
+
+/** Observe the actual registered native modal, not merely its visual z-index.
+ * Delivery is synchronous on registration/retirement so presentation outlets can
+ * leave a closing dialog before its DOM is removed. No Angular dependency.
+ */
+export function observeActiveNativeModal(
+  document: Document,
+  listener: (dialog: HTMLDialogElement | null) => void,
+): ResourceHandle {
+  const scope = createResourceScope();
+  let previous: HTMLDialogElement | null | undefined;
+  const update = (): void => {
+    const next = documents.get(document)?.activeNativeModal() ?? null;
+    if (next === previous) return;
+    previous = next;
+    listener(next);
+  };
+  document.addEventListener(modalChangeEvent, update);
+  scope.own(() => {
+    document.removeEventListener(modalChangeEvent, update);
+  });
+  try {
+    update();
+  } catch (error) {
+    scope.dispose();
+    throw error;
+  }
+  return scope;
+}
 const travelLimit = 10;
 const touchTimeLimit = 500;
 
@@ -120,6 +153,7 @@ function createDocumentState(document: Document): DocumentState {
   const view = document.defaultView;
   if (view === null) throw new Error('A browser document is required.');
   const Observer = view.MutationObserver;
+  const DocumentEvent = view.Event;
   const rootObservers = new Map<ShadowRoot, MutationObserver>();
   const documentObserver = new Observer(onMutation);
 
@@ -190,6 +224,8 @@ function createDocumentState(document: Document): DocumentState {
     } catch (error) {
       failures.push(error);
     }
+    // Notify after registrations are retired, but before domain callbacks can destroy views.
+    if (nativeScopes.length > 0) document.dispatchEvent(new DocumentEvent(modalChangeEvent));
     for (const notify of notifications) {
       try {
         notify();
@@ -347,12 +383,52 @@ function createDocumentState(document: Document): DocumentState {
   }
 
   const state: DocumentState = {
+    activeNativeModal() {
+      for (const entry of [...entries.values()].reverse()) {
+        const panel = entry.panel;
+        if (
+          entry.nativeListeners !== undefined &&
+          panel instanceof view.HTMLDialogElement &&
+          panel.isConnected &&
+          panel.open &&
+          panel.matches(':modal')
+        )
+          return panel;
+      }
+      return null;
+    },
     register(options) {
       if ([...entries.values()].some((entry) => entry.panel === options.panel)) {
         throw new Error('Overlay panel already registered.');
       }
+      // Infer only an unscoped interactive overlay whose origin AND panel are
+      // physically within a registered native modal/interactive panel. Explicit
+      // ownership remains authoritative; DOM inference cannot bypass inertness.
+      let parentId = options.parentId;
+      if (
+        parentId === null &&
+        options.inferParent !== false &&
+        options.kind === 'interactive' &&
+        options.scopeId === undefined &&
+        options.origin !== undefined
+      ) {
+        const origin = options.origin;
+        for (const [candidate, entry] of [...entries].reverse()) {
+          const snapshot = coordinator.find(candidate);
+          if (
+            snapshot !== undefined &&
+            snapshot.kind !== 'passive' &&
+            snapshot.scopeId === undefined &&
+            composedContains(entry.panel, origin) &&
+            composedContains(entry.panel, options.panel)
+          ) {
+            parentId = candidate;
+            break;
+          }
+        }
+      }
       const id = coordinator.register({
-        parentId: options.parentId,
+        parentId,
         ...(options.scopeId === undefined ? {} : { scopeId: options.scopeId }),
         kind: options.kind,
         dismissOnEscape: options.dismissOnEscape,
@@ -386,6 +462,8 @@ function createDocumentState(document: Document): DocumentState {
         }
         throw error;
       }
+      if (nativeListeners !== undefined)
+        document.dispatchEvent(new DocumentEvent(modalChangeEvent));
       return handle;
     },
     remove,

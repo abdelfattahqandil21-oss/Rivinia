@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  mkdtempSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
@@ -19,7 +27,7 @@ for (const dependency of ['@angular', '@types', 'rxjs', 'tslib']) {
 cpSync(join(root, 'e2e/modal/fixture'), fixture, { recursive: true });
 cpSync(join(root, 'projects/theme/theme.css'), join(fixture, 'theme.css'));
 writeFileSync(join(fixture, 'global.css'), 'html,body{margin:0;min-height:100%;}');
-for (const name of ['core', 'toast', 'modal']) {
+for (const name of ['core', 'toast', 'select', 'table', 'modal']) {
   const target = join(fixture, 'node_modules/@rivinia', name);
   mkdirSync(target);
   const [{ filename }] = JSON.parse(
@@ -32,13 +40,18 @@ const manifest = JSON.parse(
 );
 assert.deepEqual(
   Object.keys(manifest.exports).sort(),
-  ['.', './headless', './package.json', './ui'].sort(),
+  ['.', './headless', './package.json', './theme.css', './ui'].sort(),
 );
 assert.deepEqual(Object.keys(manifest.dependencies).sort(), ['@rivinia/core', 'tslib']);
 assert.deepEqual(Object.keys(manifest.peerDependencies).sort(), [
   '@angular/common',
   '@angular/core',
 ]);
+const styles = ['theme.css', 'node_modules/@rivinia/modal/theme.css', 'global.css'];
+for (const name of ['toast', 'table']) {
+  const asset = `node_modules/@rivinia/${name}/theme.css`;
+  if (existsSync(join(fixture, asset))) styles.splice(1, 0, asset);
+}
 const tsconfig = JSON.parse(readFileSync(join(root, 'tsconfig.json'), 'utf8'));
 json('tsconfig.app.json', {
   compilerOptions: { ...tsconfig.compilerOptions, types: ['node'] },
@@ -63,7 +76,7 @@ json('angular.json', {
             tsConfig: 'tsconfig.app.json',
             optimization: true,
             outputHashing: 'all',
-            styles: ['theme.css', 'global.css'],
+            styles,
             outputPath: 'out',
           },
         },
@@ -78,9 +91,20 @@ const html = readFileSync(join(fixture, 'out/browser/index.html'), 'utf8');
 assert.match(html, /rv-modal-host/);
 assert.doesNotMatch(html, /data-modal-id=/);
 const stable = join(parent, 'modal-consumer');
+assert.match(
+  readFileSync(join(fixture, 'node_modules/@rivinia/modal/theme.css'), 'utf8'),
+  /@layer rivinia-modal/,
+);
 // Copy only the generated output. Previous hashed assets remain available.
 mkdirSync(join(stable, 'out'), { recursive: true });
 cpSync(join(fixture, 'out'), join(stable, 'out'), { recursive: true });
+const bare = JSON.parse(readFileSync(join(fixture, 'angular.json'), 'utf8'));
+bare.projects.consumer.architect.build.options.styles = ['global.css'];
+bare.projects.consumer.architect.build.options.outputPath = 'bare';
+bare.projects.consumer.architect.build.options.baseHref = '/bare/';
+json('angular.json', bare);
+run(cli('ng'), ['build', 'consumer'], { stdio: 'inherit' });
+cpSync(join(fixture, 'bare/browser'), join(stable, 'out/browser/bare'), { recursive: true });
 for (const entry of ['rivinia-modal.mjs', 'rivinia-modal-headless.mjs', 'rivinia-modal-ui.mjs']) {
   const bytes = readFileSync(join(root, 'dist/modal/fesm2022', entry));
   console.log(

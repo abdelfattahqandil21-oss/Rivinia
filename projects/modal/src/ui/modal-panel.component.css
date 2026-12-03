@@ -1,136 +1,268 @@
+/* Native layout only. The optional theme asset owns appearance. */
 :host {
   display: contents;
 }
-dialog {
+.rv-modal-dialog {
+  --rv-modal-preset-width: 36rem;
+  --rv-modal-available-width: calc(100% - 2 * var(--rv-modal-gutter, 1rem));
+  --rv-modal-available-height: calc(100dvh - 2 * var(--rv-modal-gutter, 1rem));
   box-sizing: border-box;
-  width: min(var(--rv-modal-width, 36rem), calc(100% - 2rem));
-  max-height: calc(100% - 2rem);
+  inline-size: min(
+    var(--rv-modal-request-width, var(--rv-modal-width, var(--rv-modal-preset-width))),
+    var(--rv-modal-request-max-width, 100%),
+    var(--rv-modal-available-width)
+  );
+  block-size: var(--rv-modal-request-height, var(--rv-modal-height, fit-content));
+  max-inline-size: var(--rv-modal-available-width);
+  max-block-size: min(var(--rv-modal-request-max-height, 100dvh), var(--rv-modal-available-height));
   padding: 0;
-  border: 1px solid var(--rv-color-border, #d7dee8);
-  border-radius: var(--rv-modal-radius, 1rem);
-  color: var(--rv-color-text, #182230);
-  background: var(--rv-color-surface, #fff);
-  box-shadow: 0 20px 70px #0003;
+  margin: auto;
   overflow: hidden;
   font: inherit;
 }
-dialog[data-size='sm'] {
-  --rv-modal-width: 25rem;
-}
-dialog[data-size='lg'] {
-  --rv-modal-width: 56rem;
-}
-dialog[data-size='xl'] {
-  --rv-modal-width: 76rem;
-}
-dialog[data-size='full'] {
-  --rv-modal-width: 100%;
-}
-dialog[data-size='auto'] {
-  width: fit-content;
-  min-width: min(16rem, calc(100% - 2rem));
-  max-width: calc(100% - 2rem);
-}
-dialog::backdrop {
-  background: var(--rv-modal-backdrop, #10182870);
-}
-.shell {
+.rv-modal-dialog[open] {
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 2rem);
 }
-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem 0.5rem;
+.rv-modal-dialog[data-size='xs'] {
+  --rv-modal-preset-width: 20rem;
 }
-h2 {
+.rv-modal-dialog[data-size='sm'] {
+  --rv-modal-preset-width: 25rem;
+}
+.rv-modal-dialog[data-size='lg'] {
+  --rv-modal-preset-width: 56rem;
+}
+.rv-modal-dialog[data-size='xl'] {
+  --rv-modal-preset-width: 76rem;
+}
+.rv-modal-dialog[data-size='2xl'] {
+  --rv-modal-preset-width: 84rem;
+}
+.rv-modal-dialog[data-size='3xl'] {
+  --rv-modal-preset-width: 96rem;
+}
+.rv-modal-dialog[data-size='4xl'] {
+  --rv-modal-preset-width: 108rem;
+}
+.rv-modal-dialog[data-size='5xl'] {
+  --rv-modal-preset-width: 120rem;
+}
+.rv-modal-dialog[data-size='6xl'] {
+  --rv-modal-preset-width: 132rem;
+}
+.rv-modal-dialog[data-size='7xl'] {
+  --rv-modal-preset-width: 144rem;
+}
+.rv-modal-dialog[data-size='auto'] {
+  inline-size: var(--rv-modal-request-width, var(--rv-modal-width, fit-content));
+  min-inline-size: min(16rem, var(--rv-modal-available-width));
+  max-inline-size: min(var(--rv-modal-request-max-width, 100%), var(--rv-modal-available-width));
+}
+.rv-modal-dialog[data-size='full'],
+.rv-modal-dialog[data-maximized] {
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: 100%;
+  max-block-size: 100dvh;
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 650;
-  line-height: 1.4;
+}
+.rv-modal-dialog[data-inactive='hide'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.rv-modal-dialog[data-inactive='dim'] {
+  opacity: var(--rv-modal-inactive-opacity, 0.45);
+  pointer-events: none;
+}
+.rv-modal-dialog[open][data-loading='backdrop'] {
+  inline-size: min(24rem, var(--rv-modal-available-width));
+  block-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: var(--rv-modal-available-width);
+  max-block-size: var(--rv-modal-available-height);
+  margin: auto;
+  overflow: auto;
+  border: 0;
+}
+.rv-modal-shell[hidden] {
+  display: none;
+}
+.rv-modal-preloading {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  padding: var(--rv-modal-loader-padding, 1.25rem);
+  box-sizing: border-box;
+}
+.rv-modal-preloading .rv-modal-loading {
+  justify-items: center;
+  text-align: center;
+  min-block-size: 0;
+}
+.rv-modal-preload-close {
+  font: inherit;
+  color: inherit;
+}
+.rv-modal-dialog[data-loading='overlay'] .rv-modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+.rv-modal-dialog[data-loading='overlay']
+  .rv-modal-body
+  > :is(.rv-modal-content, .rv-modal-loading) {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+.rv-modal-dialog[data-loading='overlay'] .rv-modal-loading {
+  z-index: 1;
+  position: sticky;
+  inset-block-start: 0;
+  align-self: start;
+  min-block-size: min(100%, 12rem);
+  justify-items: center;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+.rv-modal-dialog[data-loading='overlay'] .rv-modal-content {
+  opacity: var(--rv-modal-loading-content-opacity, 0.42);
+}
+
+.rv-modal-dialog[data-inactive]::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.rv-modal-shell {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  flex: 1 1 auto;
+}
+.rv-modal-header,
+.rv-modal-footer {
+  flex: 0 0 auto;
+  min-inline-size: 0;
+  max-block-size: 35dvh;
+  overflow: auto;
+  box-sizing: border-box;
+}
+.rv-modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: var(--rv-modal-header-padding, 1.25rem);
+}
+.rv-modal-heading {
+  flex: 1;
+  min-inline-size: 0;
   overflow-wrap: anywhere;
 }
-.body {
-  padding: 1rem 1.5rem;
-  min-height: 0;
+.rv-modal-controls {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+.rv-modal-icon-button {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+}
+.rv-modal-icon-button svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+.rv-modal-body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: var(--rv-modal-body-padding, 1.25rem);
   overflow: auto;
   overscroll-behavior: contain;
+  box-sizing: border-box;
 }
-footer {
-  padding: 0.75rem 1.5rem 1.25rem;
+.rv-modal-content {
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+.rv-modal-content[hidden] {
+  display: none;
+}
+.rv-modal-footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 0.5rem;
+  padding: var(--rv-modal-footer-padding, 1rem 1.25rem);
 }
-button,
-summary {
-  font: inherit;
-  border: 1px solid var(--rv-color-border, #d7dee8);
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  background: var(--rv-color-surface, white);
-  color: inherit;
-  cursor: pointer;
+.rv-modal-custom-region {
+  display: block;
 }
-.close {
-  margin-inline-start: auto;
-  display: grid;
-  place-items: center;
-  padding: 0.375rem;
-  border-color: transparent;
-  background: transparent;
-}
-.close svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-button[data-appearance='primary'] {
-  background: var(--rv-color-primary, #005fcc);
-  color: var(--rv-color-on-primary, white);
-}
-button[data-appearance='danger'] {
-  background: var(--rv-color-danger, #b91c1c);
-  color: white;
-}
-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-button:focus-visible,
-summary:focus-visible {
-  outline: 2px solid var(--rv-color-focus, #005fcc);
-  outline-offset: 2px;
-}
-.actions {
+.rv-modal-menu-actions {
   display: grid;
   gap: 0.375rem;
   margin-block-start: 0.5rem;
 }
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open] {
-    animation: rv-modal-enter 130ms ease-out;
-  }
-  @keyframes rv-modal-enter {
-    from {
-      transform: translateY(0.5rem);
-      opacity: 0.65;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
+.rv-modal-dialog[data-scroll='dialog'] {
+  overflow: auto;
+  overscroll-behavior: contain;
 }
-@media (forced-colors: active) {
-  dialog {
-    border: 1px solid CanvasText;
+[data-scroll='dialog'] .rv-modal-shell {
+  flex: 0 0 auto;
+}
+[data-scroll='dialog'] :is(.rv-modal-header, .rv-modal-footer, .rv-modal-body) {
+  overflow: visible;
+  max-block-size: none;
+}
+[data-scroll='custom'] .rv-modal-body {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+[data-scroll='custom'] .rv-modal-content:not([hidden]) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.rv-modal-loading {
+  display: grid;
+  gap: 0.75rem;
+  min-block-size: 7rem;
+  align-content: center;
+}
+.rv-modal-skeleton {
+  display: grid;
+  gap: 0.75rem;
+}
+.rv-modal-skeleton span {
+  block-size: 1rem;
+  inline-size: 100%;
+}
+.rv-modal-skeleton span:nth-child(2) {
+  inline-size: 78%;
+}
+.rv-modal-skeleton span:nth-child(4) {
+  inline-size: 55%;
+}
+.rv-modal-spinner {
+  inline-size: var(--rv-modal-spinner-size, 1.5rem);
+  block-size: var(--rv-modal-spinner-size, 1.5rem);
+}
+@media (max-width: 40rem) {
+  .rv-modal-dialog[data-fullscreen-mobile] {
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-inline-size: 100%;
+    max-block-size: 100dvh;
+    margin: 0;
   }
-  button:focus-visible,
-  summary:focus-visible {
-    outline-color: Highlight;
+  .rv-modal-header,
+  .rv-modal-footer {
+    max-block-size: 30dvh;
   }
 }

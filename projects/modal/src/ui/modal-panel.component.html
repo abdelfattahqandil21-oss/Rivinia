@@ -1,7 +1,34 @@
 <dialog
   #panel
+  class="rv-modal-dialog"
+  [class]="options().panelClass ?? ''"
+  [attr.data-motion]="options().motion ?? 'css'"
+  [attr.data-loading]="loading() || null"
   [attr.data-size]="options().size ?? 'md'"
-  [attr.aria-label]="options().ariaLabel || options().title"
+  [attr.data-scroll]="options().scroll ?? 'body'"
+  [attr.data-maximized]="maximized() ? '' : null"
+  [attr.data-fullscreen-mobile]="options().fullscreenOnMobile ? '' : null"
+  [attr.data-inactive]="!active() ? (options().inactive ?? 'keep') : null"
+  [attr.data-closing]="closing() ? '' : null"
+  [style.--rv-modal-request-width]="options().width ?? null"
+  [style.--rv-modal-request-height]="
+    options().height === 'auto' ? 'fit-content' : (options().height ?? null)
+  "
+  [style.--rv-modal-request-max-width]="options().maxWidth ?? null"
+  [style.--rv-modal-request-max-height]="options().maxHeight ?? null"
+  [attr.aria-label]="
+    options().ariaLabel?.trim() || options().title?.trim() || entry().content.accessibleName
+  "
+  [attr.aria-describedby]="
+    !backdropLoading() &&
+    options().description &&
+    !options().header &&
+    !options().headerContent &&
+    options().showHeader !== false
+      ? descriptionId
+      : null
+  "
+  [attr.role]="options().role ?? 'dialog'"
   aria-modal="true"
   data-modal-id="active"
   (pointerdown)="startBackdrop($event)"
@@ -9,56 +36,206 @@
   (pointermove)="trackBackdrop($event)"
   (pointercancel)="cancelBackdrop()"
 >
-  <div class="shell">
-    @if (options().title || options().showClose !== false) {
-      <header>
-        @if (options().title) {
-          <h2>{{ options().title }}</h2>
+  @if (backdropLoading()) {
+    <div class="rv-modal-preloading" tabindex="-1" [attr.inert]="closing() ? '' : null">
+      <div class="rv-modal-loading" role="status">
+        @if (options().loadingTemplate; as customLoading) {
+          <ng-container
+            [ngTemplateOutlet]="customLoading"
+            [ngTemplateOutletContext]="context()"
+            [ngTemplateOutletInjector]="contentInjector()"
+          />
+        } @else {
+          <span class="rv-modal-spinner" aria-hidden="true"></span>
+          <span>{{ options().loadingLabel ?? 'Loading…' }}</span>
         }
-        @if (options().showClose !== false) {
-          <button
-            class="close"
-            type="button"
-            [attr.aria-label]="options().closeLabel ?? 'Close dialog'"
-            (click)="dismiss('button')"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-            >
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
+      </div>
+      @if (options().showClose !== false) {
+        <button
+          type="button"
+          class="rv-modal-preload-close"
+          [disabled]="entry().controls.pending()"
+          (click)="dismiss('button')"
+        >
+          {{ options().closeLabel ?? 'Close dialog' }}
+        </button>
+      }
+    </div>
+  }
+  <div
+    class="rv-modal-shell"
+    tabindex="-1"
+    [hidden]="backdropLoading()"
+    [attr.inert]="closing() || backdropLoading() ? '' : null"
+  >
+    @if (
+      options().showHeader !== false &&
+      (options().header ||
+        options().headerContent ||
+        options().title ||
+        options().description ||
+        options().showClose !== false ||
+        options().maximizable)
+    ) {
+      <header
+        class="rv-modal-header"
+        [class.rv-modal-custom-region]="options().header !== undefined"
+      >
+        @if (options().header; as customHeader) {
+          <ng-container
+            [ngTemplateOutlet]="customHeader"
+            [ngTemplateOutletContext]="context()"
+            [ngTemplateOutletInjector]="contentInjector()"
+          />
+        } @else {
+          <div class="rv-modal-heading">
+            @if (options().headerContent; as heading) {
+              <ng-container
+                [ngTemplateOutlet]="heading"
+                [ngTemplateOutletContext]="context()"
+                [ngTemplateOutletInjector]="contentInjector()"
+              />
+            } @else {
+              @if (options().title) {
+                <h2 class="rv-modal-title">{{ options().title }}</h2>
+              }
+              @if (options().description) {
+                <p class="rv-modal-description" [id]="descriptionId">{{ options().description }}</p>
+              }
+            }
+          </div>
+          <div class="rv-modal-controls">
+            @if (options().maximizable && options().size !== 'full') {
+              <button
+                class="rv-modal-icon-button rv-modal-maximize"
+                type="button"
+                [attr.aria-label]="
+                  maximized()
+                    ? (options().restoreLabel ?? 'Restore dialog')
+                    : (options().maximizeLabel ?? 'Maximize dialog')
+                "
+                (click)="maximized() ? restore() : maximize()"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  @if (maximized()) {
+                    <path d="M8 3v5H3m13-5v5h5M8 21v-5H3m13 5v-5h5" />
+                  } @else {
+                    <path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5" />
+                  }
+                </svg>
+              </button>
+            }
+            @if (options().showClose !== false) {
+              <button
+                class="rv-modal-icon-button close"
+                type="button"
+                [attr.aria-label]="options().closeLabel ?? 'Close dialog'"
+                [disabled]="entry().controls.pending()"
+                (click)="dismiss('button')"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                >
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+            }
+          </div>
         }
       </header>
     }
-    <div class="body">
-      @if (body(); as content) {
-        @if (content.kind === 'template') {
-          <ng-container
-            [ngTemplateOutlet]="content.template"
-            [ngTemplateOutletContext]="context()"
-          />
-        } @else {
-          <ng-container
-            [ngComponentOutlet]="content.component"
-            [ngComponentOutletInputs]="content.inputs ?? {}"
-          />
+    <div class="body rv-modal-body" [attr.aria-busy]="loading() !== false ? 'true' : null">
+      <div
+        class="rv-modal-content"
+        [class.rv-modal-revealed]="revealed()"
+        [hidden]="(loading() !== false && !coveredContent()) || options().loadFailed?.() === true"
+        [attr.inert]="coveredContent() ? '' : null"
+        [attr.aria-hidden]="coveredContent() ? 'true' : null"
+      >
+        @if (body(); as content) {
+          @if (content.kind === 'template') {
+            <ng-container
+              [ngTemplateOutlet]="content.template"
+              [ngTemplateOutletContext]="context()"
+              [ngTemplateOutletInjector]="contentInjector()"
+            />
+          } @else {
+            <ng-container
+              [ngComponentOutlet]="content.component"
+              [ngComponentOutletInputs]="content.inputs ?? {}"
+              [ngComponentOutletInjector]="contentInjector()"
+            />
+          }
         }
+      </div>
+      @if (loading() !== false && !backdropLoading()) {
+        <div class="rv-modal-loading" role="status">
+          @if (options().loadingTemplate; as customLoading) {
+            <ng-container
+              [ngTemplateOutlet]="customLoading"
+              [ngTemplateOutletContext]="context()"
+              [ngTemplateOutletInjector]="contentInjector()"
+            />
+          } @else if (loading() === 'spinner' || coveredContent()) {
+            <span class="rv-modal-spinner" aria-hidden="true"></span
+            ><span>{{ options().loadingLabel ?? 'Loading…' }}</span>
+          } @else {
+            <span>{{ options().loadingLabel ?? 'Loading…' }}</span>
+            <div class="rv-modal-skeleton" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          }
+        </div>
+      } @else if (options().loadFailed?.()) {
+        <p role="alert">{{ options().loadErrorLabel ?? 'Unable to load content.' }}</p>
       }
     </div>
     @if (options().footer || actions().length || failed()) {
-      <footer>
+      <footer
+        class="rv-modal-footer"
+        [class.rv-modal-custom-region]="options().footer !== undefined"
+      >
         @if (options().footer; as custom) {
-          <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="context()" />
-        }
-        @if (actions().length === 1) {
-          @for (action of actions(); track action.id) {
+          <ng-container
+            [ngTemplateOutlet]="custom"
+            [ngTemplateOutletContext]="context()"
+            [ngTemplateOutletInjector]="contentInjector()"
+          />
+        } @else {
+          @if (menuActions().length) {
+            <details #more data-rv-modal-actions class="rv-modal-more">
+              <summary>{{ options().moreLabel ?? 'More actions' }}</summary>
+              <div class="actions rv-modal-menu-actions">
+                @for (action of menuActions(); track action.id) {
+                  <button
+                    class="rv-modal-action"
+                    type="button"
+                    [attr.data-appearance]="action.appearance ?? 'secondary'"
+                    [disabled]="action.disabled || busy() || entry().controls.pending()"
+                    (click)="run(action, more)"
+                  >
+                    {{ action.label }}
+                  </button>
+                }
+              </div>
+            </details>
+          }
+          @for (action of directActions(); track action.id) {
             <button
+              class="rv-modal-action"
               type="button"
               [attr.data-appearance]="action.appearance ?? 'primary'"
               [disabled]="action.disabled || busy() || entry().controls.pending()"
@@ -67,22 +244,6 @@
               {{ action.label }}
             </button>
           }
-        } @else if (actions().length > 1) {
-          <details #more data-rv-modal-actions>
-            <summary>{{ options().moreLabel ?? 'More actions' }}</summary>
-            <div class="actions">
-              @for (action of actions(); track action.id) {
-                <button
-                  type="button"
-                  [attr.data-appearance]="action.appearance ?? 'secondary'"
-                  [disabled]="action.disabled || busy() || entry().controls.pending()"
-                  (click)="run(action, more)"
-                >
-                  {{ action.label }}
-                </button>
-              }
-            </div>
-          </details>
         }
         @if (failed()) {
           <p role="alert">{{ options().actionErrorLabel ?? 'Action failed. Try again.' }}</p>
@@ -90,4 +251,11 @@
       </footer>
     }
   </div>
+  @if (options().overlay; as overlay) {
+    <ng-container
+      [ngTemplateOutlet]="overlay"
+      [ngTemplateOutletContext]="context()"
+      [ngTemplateOutletInjector]="contentInjector()"
+    />
+  }
 </dialog>

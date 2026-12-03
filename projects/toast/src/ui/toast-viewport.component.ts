@@ -1,6 +1,7 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterRenderEffect,
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
@@ -12,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { TemplateRef } from '@angular/core';
+import { connectToastModalRouting } from './modal-toast-routing';
 import { raiseManualPopover } from '@rivinia/core';
 import { resolveToastText, RiviniaToast } from '@rivinia/toast';
 import type {
@@ -108,6 +110,24 @@ export class RiviniaToastViewportComponent {
   protected readonly urgent = signal<readonly Announcement[]>([]);
 
   constructor() {
+    const viewportHost = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const routingLife = inject(DestroyRef);
+    // Browser-only after hydration; the existing Angular view and manager stay owned
+    // by their declaration context, including custom templates and promise tickets.
+    afterNextRender(() => {
+      const route = connectToastModalRouting(viewportHost, this.panel().nativeElement, () => {
+        const owner = this.manager();
+        const items = owner.active();
+        for (const item of items) {
+          owner.resume(item.id, 'hover');
+          owner.resume(item.id, 'focus');
+        }
+        return items.length > 0;
+      });
+      routingLife.onDestroy(() => {
+        route.dispose();
+      });
+    });
     // Keep live regions mounted before any notifications appear. Timer changes do not announce again.
     let sequence = 0;
     let announced = new Map<number, string>();
