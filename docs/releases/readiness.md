@@ -5,7 +5,7 @@ Target: 2.0.0-alpha.2
 | Library | Engineering status | Release admission |
 | --- | --- | --- |
 | core | TEST_PREPARED | Target member |
-| datepicker | PLANNED | Target member |
+| datepicker | TEST_PREPARED | Target member |
 | env | TEST_PREPARED | Target member |
 | forms | PLANNED | Pending |
 | http | TEST_PREPARED | Target member |
@@ -101,3 +101,20 @@ Keep TEST_PREPARED pending remaining applicable gates: Menu and Datepicker
 integration, manual assistive technology, retained-heap baseline, complete
 cascade coverage, cross-manager inactive presentation, and native scoped View
 Transition verification beyond the tested fallback. No publication authorized.
+
+## Datepicker engineering checkpoint — 2026-12-04
+
+Final explicit-export candidate: 19 Datepicker and 376 regression unit tests,
+54/54 Datepicker browser cases (18 per engine), packed strict TypeScript,
+AOT, production prerender, static governance, and themed/bare builds passed.
+Candidate SHA-256:
+`bc8ffef20bd064221c32e3969ab85cc67c70b27743bf40a88f7aa1ddc83beb1e`.
+The preceding presentation candidate was installed in the Real Consumer and
+built successfully; final explicit-export candidate consumer verification is
+not established by that earlier build.
+
+Keep TEST_PREPARED pending the unified readiness review, applicable remaining
+acceptance criteria, and owner review. In particular, verify hydration and
+resource lifecycle, the manual accessibility matrix, consumer and integration
+coverage, and resolve or explicitly defer outstanding features. This checkpoint
+is not release admission or publication authorization.

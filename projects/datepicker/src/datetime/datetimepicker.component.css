@@ -1,0 +1,38 @@
+.rv-datetime-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: start;
+  max-inline-size: 100%;
+}
+.rv-datetime-layout[data-layout='stacked'] {
+  flex-direction: column;
+}
+.rv-datetime-layout rv-time-panel {
+  flex: 1;
+  min-inline-size: 12rem;
+}
+
+.rv-datetime-layout {
+  gap: 0;
+  align-items: stretch;
+}
+.rv-datetime-layout rv-time-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-inline-start: 1px solid var(--rv-datepicker-border, var(--rv-color-border, #cbd5e1));
+}
+.rv-datetime-layout[data-layout='stacked'] rv-time-panel {
+  border-inline-start: 0;
+  border-block-start: 1px solid var(--rv-datepicker-border, var(--rv-color-border, #cbd5e1));
+}
+@media (max-width: 560px) {
+  .rv-datetime-layout {
+    flex-direction: column;
+  }
+  .rv-datetime-layout rv-time-panel {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--rv-datepicker-border, var(--rv-color-border, #cbd5e1));
+  }
+}

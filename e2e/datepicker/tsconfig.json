@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "paths": {
+      "@rivinia/core": ["../../dist/core"],
+      "@rivinia/datepicker": ["../../projects/datepicker/src/public-api.ts"],
+      "@rivinia/datepicker/*": ["../../projects/datepicker/src/*/public-api.ts"],
+      "@rivinia/modal": ["../../dist/modal"],
+      "@rivinia/modal/ui": ["../../dist/modal/types/rivinia-modal-ui.d.ts"]
+    }
+  },
+  "include": ["**/*.ts"]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@rivinia/datepicker",
+  "version": "2.0.0-alpha.2",
+  "description": "Civil date, time and range selection for Angular with independent locale and zone contracts.",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "dependencies": {
+    "@rivinia/core": "2.0.0-alpha.2",
+    "tslib": "^2.8.1"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0"
+  },
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./headless": "./src/headless/public-api.ts",
+    "./primitives": "./src/primitives/public-api.ts",
+    "./calendar": "./src/calendar/public-api.ts",
+    "./date": "./src/date/public-api.ts",
+    "./time": "./src/time/public-api.ts",
+    "./datetime": "./src/datetime/public-api.ts",
+    "./range": "./src/range/public-api.ts",
+    "./ui": "./src/ui/public-api.ts",
+    "./theme.css": "./theme.css"
+  }
+}

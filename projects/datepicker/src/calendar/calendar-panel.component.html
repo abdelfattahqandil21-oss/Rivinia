@@ -1,0 +1,137 @@
+<section class="rv-calendar" [attr.dir]="direction()">
+  <div class="rv-calendar-header">
+    <div class="rv-calendar-nav">
+      <button
+        type="button"
+        [disabled]="disabled()"
+        [attr.aria-label]="words().previous"
+        (click)="shift(-1)"
+      >
+        {{ direction() === 'rtl' ? '›' : '‹' }}
+      </button>
+      <button
+        type="button"
+        [disabled]="disabled()"
+        [attr.aria-label]="heading() + ' — ' + words().month"
+        (click)="view.set('month')"
+      >
+        {{ heading() }}
+      </button>
+      <button
+        type="button"
+        [disabled]="disabled()"
+        [attr.aria-label]="yearHeading() + ' — ' + words().year"
+        (click)="view.set('year')"
+      >
+        {{ yearHeading() }}
+      </button>
+      <button
+        type="button"
+        [disabled]="disabled()"
+        [attr.aria-label]="words().next"
+        (click)="shift(1)"
+      >
+        {{ direction() === 'rtl' ? '‹' : '›' }}
+      </button>
+    </div>
+    @if (showToday()) {
+      <button
+        type="button"
+        class="rv-calendar-today"
+        [disabled]="disabled()"
+        (click)="selectToday()"
+      >
+        {{ words().today }}
+      </button>
+    }
+  </div>
+  @switch (view()) {
+    @case ('day') {
+      <div class="rv-calendar-weekdays">
+        @for (name of weekdays(); track $index) {
+          <span>{{ name }}</span>
+        }
+      </div>
+      <div
+        #grid
+        class="rv-calendar-grid"
+        role="group"
+        [attr.aria-label]="heading() + ' ' + yearHeading()"
+      >
+        @for (cell of cells(); track cell.key) {
+          @if (!cell.outside || showOutsideDays()) {
+            <button
+              type="button"
+              class="rv-calendar-day"
+              [attr.data-date]="cell.key"
+              [style.grid-column]="(cell.index % 7) + 1"
+              [style.grid-row]="(cell.index - (cell.index % 7)) / 7 + 1"
+              [class.outside]="cell.outside"
+              [class.selected]="selected(cell.date)"
+              [class.in-range]="inRange(cell.date)"
+              [class.today]="isToday(cell.date)"
+              [attr.aria-label]="name(cell.date)"
+              [attr.aria-pressed]="selected(cell.date)"
+              [attr.aria-current]="isToday(cell.date) ? 'date' : null"
+              [tabIndex]="tabIndex(cell.date)"
+              [disabled]="cell.disabled || disabled()"
+              (click)="choose(cell.date)"
+              (keydown)="key($event, cell.date)"
+              (mouseenter)="hovered.emit(cell.date)"
+              (mouseleave)="hovered.emit(null)"
+              (focus)="hovered.emit(cell.date)"
+              (blur)="hovered.emit(null)"
+            >
+              @if (dayTemplate(); as template) {
+                <ng-container
+                  [ngTemplateOutlet]="template"
+                  [ngTemplateOutletContext]="{
+                    $implicit: cell,
+                    selected: selected(cell.date),
+                    inRange: inRange(cell.date),
+                  }"
+                />
+              } @else {
+                {{ number(cell.date.day) }}
+              }
+            </button>
+          } @else {
+            <span
+              aria-hidden="true"
+              [style.grid-column]="(cell.index % 7) + 1"
+              [style.grid-row]="(cell.index - (cell.index % 7)) / 7 + 1"
+            ></span>
+          }
+        }
+      </div>
+    }
+    @case ('month') {
+      <div class="rv-calendar-options">
+        @for (m of months; track m) {
+          <button
+            type="button"
+            [disabled]="disabled() || !canMonth(m)"
+            [attr.aria-pressed]="m === cursor().month"
+            (click)="chooseMonth(m)"
+          >
+            {{ monthName(m) }}
+          </button>
+        }
+      </div>
+    }
+    @case ('year') {
+      <div class="rv-calendar-options">
+        @for (y of years(); track y) {
+          <button
+            type="button"
+            [disabled]="disabled() || !canYear(y)"
+            [attr.aria-pressed]="y === cursor().year"
+            (click)="chooseYear(y)"
+          >
+            {{ number(y) }}
+          </button>
+        }
+      </div>
+    }
+  }
+</section>

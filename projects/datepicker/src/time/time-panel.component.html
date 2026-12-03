@@ -1,0 +1,50 @@
+<div class="rv-time-panel" [attr.dir]="direction()" [attr.data-presentation]="presentation()">
+  @for (c of columns(); track c.key) {
+    <div class="rv-time-column">
+      <span class="rv-time-label">{{ c.label }}</span>
+      @if (presentation() === 'numeric') {
+        <select
+          [attr.aria-label]="c.label"
+          [disabled]="disabled()"
+          [value]="c.selected"
+          (change)="change(c, $event)"
+        >
+          @for (n of c.values; track n) {
+            <option [value]="n" [selected]="n === c.selected">{{ text(c, n) }}</option>
+          }
+        </select>
+      } @else {
+        <div
+          #wheel
+          class="rv-time-values"
+          [attr.data-unit]="c.key"
+          [attr.data-loop]="cyclic(c)"
+          role="group"
+          [attr.aria-label]="c.label"
+          (scroll)="scroll(c, $event)"
+        >
+          @for (row of rows(c); track row.key) {
+            <button
+              type="button"
+              [attr.data-wheel-value]="row.n"
+              [attr.data-unit-value]="row.canonical ? row.n : null"
+              [attr.aria-hidden]="row.canonical ? null : true"
+              [attr.aria-pressed]="row.canonical && c.selected === row.n"
+              [tabIndex]="
+                row.canonical &&
+                (c.selected === row.n || (!c.values.includes(c.selected) && row.n === c.values[0]))
+                  ? 0
+                  : -1
+              "
+              [disabled]="disabled()"
+              (click)="choose(c, row.n)"
+              (keydown)="key(c, $event)"
+            >
+              {{ text(c, row.n) }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

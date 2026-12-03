@@ -1,0 +1,147 @@
+@layer rivinia-datepicker {
+  :where(rv-datepicker, rv-timepicker, rv-datetimepicker, rv-date-range-picker, rv-calendar) {
+    color: var(--rv-datepicker-text, var(--rv-color-text, light-dark(#172334, #edf3fa)));
+    font: inherit;
+  }
+  :where(.rv-picker-field, .rv-picker-panel, .rv-calendar) {
+    color: var(--rv-datepicker-text, var(--rv-color-text, light-dark(#172334, #edf3fa)));
+    background: var(--rv-datepicker-surface, var(--rv-color-surface, light-dark(#fff, #182028)));
+    border: 1px solid
+      var(--rv-datepicker-border, var(--rv-color-border, light-dark(#cbd5e1, #485665)));
+    border-radius: var(--rv-datepicker-radius, 0.65rem);
+  }
+  :where(.rv-picker-field input) {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0.65rem 0.7rem;
+    outline-offset: -2px;
+    border-radius: inherit;
+  }
+  :where(.rv-picker-field:focus-within) {
+    outline: 2px solid var(--rv-datepicker-focus, var(--rv-color-focus, #2563eb));
+    outline-offset: 1px;
+  }
+  :where(.rv-picker-panel) {
+    box-shadow: var(--rv-datepicker-shadow, 0 12px 35px rgb(0 0 0 / 0.16));
+  }
+  :where(.rv-picker-panel[data-motion='css']:popover-open) {
+    animation: var(--rv-datepicker-enter-name, rv-datepicker-enter)
+      var(--rv-datepicker-enter-duration, 150ms) var(--rv-datepicker-enter-easing, ease-out);
+  }
+  :where(.rv-picker-panel .rv-calendar) {
+    border: 0;
+    border-radius: 0;
+  }
+  :where(.rv-calendar-header) {
+    background: var(--rv-datepicker-header-bg, var(--rv-color-primary, #124d75));
+    color: var(--rv-datepicker-header-text, var(--rv-color-on-primary, #fff));
+    border-start-start-radius: var(--rv-datepicker-radius, 0.65rem);
+    border-start-end-radius: var(--rv-datepicker-radius, 0.65rem);
+  }
+  :where(.rv-picker button, .rv-calendar button, .rv-time-panel button, .rv-time-panel select) {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--rv-datepicker-control-radius, 0.4rem);
+    cursor: pointer;
+    padding: 0.25rem 0.45rem;
+  }
+  :where(.rv-picker button, .rv-time-panel select) {
+    min-block-size: 2rem;
+  }
+  :where(
+    .rv-picker button:hover:not(:disabled),
+    .rv-calendar button:hover:not(:disabled),
+    .rv-time-panel button:hover:not(:disabled)
+  ) {
+    background: var(--rv-datepicker-hover, color-mix(in srgb, currentColor 10%, transparent));
+  }
+  :where(
+    .rv-picker button:focus-visible,
+    .rv-calendar button:focus-visible,
+    .rv-time-panel button:focus-visible,
+    .rv-time-panel select:focus-visible
+  ) {
+    outline: 2px solid var(--rv-datepicker-focus, var(--rv-color-focus, #2563eb));
+    outline-offset: -2px;
+  }
+  :where(.rv-calendar-today) {
+    background: var(--rv-datepicker-today-bg, rgb(255 255 255 / 0.14));
+  }
+  :where(.rv-calendar-weekdays, .rv-time-label) {
+    font-size: 0.8em;
+    color: var(--rv-datepicker-muted, var(--rv-color-text-muted, light-dark(#526171, #b7c2cf)));
+  }
+  :where(.rv-calendar-day.outside) {
+    opacity: 0.62;
+  }
+  :where(.rv-calendar-day.today) {
+    border-color: var(--rv-datepicker-today-border, var(--rv-color-primary, #124d75));
+  }
+  :where(.rv-calendar-day.in-range) {
+    background: var(--rv-datepicker-range-bg, light-dark(#dcecfb, #243e58));
+  }
+  :where(.rv-calendar button[aria-pressed='true'], .rv-time-values button[aria-pressed='true']) {
+    background: var(--rv-datepicker-selected-bg, var(--rv-color-primary, #124d75));
+    color: var(--rv-datepicker-selected-text, var(--rv-color-on-primary, #fff));
+  }
+  :where(.rv-picker button:disabled, .rv-calendar button:disabled, .rv-time-panel button:disabled) {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  :where(.rv-picker-footer) {
+    border-block-start: 1px solid var(--rv-datepicker-border, var(--rv-color-border, #cbd5e1));
+    padding: 0.5rem;
+  }
+  :where(.rv-picker-error) {
+    color: var(--rv-datepicker-error, var(--rv-color-danger, light-dark(#b91c1c, #fca5a5)));
+    font-size: 0.85em;
+  }
+  @keyframes rv-datepicker-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.rv-picker-panel[data-motion='css']:popover-open) {
+      animation: none;
+    }
+  }
+}
+
+@layer rivinia-datepicker {
+  :where(.rv-picker-hint) {
+    color: var(--rv-datepicker-muted, var(--rv-color-text-muted, #526171));
+  }
+  :where(.rv-picker-field button) {
+    padding: 0.35rem;
+    margin-inline-end: 0.15rem;
+  }
+  :where(.rv-picker-footer .rv-picker-apply) {
+    background: var(--rv-datepicker-selected-bg, var(--rv-color-primary, #124d75));
+    color: var(--rv-datepicker-selected-text, var(--rv-color-on-primary, #fff));
+  }
+  :where(.rv-picker-footer .rv-picker-apply:hover:not(:disabled)) {
+    background: var(--rv-datepicker-selected-bg, var(--rv-color-primary, #124d75));
+    filter: brightness(0.94);
+  }
+  :where(.rv-time-panel[data-presentation='wheel'] .rv-time-values button) {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    font-size: var(--rv-datepicker-wheel-font, 1.1rem);
+  }
+  :where(.rv-time-panel[data-presentation='wheel'] .rv-time-values button[aria-pressed='true']) {
+    background: transparent;
+    color: inherit;
+    font-weight: 650;
+  }
+  :where(.rv-time-panel[data-presentation='wheel'] .rv-time-values button:hover:not(:disabled)) {
+    background: transparent;
+  }
+}

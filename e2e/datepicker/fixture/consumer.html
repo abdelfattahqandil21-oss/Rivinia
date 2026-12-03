@@ -1,0 +1,146 @@
+<main [attr.dir]="rtl() ? 'rtl' : 'ltr'" [attr.data-rv-theme]="dark() ? 'dark' : 'light'">
+  <h1>Date and time toolkit</h1>
+  <button type="button" (click)="rtl.set(!rtl())">Toggle RTL</button
+  ><button type="button" (click)="digits.set(digits() === 'latn' ? 'arab' : 'latn')">
+    Toggle digits</button
+  ><button type="button" (click)="dark.set(!dark())">Toggle dark</button
+  ><button type="button" (click)="disabled.set(!disabled())">Toggle disabled</button>
+  <button type="button" (click)="booking.set(!booking())">Toggle booking rule</button>
+  <button type="button" (click)="preventPast.set(!preventPast())">
+    Toggle past-date restriction</button
+  ><button type="button" (click)="earliest.set('10:40:00')">Advance booking cutoff</button>
+  <ng-template #bookingError let-message let-code="code"
+    ><span data-testid="booking-error" [attr.data-code]="code">{{ message }}</span></ng-template
+  >
+  <div class="examples">
+    <section>
+      <rv-datepicker
+        controlId="date"
+        label="Departure"
+        [(value)]="date"
+        format="dd/MM/yyyy"
+        [clearable]="true"
+        [referenceInstant]="fixed"
+        [locale]="rtl() ? 'ar-EG' : 'en-US'"
+        [direction]="rtl() ? 'rtl' : 'ltr'"
+        [numberingSystem]="digits()"
+        [constraints]="constraints()"
+        [disabled]="disabled()"
+        (cleared)="cleared.set(cleared() + 1)"
+      /><output data-testid="date">{{ date() }}</output
+      ><output data-testid="cleared">{{ cleared() }}</output>
+    </section>
+    <section>
+      <rv-datepicker
+        controlId="custom"
+        label="Custom format"
+        [(value)]="custom"
+        format="yyyy-MM-dd"
+        inputFormat="dd.MM.yyyy"
+        valueFormat="yyyyMMdd"
+        [referenceInstant]="fixed"
+      /><output data-testid="custom">{{ custom() }}</output
+      ><rv-datepicker
+        controlId="month"
+        label="Report month"
+        [(value)]="month"
+        selectionMode="month"
+        [referenceInstant]="fixed"
+      /><output data-testid="month">{{ month() }}</output
+      ><rv-datepicker
+        controlId="year"
+        label="Report year"
+        [(value)]="year"
+        selectionMode="year"
+        [referenceInstant]="fixed"
+      /><output data-testid="year">{{ year() }}</output>
+    </section>
+    <section>
+      <button type="button" (click)="presentation.set('numeric')">Numeric</button
+      ><button type="button" (click)="presentation.set('wheel')">Wheel</button
+      ><button type="button" (click)="presentation.set('grid')">Grid</button
+      ><rv-timepicker
+        controlId="time"
+        [validateValue]="bookingValidation"
+        [errorTemplate]="bookingError"
+        label="Departure time"
+        [(value)]="time"
+        [presentation]="presentation()"
+        [constraints]="{ minuteStep: 5 }"
+        [showSeconds]="true"
+        [referenceInstant]="fixed"
+        [clearable]="true"
+      /><output data-testid="time">{{ time() }}</output>
+    </section>
+    <section>
+      <rv-datetimepicker
+        controlId="datetime"
+        label="Local date time"
+        [(value)]="datetime"
+        [referenceInstant]="fixed"
+      /><output data-testid="datetime">{{ datetime() }}</output
+      ><rv-datetimepicker
+        controlId="zoned"
+        label="Cairo instant"
+        [(value)]="zoned"
+        [adapter]="zoneAdapter"
+        timeZone="Africa/Cairo"
+        [referenceInstant]="fixed"
+      /><output data-testid="zoned">{{ zoned() }}</output>
+    </section>
+    <section>
+      <rv-date-range-picker
+        controlId="range"
+        label="Travel period"
+        [(value)]="range"
+        [calendars]="2"
+        [presets]="presets"
+        [referenceInstant]="fixed"
+        [clearable]="true"
+      /><output data-testid="range">{{ range() | json }}</output>
+    </section>
+    <section>
+      <rv-calendar
+        controlId="calendar"
+        label="Availability"
+        [(value)]="calendar"
+        [referenceInstant]="fixed"
+        [constraints]="constraints()"
+        [dayTemplate]="day"
+      /><ng-template #day let-cell
+        ><span>{{ cell.date.day }}</span></ng-template
+      ><output data-testid="calendar">{{ calendar() }}</output>
+    </section>
+    <section>
+      <rv-datepicker
+        controlId="reactive"
+        label="Reactive"
+        [formControl]="reactive"
+        [referenceInstant]="fixed"
+        [clearable]="true"
+      /><output data-testid="reactive">{{ reactive.value }}</output
+      ><rv-datepicker
+        controlId="template"
+        label="Template"
+        [(ngModel)]="templateValue"
+        [referenceInstant]="fixed"
+      /><output data-testid="template">{{ templateValue }}</output
+      ><rv-datepicker
+        controlId="signal"
+        label="Signal"
+        [formField]="signalForm.date"
+        [referenceInstant]="fixed"
+      /><output data-testid="signal">{{ state().date }}</output>
+    </section>
+  </div>
+  <button type="button" (click)="modal.set(true)">Open modal</button
+  ><rv-modal [(open)]="modal" title="Booking modal"
+    ><rv-datepicker
+      controlId="modal-date"
+      label="Modal date"
+      [(value)]="modalDate"
+      [referenceInstant]="fixed"
+      mobilePresentation="sheet"
+    /><output data-testid="modal-date">{{ modalDate() }}</output></rv-modal
+  >
+</main>

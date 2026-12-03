@@ -1,0 +1,41 @@
+<div [attr.aria-label]="label()" role="group" [id]="controlId()">
+  <rv-calendar-panel
+    [value]="calendarValue()"
+    [today]="today().date"
+    [locale]="locale()"
+    [numberingSystem]="numberingSystem()"
+    [direction]="direction()"
+    [firstDayOfWeek]="firstDayOfWeek()"
+    [constraints]="constraints()"
+    [selectionMode]="selectionMode()"
+    [showOutsideDays]="showOutsideDays()"
+    [fixedWeeks]="fixedWeeks()"
+    [showToday]="showToday()"
+    [dayTemplate]="dayTemplate()"
+    [disabled]="blocked()"
+    [labels]="labels()"
+    (selection)="selectInline($event)"
+  />
+  @if (clearable()) {
+    <button type="button" [disabled]="blocked()" (click)="clear()">{{ words().clear }}</button>
+  }
+  @if (commitMode() === 'apply') {
+    <button type="button" [disabled]="blocked()" (click)="end()">
+      {{ words().cancel }}</button><button
+      type="button"
+      [disabled]="blocked() || !canApply() || !opened()"
+      (click)="apply()"
+    >
+      {{ words().apply }}
+    </button>
+  }
+  @if (showErrors() && (invalid() || !valid())) {
+    <div role="status" class="rv-picker-error">
+      @if (errorTemplate(); as custom) {
+        <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="errorContext()" />
+      } @else {
+        {{ errorContext().message }}
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,98 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.rv-time-panel {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  align-items: start;
+  justify-content: center;
+  min-inline-size: 0;
+}
+.rv-time-column {
+  display: grid;
+  gap: 0.25rem;
+  flex: 1;
+  min-inline-size: 0;
+  text-align: center;
+}
+.rv-time-values {
+  position: relative;
+  display: grid;
+  gap: 0;
+  min-inline-size: 0;
+}
+.rv-time-values button {
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 0;
+  min-block-size: var(--rv-datepicker-wheel-row, 2.25rem);
+}
+[data-presentation='wheel'] .rv-time-values {
+  block-size: calc(var(--rv-datepicker-wheel-row, 2.25rem) * 5);
+  overflow: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+  padding-block: calc(var(--rv-datepicker-wheel-row, 2.25rem) * 2);
+}
+[data-presentation='wheel'] .rv-time-values button {
+  scroll-snap-align: center;
+  block-size: var(--rv-datepicker-wheel-row, 2.25rem);
+}
+[data-presentation='grid'] {
+  display: grid;
+}
+[data-presentation='grid'] .rv-time-values {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-block-size: 12rem;
+  overflow: auto;
+}
+
+:host {
+  flex: 1;
+}
+.rv-time-panel {
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-block-size: 0;
+}
+[data-presentation='wheel'] {
+  position: relative;
+  padding: 1rem;
+}
+[data-presentation='wheel'] .rv-time-column {
+  position: relative;
+}
+[data-presentation='wheel'] .rv-time-values {
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 23%, #000 77%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 23%, #000 77%, transparent);
+}
+[data-presentation='wheel'] .rv-time-values::-webkit-scrollbar {
+  display: none;
+}
+[data-presentation='wheel'] .rv-time-values[data-loop='true'] {
+  padding-block: 0;
+}
+[data-presentation='wheel'] .rv-time-values button {
+  flex: 0 0 var(--rv-datepicker-wheel-row, 2.25rem);
+}
+[data-presentation='wheel'] .rv-time-column:has(.rv-time-values)::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset-inline: -0.25rem;
+  inset-block-end: calc(var(--rv-datepicker-wheel-row, 2.25rem) * 2);
+  block-size: var(--rv-datepicker-wheel-row, 2.25rem);
+  background: var(
+    --rv-datepicker-wheel-indicator,
+    color-mix(in srgb, var(--rv-color-primary, #124d75) 18%, transparent)
+  );
+  border-radius: var(--rv-datepicker-wheel-indicator-radius, 0.45rem);
+}

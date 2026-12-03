@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+main {
+  min-block-size: 100vh;
+  padding: clamp(0.8rem, 2vw, 2rem);
+  color: var(--rv-color-text, #172334);
+  background: var(--rv-color-surface-raised, #f5f7fa);
+}
+h1 {
+  font:
+    700 clamp(1.6rem, 3vw, 2.4rem)/1.2 system-ui,
+    sans-serif;
+  margin-block: 0 1rem;
+}
+.examples {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  margin-block: 1rem;
+}
+.examples section {
+  display: grid;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  padding: 1rem;
+  background: var(--rv-color-surface, #fff);
+  border: 1px solid var(--rv-color-border, #cbd5e1);
+  border-radius: 0.8rem;
+}
+main > button,
+section > button {
+  font: inherit;
+  color: inherit;
+  background: var(--rv-color-surface, #fff);
+  border: 1px solid var(--rv-color-border, #cbd5e1);
+  border-radius: 0.45rem;
+  padding: 0.4rem 0.7rem;
+  margin: 0.2rem;
+}
+output {
+  display: block;
+  min-block-size: 1.2em;
+  overflow-wrap: anywhere;
+  color: var(--rv-color-text-muted, #526171);
+  font:
+    0.85rem ui-monospace,
+    monospace;
+}

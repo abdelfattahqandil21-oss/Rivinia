@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.rv-picker {
+  display: grid;
+  gap: 0.25rem;
+}
+.rv-picker-field {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+.rv-picker-field input {
+  flex: 1;
+  min-inline-size: 0;
+  font: inherit;
+  direction: ltr;
+}
+.rv-picker-field button {
+  flex: none;
+}
+.rv-picker-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  max-inline-size: calc(100vw - 16px);
+  max-block-size: calc(100dvh - 16px);
+  overflow: auto;
+}
+.rv-picker-panel:not(:popover-open) {
+  display: none;
+}
+.rv-picker-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+@media (max-width: 480px) {
+  .rv-picker-panel[data-mobile='sheet'] {
+    inset: auto 0 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+}
+
+.rv-picker-field input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.rv-picker-field input::selection {
+  background: var(--rv-datepicker-segment-bg, Highlight);
+  color: var(--rv-datepicker-segment-text, HighlightText);
+}
+.rv-picker-field button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rv-picker-field button svg {
+  inline-size: var(--rv-datepicker-icon-size, 1.15rem);
+  block-size: var(--rv-datepicker-icon-size, 1.15rem);
+  flex: none;
+}
+.rv-picker-hint {
+  font-size: 0.78em;
+}
+.rv-picker-field:focus-within {
+  outline: 2px solid var(--rv-datepicker-focus, var(--rv-color-focus, Highlight));
+  outline-offset: 1px;
+}
+.rv-picker-panel-error {
+  padding: 0.5rem 0.75rem;
+}

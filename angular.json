@@ -280,6 +280,24 @@
           }
         }
       }
+    },
+    "datepicker": {
+      "projectType": "library",
+      "root": "projects/datepicker",
+      "sourceRoot": "projects/datepicker/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/datepicker/tsconfig.lib.json",
+            "outputPath": "dist/datepicker",
+            "compilationMode": "partial",
+            "deleteOutputPath": true,
+            "allowedNonPeerDependencies": ["^@rivinia/core$"],
+            "assets": ["projects/datepicker/theme.css"]
+          }
+        }
+      }
     }
   }
 }

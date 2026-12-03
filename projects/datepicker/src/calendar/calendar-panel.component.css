@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.rv-calendar {
+  inline-size: var(--rv-datepicker-calendar-width, 18rem);
+  max-inline-size: 100%;
+}
+.rv-calendar-header {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+.rv-calendar-nav {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 0.25rem;
+  align-items: center;
+}
+.rv-calendar-weekdays,
+.rv-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0.5rem;
+}
+.rv-calendar-grid button {
+  min-block-size: var(--rv-datepicker-day-size, 2.25rem);
+  min-inline-size: 0;
+}
+.rv-calendar-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+.rv-calendar-options button {
+  min-block-size: 2.75rem;
+}

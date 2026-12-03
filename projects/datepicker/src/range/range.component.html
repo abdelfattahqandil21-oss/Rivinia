@@ -1,0 +1,98 @@
+<rv-picker-shell
+  iconKind="range"
+  [pickerIcon]="pickerIcon()"
+  [clearIcon]="clearIcon()"
+  [segmented]="segmented()"
+  [showFormatHint]="showFormatHint()"
+  [autoAdvance]="autoAdvance()"
+  [locale]="locale()"
+  [numberingSystem]="numberingSystem()"
+  [validationContext]="errorContext()"
+  [errorTemplate]="errorTemplate()"
+  [showErrors]="showErrors()"
+  [constraintError]="textRejected()"
+  [segmentPattern]="
+    !inputFormat() || inputFormat() === displayPattern()
+      ? displayPattern() + ' – ' + displayPattern()
+      : ''
+  "
+  [formatHint]="displayPattern() + ' – ' + displayPattern()"
+  [controlId]="controlId()"
+  [label]="label()"
+  [words]="words()"
+  [text]="text()"
+  [placeholder]="placeholder()"
+  [inputMode]="inputMode()"
+  [direction]="direction()"
+  [disabled]="disabled() || formDisabled()"
+  [readonly]="readonly()"
+  [editable]="editable()"
+  [required]="required()"
+  [clearable]="clearable()"
+  [invalid]="invalid() || (!valid() && (text() !== '' || touched()))"
+  [opened]="opened()"
+  [panelClass]="panelClass()"
+  [motion]="motion()"
+  [mobilePresentation]="mobilePresentation()"
+  [applyMode]="commitMode() === 'apply'"
+  [valid]="canApply()"
+  (open)="begin()"
+  (cancelRequested)="end()"
+  (apply)="apply()"
+  (clear)="clear()"
+  (edit)="edit($event)"
+  (commit)="commitText()"
+  (touch)="markTouched()"
+>
+  <ng-content select="[rvPickerHeader]" ngProjectAs="[rvPickerHeader]" />
+  @if (presets().length) {
+    <div class="rv-range-presets">
+      @for (preset of presets(); track $index) {
+        <button type="button" (click)="choosePreset(preset)">{{ preset.label }}</button>
+      }
+    </div>
+  }
+  <div class="rv-range-calendars">
+    <rv-calendar-panel
+      [locale]="locale()"
+      [numberingSystem]="numberingSystem()"
+      [direction]="direction()"
+      [labels]="labels()"
+      [disabled]="blocked()"
+      [today]="today().date"
+      [firstDayOfWeek]="firstDayOfWeek()"
+      [constraints]="constraints()"
+      [anchor]="anchor()"
+      [showOutsideDays]="calendars() === 1"
+      [rangeStart]="currentRange().start"
+      [rangeEnd]="currentRange().end"
+      [rangePreview]="rangePreview()"
+      [preview]="hover()"
+      (hovered)="hover.set($event)"
+      (monthChange)="anchor.set($event)"
+      (selection)="chooseDate($event)"
+    />
+    @if (calendars() === 2) {
+      <rv-calendar-panel
+        [locale]="locale()"
+        [numberingSystem]="numberingSystem()"
+        [direction]="direction()"
+        [labels]="labels()"
+        [disabled]="blocked()"
+        [today]="today().date"
+        [firstDayOfWeek]="firstDayOfWeek()"
+        [constraints]="constraints()"
+        [anchor]="anchor()"
+        [monthOffset]="1"
+        [showOutsideDays]="calendars() === 1"
+        [rangeStart]="currentRange().start"
+        [rangeEnd]="currentRange().end"
+        [rangePreview]="rangePreview()"
+        [preview]="hover()"
+        (hovered)="hover.set($event)"
+        (selection)="chooseDate($event)"
+      />
+    }
+  </div>
+  <ng-content select="[rvPickerFooter]" ngProjectAs="[rvPickerFooter]" />
+</rv-picker-shell>

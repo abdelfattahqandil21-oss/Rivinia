@@ -1,0 +1,158 @@
+<div class="rv-picker" [attr.dir]="direction()">
+  <label [attr.for]="controlId()">{{ label() }}</label>
+  <div #origin class="rv-picker-field">
+    <input
+      [id]="controlId()"
+      type="text"
+      [value]="text()"
+      [placeholder]="hint()"
+      [disabled]="disabled()"
+      [readOnly]="readonly() || !editable()"
+      [required]="required()"
+      [attr.aria-invalid]="exposeInvalid()"
+      [attr.aria-describedby]="
+        showError()
+          ? controlId() + '-error'
+          : showFormatHint() && hint()
+            ? controlId() + '-hint'
+            : null
+      "
+      [attr.inputmode]="layout() ? 'numeric' : inputMode()"
+      (focus)="onFocus($event)"
+      (click)="onClick($event)"
+      (beforeinput)="onBeforeInput($event)"
+      (input)="onInput($event)"
+      (keydown)="onKey($event)"
+      (keyup)="onKeyUp($event)"
+      (blur)="blur($event)"
+    />
+    @if (clearable() && text()) {
+      <button
+        type="button"
+        [disabled]="disabled() || readonly()"
+        [attr.aria-label]="words().clear"
+        (click)="clear.emit()"
+      >
+        @if (clearIcon(); as custom) {
+          <ng-container [ngTemplateOutlet]="custom" />
+        } @else {
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        }
+      </button>
+    }
+    <button
+      #trigger
+      type="button"
+      [disabled]="disabled() || readonly()"
+      [attr.aria-label]="words().open"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="opened()"
+      [attr.aria-controls]="controlId() + '-panel'"
+      (click)="toggle()"
+    >
+      <ng-content select="[rvPickerIcon]">
+        @if (pickerIcon(); as custom) {
+          <ng-container [ngTemplateOutlet]="custom" />
+        } @else {
+          @switch (iconKind()) {
+            @case ('time') {
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            }
+            @default {
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 10h18" />
+                @if (iconKind() === 'range') {
+                  <path d="M7 15h10m-3-3 3 3-3 3" />
+                } @else if (iconKind() === 'datetime') {
+                  <path d="M12 12v4l3 2" />
+                } @else {
+                  <path d="M8 14h2m4 0h2m-8 3h2" />
+                }
+              </svg>
+            }
+          }
+        }
+      </ng-content>
+    </button>
+  </div>
+  @if (showFormatHint() && hint()) {
+    <span [id]="controlId() + '-hint'" class="rv-picker-hint">{{ hint() }}</span>
+  }
+  @if (showError() && !opened()) {
+    <div [id]="controlId() + '-error'" class="rv-picker-error" role="status">
+      <ng-container [ngTemplateOutlet]="errorContent" />
+    </div>
+  }
+  <ng-template #errorContent>
+    @if (errorTemplate(); as custom) {
+      <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="displayedError()" />
+    } @else {
+      {{ displayedError().message }}
+    }
+  </ng-template>
+  <div
+    #panel
+    popover="manual"
+    role="dialog"
+    tabindex="-1"
+    [id]="controlId() + '-panel'"
+    [attr.aria-label]="label()"
+    [attr.dir]="direction()"
+    [attr.data-motion]="motion()"
+    [attr.data-mobile]="mobilePresentation()"
+    [class]="'rv-picker-panel ' + panelClass()"
+  >
+    <ng-content select="[rvPickerHeader]" />
+    <ng-content />
+    @if (showError() && opened()) {
+      <div
+        [id]="controlId() + '-error'"
+        class="rv-picker-error rv-picker-panel-error"
+        role="status"
+      >
+        <ng-container [ngTemplateOutlet]="errorContent" />
+      </div>
+    }
+    <div class="rv-picker-footer">
+      <ng-content select="[rvPickerFooter]" />
+      @if (clearable()) {
+        <button type="button" (click)="clear.emit()">{{ words().clear }}</button>
+      }
+      <button type="button" (click)="cancelRequested.emit()">{{ words().cancel }}</button>
+      @if (applyMode()) {
+        <button type="button" class="rv-picker-apply" [disabled]="!valid()" (click)="apply.emit()">
+          {{ words().apply }}
+        </button>
+      }
+    </div>
+  </div>
+</div>

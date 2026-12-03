@@ -1,0 +1,12 @@
+.rv-range-calendars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-inline-size: 100%;
+}
+.rv-range-presets {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  padding: 0.5rem;
+}
