@@ -1,5 +1,58 @@
 import { expect, test } from '@playwright/test';
 
+test('virtualized 10,000-row scroll keeps the rendered window bounded', async ({ page }) => {
+  await page.goto('/');
+  const region = page.getByRole('region', { name: 'Virtual records scroll area' });
+  const table = region.getByRole('table', { name: 'Virtual records' });
+  await expect(table).toHaveAttribute('aria-rowcount', '10001');
+  await expect(table.locator('tbody tr[aria-rowindex]')).toHaveCount(10);
+  const viewport = await region.evaluate((node) => ({
+    height: node.clientHeight,
+    totalHeight: 10_000 * 32,
+  }));
+  const samples: number[] = [];
+  let maximumRows = 0;
+  for (let sample = 0; sample < 30; sample++) {
+    const result = await region.evaluate(
+      async (node, offset) => {
+        const start = performance.now();
+        node.scrollTop = offset;
+        node.dispatchEvent(new Event('scroll'));
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              resolve();
+            }),
+          ),
+        );
+        return {
+          elapsedMs: performance.now() - start,
+          rows: node.querySelectorAll('tbody tr[aria-rowindex]').length,
+        };
+      },
+      sample % 2 ? 0 : viewport.totalHeight - viewport.height,
+    );
+    samples.push(result.elapsedMs);
+    maximumRows = Math.max(maximumRows, result.rows);
+  }
+  samples.sort((a, b) => a - b);
+  await region.focus();
+  await region.press('End');
+  await expect(table.getByRole('rowheader', { name: 'Virtual 9999', exact: true })).toBeVisible();
+  await expect(region).toBeFocused();
+  expect(maximumRows).toBeLessThan(20);
+  process.stdout.write(
+    JSON.stringify({
+      kind: 'table-virtual-scroll',
+      sourceRows: 10_000,
+      renderedRows: maximumRows,
+      samples: samples.length,
+      medianMs: samples[Math.floor(samples.length / 2)],
+      p95Ms: samples[Math.ceil(samples.length * 0.95) - 1],
+    }) + '\n',
+  );
+});
+
 test('records a local render and retained-heap baseline', async ({ page, context }) => {
   test.setTimeout(90_000);
   await page.goto('/');

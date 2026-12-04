@@ -9,7 +9,7 @@ for path in projects/core/src/public-api.ts unit-tests/core/tsconfig.json e2e/co
   [[ -f "$path" ]] || { echo "Missing $path; complete prior batches first." >&2; exit 1; }
 done
 for cmd in node pnpm npm tar; do command -v "$cmd" >/dev/null || { echo "Missing command: $cmd" >&2; exit 1; }; done
-logdir="$HOME/Downloads/Rivinia-QA-Logs"
+logdir="${RIVINIA_QA_LOG_DIR:-$HOME/.local/state/rivinia/qa/core}"
 mkdir -p "$logdir"
 report="$(mktemp -d "$logdir/core-final-XXXXXX")"
 work="$(mktemp -d)"
@@ -67,7 +67,7 @@ const expected = [
   'registerDocumentOverlay', 'raiseManualPopover', 'connectFixedPosition',
   'resolveClippingBounds', 'focusFirstEligible', 'acquireScrollLock', 'revealInScrollContainer',
   'createCollectionRegistry', 'resolveTypeahead', 'createLatestOperation', 'observeMediaQuery',
-  'createDiagnosticTrace', 'observeElementVisibility',
+  'createDiagnosticTrace', 'observeActiveNativeModal', 'observeElementVisibility',
 ].sort();
 const root = process.env.RIVINIA_ROOT;
 const report = process.env.RIVINIA_AUDIT_REPORT;

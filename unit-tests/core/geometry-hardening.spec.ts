@@ -21,8 +21,8 @@ const placements: Placement[] = [
   'right-end',
 ];
 
-// Independent reference: derive alignment from endpoints, constrain only the cross axis,
-// then choose the first candidate with the smallest total overflow.
+// Independent reference: derive alignment from endpoints and choose the preferred side,
+// its opposite, then the candidate with the largest usable side area.
 function reference(options: PositionOptions): PositionResult {
   const { anchor, panel, bounds } = options;
   const gap = options.gap ?? 0;
@@ -85,12 +85,69 @@ function reference(options: PositionOptions): PositionResult {
   }
   const score = (result: PositionResult): number =>
     result.overflow.top + result.overflow.right + result.overflow.bottom + result.overflow.left;
-  let best = candidate(options.placement);
-  for (const placement of options.fallbackPlacements ?? []) {
-    const next = candidate(placement);
-    if (score(next) < score(best)) best = next;
-  }
-  return best;
+  const side = (placement: Placement): string =>
+    placement.startsWith('top')
+      ? 'top'
+      : placement.startsWith('bottom')
+        ? 'bottom'
+        : placement.startsWith('left')
+          ? 'left'
+          : 'right';
+  const opposite = (placement: Placement): Placement => {
+    const resolved = side(placement);
+    const flipped =
+      resolved === 'top'
+        ? 'bottom'
+        : resolved === 'bottom'
+          ? 'top'
+          : resolved === 'left'
+            ? 'right'
+            : 'left';
+    const align = placement.endsWith('-start')
+      ? '-start'
+      : placement.endsWith('-end')
+        ? '-end'
+        : '';
+    return `${flipped}${align}` as Placement;
+  };
+  const space = (placement: Placement): number => {
+    const resolved = side(placement);
+    const extent =
+      resolved === 'top'
+        ? anchor.y - top - gap
+        : resolved === 'bottom'
+          ? bottom - anchor.y - anchor.height - gap
+          : resolved === 'left'
+            ? anchor.x - left - gap
+            : right - anchor.x - anchor.width - gap;
+    return (
+      Math.max(0, extent) *
+      (resolved === 'top' || resolved === 'bottom'
+        ? Math.max(0, right - left)
+        : Math.max(0, bottom - top))
+    );
+  };
+  const preferred = options.placement;
+  const flipped = opposite(preferred);
+  const align = preferred.endsWith('-start') ? '-start' : preferred.endsWith('-end') ? '-end' : '';
+  const automatic = placements
+    .filter((placement) => placement.endsWith(align))
+    .filter((placement) => placement !== preferred && placement !== flipped)
+    .sort((a, b) => space(b) - space(a));
+  const ordered = [preferred, flipped, ...(options.fallbackPlacements ?? []), ...automatic].filter(
+    (placement, index, all) => all.indexOf(placement) === index,
+  );
+  const results = ordered.map(candidate);
+  if (results[0].fits) return results[0];
+  if (results[1].fits) return results[1];
+  const fitting = results.find((result) => result.fits);
+  if (fitting) return fitting;
+  return results.reduce((best, next) =>
+    space(next.placement) > space(best.placement) ||
+    (space(next.placement) === space(best.placement) && score(next) < score(best))
+      ? next
+      : best,
+  );
 }
 
 function randomSource(seed: number): (max: number) => number {

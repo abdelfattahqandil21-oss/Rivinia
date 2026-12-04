@@ -50,6 +50,39 @@ describe('ENV-SETUP-001: CLI project selection', () => {
     ).toHaveLength(1);
   });
 
+  it('normalizes explicit scalar installation lists without losing entries', () => {
+    const selected = normalizeSchematicSelection({
+      projectList: 'app',
+      environmentList: 'development,production',
+    });
+    expect(resolveProjectSelection(selected)).toEqual(['app']);
+    expect(createConventionalChoices(document(), selected).applications[0]?.environments).toEqual([
+      {
+        name: 'development',
+        configuration: 'development',
+        production: false,
+        path: 'src/environments/environment.development.ts',
+      },
+      {
+        name: 'production',
+        configuration: 'production',
+        production: true,
+        path: 'src/environments/environment.ts',
+      },
+    ]);
+    expect(() =>
+      normalizeSchematicSelection({ environmentList: 'development,development' }),
+    ).toThrow();
+    expect(() => normalizeSchematicSelection({ environmentList: 'development,' })).toThrow();
+    expect(() =>
+      normalizeSchematicSelection({ environments: ['production'], environmentList: 'development' }),
+    ).toThrow();
+    expect(() => normalizeSchematicSelection({ projects: ['app'], projectList: 'app' })).toThrow();
+    expect(() =>
+      resolveProjectSelection(normalizeSchematicSelection({ project: 'app', projectList: 'app' })),
+    ).toThrow();
+  });
+
   it('normalizes comma-separated project names', () => {
     expect(
       resolveProjectSelection({

@@ -146,6 +146,32 @@ describe('ENV-SAFE-004: reviewed execution integrity', () => {
     ).toThrow();
   });
 
+  it('fails closed with an active formatter unless exact owned paths are protected', () => {
+    const { root, tree } = fixture();
+    const formatter = join(root, 'node_modules/prettier');
+    mkdirSync(formatter, { recursive: true });
+    writeFileSync(join(formatter, 'package.json'), '{"name":"prettier"}');
+    const { prepared } = prepareEnvironmentPlan(tree, root, choices);
+    const apply = () =>
+      stageEnvironmentApply(tree, root, prepared.plan, prepared.plan.digest, receiptPath);
+    expect(apply).toThrow(/Env byte-preserving operations/u);
+    expect(tree.exists('/' + basePath)).toBe(false);
+    expect(tree.exists('/' + receiptPath)).toBe(false);
+
+    const ignore = '/angular.json\n/' + basePath + '\n/' + developmentPath + '\n';
+    writeFileSync(join(root, '.prettierignore'), ignore + '!/angular.json\n');
+    tree.create('/.prettierignore', ignore + '!/angular.json\n');
+    expect(apply).toThrow(/Env byte-preserving operations/u);
+    writeFileSync(join(root, '.prettierignore'), ignore);
+    tree.overwrite('/.prettierignore', ignore);
+    expect(apply().receipt).not.toBeNull();
+
+    const oxfmt = join(root, 'node_modules/oxfmt');
+    mkdirSync(oxfmt, { recursive: true });
+    writeFileSync(join(oxfmt, 'package.json'), '{"name":"oxfmt"}');
+    expect(apply).toThrow(/Oxfmt/u);
+  });
+
   it('stages apply privately and reverses exact owned changes', () => {
     const { root, tree, workspace } = fixture();
 
@@ -196,6 +222,20 @@ describe('ENV-SAFE-004: reviewed execution integrity', () => {
     expect(reverted.tree.read('/angular.json')?.toString('utf8')).toBe(workspace);
 
     expect(reverted.tree.exists('/' + receiptPath)).toBe(true);
+    const markerPath = receiptPath + '.reverted.json';
+    const markerBytes = reverted.tree.read('/' + markerPath);
+    if (markerBytes === null) {
+      throw new Error('Expected a reversal marker.');
+    }
+
+    const markerText = markerBytes.toString('utf8');
+    expect(markerText.endsWith('\n')).toBe(true);
+    expect(markerText.endsWith('\\n')).toBe(false);
+    expect(JSON.parse(markerText)).toEqual({
+      schemaVersion: 1,
+      receiptDigest: applied.receipt.digest,
+      state: 'reverted',
+    });
     expect(applied.tree.exists('/' + basePath)).toBe(true);
   });
 });

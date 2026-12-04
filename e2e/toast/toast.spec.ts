@@ -292,3 +292,60 @@ test('per-notification content preserves library close and progress controls', a
   await card.getByRole('button', { name: 'Dismiss notification' }).click();
   await expect(card).toHaveCount(0);
 });
+
+test('releases retired notification cards across 100 create and dismiss cycles', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Detached-node collection uses Chromium CDP.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => Reflect.set(window, '__rvToastRetired', [] as WeakRef<Element>[]));
+  const heap = async () => {
+    await cdp.send('HeapProfiler.collectGarbage');
+    return (await cdp.send('Runtime.getHeapUsage')).usedSize;
+  };
+  const before = await heap();
+  const notify = page.getByRole('button', { name: 'Info', exact: true });
+  for (let cycle = 0; cycle < 100; cycle++) {
+    await notify.click();
+    const card = page.locator('[data-toast-id]').first();
+    await expect(card).toBeVisible();
+    await card.evaluate((node) => {
+      const refs: unknown = Reflect.get(window, '__rvToastRetired');
+      if (!Array.isArray(refs)) throw new Error('Missing Toast retention probe');
+      refs.push(new WeakRef(node));
+    });
+    await card.getByRole('button', { name: 'Dismiss notification' }).click();
+    await expect(card).toHaveCount(0);
+  }
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            resolve();
+          }),
+        ),
+      ),
+  );
+  const after = await heap();
+  const retained = await page.evaluate(() => {
+    const refs: unknown = Reflect.get(window, '__rvToastRetired');
+    if (!Array.isArray(refs)) throw new Error('Missing Toast retention probe');
+    return refs
+      .filter((item): item is WeakRef<Element> => item instanceof WeakRef)
+      .map((item) => item.deref())
+      .filter((item) => item !== undefined).length;
+  });
+  process.stdout.write(
+    JSON.stringify({
+      kind: 'toast-retained-dom',
+      cycles: 100,
+      retained,
+      heapDeltaBytes: after - before,
+    }) + '\n',
+  );
+  expect(retained).toBe(0);
+  await cdp.detach();
+});

@@ -32,10 +32,9 @@ for (const [order, older, newer] of [
     await expect(first).toBeVisible();
     await expect(second).toBeVisible();
     await second.getByRole('button').click();
-    await expect(first).toBeVisible();
+    await expect(first).toBeHidden();
     await expect(second).toBeVisible();
-    await first.getByRole('button').click();
-    await expect(first).toBeVisible();
+    await page.getByTestId('dialog-surface').click();
     await expect(second).toBeHidden();
     await expect(page.getByRole('dialog')).toBeVisible();
   });

@@ -26,13 +26,14 @@ const consumer = join(fixtureRoot, 'env-consumer');
 const angularCliRequire = createRequire(require.resolve('@angular/cli/bin/ng.js'));
 const online = process.argv.includes('--online');
 const freshAdd = process.argv.includes('--fresh-add');
+const scalarAdd = process.argv.includes('--scalar-add');
 
 let success = false;
 
-function run(command, args, cwd = consumer) {
+function run(command, args, cwd = consumer, stdio = 'inherit') {
   execFileSync(command, args, {
     cwd,
-    stdio: 'inherit',
+    stdio,
     env: {
       ...process.env,
       CI: 'true',
@@ -50,15 +51,13 @@ function writeJson(path, value) {
   writeFileSync(path, JSON.stringify(value, null, 2) + '\n');
 }
 
-function generate(command, args = []) {
-  run('pnpm', [
-    'exec',
-    'ng',
-    'generate',
-    '@rivinia/env:' + command,
-    '--interactive=false',
-    ...args,
-  ]);
+function generate(command, args = [], capture = false) {
+  run(
+    'pnpm',
+    ['exec', 'ng', 'generate', '@rivinia/env:' + command, '--interactive=false', ...args],
+    consumer,
+    capture ? 'pipe' : 'inherit',
+  );
 }
 
 function javascriptFingerprints(root) {
@@ -209,7 +208,50 @@ async function checkConsumer() {
     '--environments=production',
   ];
 
+  const protectOwnedPaths = () => {
+    const ignorePath = join(consumer, '.prettierignore');
+    const existing = existsSync(ignorePath) ? readFileSync(ignorePath, 'utf8') : '';
+    writeFileSync(
+      ignorePath,
+      existing +
+        '\n/angular.json\n/' +
+        project.sourceRoot +
+        '/environments/environment.ts\n/' +
+        project.sourceRoot +
+        '/environments/environment.development.ts\n',
+    );
+    assert.ok(existsSync(join(consumer, 'node_modules/prettier/package.json')));
+  };
+  const assertReceiptBytes = (receipt) => {
+    for (const operation of receipt.plan.operations) {
+      assert.equal(
+        createHash('sha256')
+          .update(readFileSync(join(consumer, operation.path)))
+          .digest('hex'),
+        operation.after,
+        operation.path,
+      );
+    }
+  };
+
+  const assertReversalMarker = (path, digest) => {
+    const bytes = readFileSync(join(consumer, path));
+    const text = bytes.toString('utf8');
+
+    assert.ok(text.endsWith('\n'), 'Reversal marker must end with an LF newline.');
+    assert.ok(
+      !text.endsWith('\\n'),
+      'Reversal marker must not contain a literal backslash-n suffix.',
+    );
+    assert.deepEqual(JSON.parse(text), {
+      schemaVersion: 1,
+      receiptDigest: digest,
+      state: 'reverted',
+    });
+  };
+
   if (freshAdd) {
+    protectOwnedPaths();
     console.log('=== FRESH ANGULAR CLI INSTALLATION ===');
     const mappingFile = '.rivinia/env/ng-add-mapping.json';
     const setupReceipt = '.rivinia/env/ng-add-receipt.json';
@@ -248,8 +290,9 @@ async function checkConsumer() {
       tarball,
       '--skip-confirmation',
       '--interactive=false',
-      '--project=' + projectName,
-      '--mapping-file=' + mappingFile,
+      ...(scalarAdd
+        ? ['--project-list=' + projectName, '--environment-list=development,production']
+        : ['--project=' + projectName, '--mapping-file=' + mappingFile]),
       '--receipt-file=' + setupReceipt,
     ]);
     assert.equal(
@@ -258,8 +301,24 @@ async function checkConsumer() {
     );
     assert.equal(existsSync(base), true);
     assert.equal(existsSync(development), true);
-    assert.match(readJson(join(consumer, setupReceipt)).digest, /^[a-f0-9]{64}$/u);
-    console.log('PASS: fresh ng add installed the tarball and applied the explicit mapping');
+    const installedReceipt = readJson(join(consumer, setupReceipt));
+    assert.match(installedReceipt.digest, /^[a-f0-9]{64}$/u);
+    assert.deepEqual(
+      installedReceipt.plan.choices.applications[0].environments.map(({ name }) => name),
+      ['development', 'production'],
+    );
+    assertReceiptBytes(installedReceipt);
+    generate('revert', [
+      '--receipt-file=' + setupReceipt,
+      '--reviewed-digest=' + installedReceipt.digest,
+    ]);
+    assertReversalMarker(setupReceipt + '.reverted.json', installedReceipt.digest);
+    assert.equal(existsSync(base), false);
+    assert.equal(existsSync(development), false);
+    assert.deepEqual(readFileSync(workspacePath), originalWorkspace);
+    console.log(
+      'PASS: fresh ng add installed the tarball, applied exact choices and reverted exact bytes',
+    );
     return;
   }
 
@@ -289,6 +348,23 @@ async function checkConsumer() {
 
   generate('validate-plan', ['--plan-file=' + planFile, '--reviewed-digest=' + plan.digest]);
 
+  console.log('=== ACTIVE FORMATTER SAFETY (NO PROTECTION) ===');
+  const applyArgs = [
+    '--plan-file=' + planFile,
+    '--reviewed-digest=' + plan.digest,
+    '--receipt-file=' + receiptFile,
+  ];
+  assert.ok(existsSync(join(consumer, 'node_modules/prettier/package.json')));
+  assert.throws(() => generate('apply', applyArgs, true), /Env byte-preserving operations/u);
+  assert.deepEqual(readFileSync(workspacePath), originalWorkspace);
+  assert.equal(existsSync(base), false);
+  assert.equal(existsSync(development), false);
+  assert.equal(existsSync(join(consumer, receiptFile)), false);
+  protectOwnedPaths();
+  console.log(
+    'PASS: unprotected formatter rejected before mutation; scoped protection configured by fixture owner',
+  );
+
   console.log('=== REVIEWED APPLY ===');
 
   generate('apply', [
@@ -303,6 +379,7 @@ async function checkConsumer() {
   const receipt = readJson(join(consumer, receiptFile));
 
   assert.match(receipt.digest, /^[a-f0-9]{64}$/u);
+  assertReceiptBytes(receipt);
 
   console.log('=== IDEMPOTENT FRESH PLANNING ===');
 
@@ -317,6 +394,7 @@ async function checkConsumer() {
   console.log('=== GUARDED REVERSAL ===');
 
   generate('revert', ['--receipt-file=' + receiptFile, '--reviewed-digest=' + receipt.digest]);
+  assertReversalMarker(receiptFile + '.reverted.json', receipt.digest);
 
   assert.equal(existsSync(base), false);
   assert.equal(existsSync(development), false);

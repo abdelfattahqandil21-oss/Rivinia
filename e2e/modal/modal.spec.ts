@@ -214,6 +214,61 @@ test('repeated reduced-motion lifecycle leaves no connected dialogs or scroll lo
   );
 });
 
+test('releases retired dialog DOM across 100 open and close cycles', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Detached-node collection uses Chromium CDP.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => Reflect.set(window, '__rvModalRetired', [] as WeakRef<Element>[]));
+  const heap = async () => {
+    await cdp.send('HeapProfiler.collectGarbage');
+    return (await cdp.send('Runtime.getHeapUsage')).usedSize;
+  };
+  const before = await heap();
+  const trigger = page.getByRole('button', { name: 'Open editor', exact: true });
+  for (let cycle = 0; cycle < 100; cycle++) {
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name: 'Edit project' });
+    await expect(dialog).toBeVisible();
+    await dialog.evaluate((node) => {
+      const refs: unknown = Reflect.get(window, '__rvModalRetired');
+      if (!Array.isArray(refs)) throw new Error('Missing Modal retention probe');
+      refs.push(new WeakRef(node));
+    });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  }
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            resolve();
+          }),
+        ),
+      ),
+  );
+  const after = await heap();
+  const retained = await page.evaluate(() => {
+    const refs: unknown = Reflect.get(window, '__rvModalRetired');
+    if (!Array.isArray(refs)) throw new Error('Missing Modal retention probe');
+    return refs
+      .filter((item): item is WeakRef<Element> => item instanceof WeakRef)
+      .map((item) => item.deref())
+      .filter((item) => item !== undefined).length;
+  });
+  process.stdout.write(
+    JSON.stringify({
+      kind: 'modal-retained-dom',
+      cycles: 100,
+      retained,
+      heapDeltaBytes: after - before,
+    }) + '\n',
+  );
+  expect(retained).toBe(0);
+  await cdp.detach();
+});
+
 test('short dialogs fit content instead of stretching to viewport', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const path of ['/', '/bare/index.html']) {

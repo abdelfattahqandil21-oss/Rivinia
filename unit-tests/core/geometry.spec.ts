@@ -70,15 +70,15 @@ describe('pure geometry', () => {
     });
   });
 
-  it('retains the main axis gap when no placement fits', () => {
+  it('falls back to the opposite side before choosing an oversized placement', () => {
     expect(computePosition({ ...base, anchor: { ...base.anchor, y: 95 }, gap: 2 })).toMatchObject({
-      y: 107,
-      fits: false,
-      overflow: { bottom: 13 },
+      y: 87,
+      placement: 'top',
+      fits: true,
     });
   });
 
-  it('chooses the lowest overflow and keeps preference on ties', () => {
+  it('chooses the most usable side when no candidate fits and keeps preference on ties', () => {
     const panel = { width: 100, height: 80 };
     expect(
       computePosition({ ...base, panel, fallbackPlacements: ['top', 'right'] }).placement,
@@ -96,6 +96,15 @@ describe('pure geometry', () => {
         fallbackPlacements: ['bottom'],
       }).placement,
     ).toBe('top');
+    expect(
+      computePosition({
+        ...base,
+        anchor: { x: 45, y: 15, width: 10, height: 10 },
+        placement: 'top',
+        panel: { width: 200, height: 200 },
+        bounds: { x: 0, y: 0, width: 100, height: 100 },
+      }).placement,
+    ).toBe('bottom');
   });
 
   it('rejects invalid geometry and impossible padding', () => {

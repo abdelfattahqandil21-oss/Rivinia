@@ -1,6 +1,133 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 const datePanel = '#date-panel';
+
+test('prerenders and hydrates Datepicker without replacing consumer DOM', async ({
+  page,
+  browser,
+  request,
+  baseURL,
+}) => {
+  const response = await request.get('/');
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('ngh=');
+
+  const noScript = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const server = await noScript.newPage();
+    await server.goto(baseURL ?? '/');
+    await expect(server.locator('rv-datepicker').first().getByRole('textbox')).toHaveValue(
+      '03/12/2026',
+    );
+    await expect(server.getByRole('button', { name: 'Open picker' }).first()).toBeVisible();
+  } finally {
+    await noScript.close();
+  }
+
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.route('**/main-*.js', async (route) => {
+    const host = page.locator('rv-datepicker').first();
+    await host.waitFor();
+    await host.evaluate((node) => {
+      Reflect.set(
+        window,
+        '__datepickerServerNodes',
+        new WeakSet([node, ...node.querySelectorAll('*')]),
+      );
+    });
+    await route.continue();
+  });
+  await page.goto('/');
+  const host = page.locator('rv-datepicker').first();
+  await host.getByRole('button', { name: 'Open picker' }).click();
+  await expect(page.locator(datePanel)).toBeVisible();
+  const reused = await host.evaluate((node) => {
+    const serverNodes: unknown = Reflect.get(window, '__datepickerServerNodes');
+    return serverNodes instanceof WeakSet && serverNodes.has(node);
+  });
+  expect(reused).toBe(true);
+  expect(errors).toEqual([]);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator(datePanel)).not.toBeVisible();
+});
+
+test('releases popup sizing listeners and observers across repeated sessions', async ({ page }) => {
+  await page.addInitScript(`(() => {
+    const active = new Map();
+    const originalAdd = EventTarget.prototype.addEventListener;
+    const originalRemove = EventTarget.prototype.removeEventListener;
+    const captureOf = (options) => typeof options === 'boolean' ? options : Boolean(options?.capture);
+    EventTarget.prototype.addEventListener = function(type, callback, options) {
+      if (callback && (type === 'scroll' || type === 'resize')) {
+        let byType = active.get(this);
+        if (!byType) active.set(this, byType = new Map());
+        const key = type + ':' + captureOf(options);
+        let callbacks = byType.get(key);
+        if (!callbacks) byType.set(key, callbacks = new Set());
+        callbacks.add(callback);
+      }
+      return originalAdd.call(this, type, callback, options);
+    };
+    EventTarget.prototype.removeEventListener = function(type, callback, options) {
+      if (callback && (type === 'scroll' || type === 'resize')) {
+        const byType = active.get(this);
+        const callbacks = byType?.get(type + ':' + captureOf(options));
+        callbacks?.delete(callback);
+        if (callbacks?.size === 0) byType.delete(type + ':' + captureOf(options));
+        if (byType?.size === 0) active.delete(this);
+      }
+      return originalRemove.call(this, type, callback, options);
+    };
+    const NativeResizeObserver = window.ResizeObserver;
+    const observers = new Set();
+    window.ResizeObserver = class extends NativeResizeObserver {
+      constructor(callback) {
+        super(callback);
+        observers.add(this);
+      }
+      disconnect() {
+        observers.delete(this);
+        super.disconnect();
+      }
+    };
+    Reflect.set(window, '__pickerResourceSnapshot', () => ({
+      scrollResizeListeners: [...active.values()].reduce((total, byType) =>
+        total + [...byType.values()].reduce((count, callbacks) => count + callbacks.size, 0), 0),
+      resizeObservers: observers.size,
+    }));
+  })();`);
+  await page.goto('/');
+  const trigger = page
+    .locator('rv-datepicker')
+    .first()
+    .getByRole('button', { name: 'Open picker' });
+  const baseline = await page.evaluate(() => {
+    const snapshot: unknown = Reflect.get(window, '__pickerResourceSnapshot');
+    if (typeof snapshot !== 'function') throw new Error('Missing popup resource probe');
+    return (snapshot as () => { scrollResizeListeners: number; resizeObservers: number })();
+  });
+  for (let cycle = 0; cycle < 10; cycle++) {
+    await trigger.click();
+    await expect(page.locator(datePanel)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator(datePanel)).not.toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const snapshot: unknown = Reflect.get(window, '__pickerResourceSnapshot');
+          if (typeof snapshot !== 'function') throw new Error('Missing popup resource probe');
+          return (snapshot as () => { scrollResizeListeners: number; resizeObservers: number })();
+        }),
+      )
+      .toEqual(baseline);
+  }
+});
+
 test('manual input, invalid draft, digit independence and clear emit once', async ({ page }) => {
   await page.goto('/');
   const input = page.locator('#date');

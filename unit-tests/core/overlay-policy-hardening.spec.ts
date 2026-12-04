@@ -28,7 +28,9 @@ describe('overlay policy hardening', () => {
       c.raise(older);
       expect(c.visualOrder()).toEqual([modal, newer, older]);
       expect(c.resolveDismissal('outside', [older, modal])).toBe(newer);
-      expect(c.resolveDismissal('outside', [newer, modal])).toBeNull();
+      expect(c.resolveDismissal('outside', [newer, modal])).toBe(older);
+      expect(c.resolveDismissal('outside', [modal])).toBe(newer);
+      expect(c.resolveDismissal('outside', [])).toBe(newer);
       expect(c.resolveDismissal('escape', [older, modal])).toBe(older);
       expect(c.resolveDismissal('escape', [])).toBe(newer);
       expect(c.find(newer)).toBeDefined();
@@ -94,5 +96,35 @@ describe('overlay policy hardening', () => {
       expect(c.visualOrder()).toEqual([root]);
     }
     expect(c.resolveDismissal('escape', [])).toBe(root);
+  });
+
+  it('OVL-H06: protects nested event branches and resolves outside siblings in either order', () => {
+    for (const reverse of [false, true]) {
+      const c = createOverlayCoordinator();
+      const modal = c.register(options(null, 'modal'));
+      const parent = c.register(options(modal));
+      const first = c.register(options(parent));
+      const second = c.register(options(parent));
+      const [older, newer] = reverse ? [second, first] : [first, second];
+      const child = c.register(options(newer));
+
+      expect(c.resolveDismissal('outside', [child, newer, parent, modal])).toBe(older);
+      expect(c.resolveDismissal('outside', [parent, modal])).toBe(child);
+      expect(c.resolveDismissal('outside', [older, parent, modal])).toBe(child);
+      expect(c.resolveDismissal('outside', [modal])).toBe(child);
+      expect(c.resolveDismissal('outside', [])).toBe(child);
+    }
+  });
+
+  it('OVL-H07: keeps outside candidates within independent roots', () => {
+    const c = createOverlayCoordinator();
+    const firstRoot = c.register(options(null));
+    const firstChild = c.register(options(firstRoot));
+    const secondRoot = c.register(options(null));
+    const secondChild = c.register(options(secondRoot));
+
+    expect(c.resolveDismissal('outside', [firstRoot])).toBe(firstChild);
+    expect(c.resolveDismissal('outside', [secondRoot])).toBe(secondChild);
+    expect(c.resolveDismissal('outside', [secondChild, secondRoot])).toBeNull();
   });
 });

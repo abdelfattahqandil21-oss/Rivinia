@@ -8,11 +8,13 @@ import { extname, resolve, sep } from 'node:path';
 
 const [mode, ...labels] = process.argv.slice(2);
 if (
-  !['bench', 'memory', 'retention'].includes(mode) ||
+  !['bench', 'profile', 'memory', 'retention'].includes(mode) ||
   !labels.length ||
   labels.some((label) => !/^[a-z0-9-]+$/.test(label))
 ) {
-  throw new Error('Usage: hardening-probe.mjs bench|memory|retention <built artifact labels>');
+  throw new Error(
+    'Usage: hardening-probe.mjs bench|profile|memory|retention <built artifact labels>',
+  );
 }
 
 async function serve(label) {
@@ -98,36 +100,41 @@ async function render(page, size) {
 
 async function profile(page, label) {
   const cdp = await page.context().newCDPSession(page);
-  const events = [];
-  cdp.on('Tracing.dataCollected', ({ value }) => events.push(...value));
-  const finished = new Promise((done) => cdp.once('Tracing.tracingComplete', done));
-  await cdp.send('Tracing.start', {
-    categories: 'devtools.timeline,v8,blink.user_timing,disabled-by-default-v8.gc',
-  });
-  await cdp.send('Profiler.enable');
-  await cdp.send('Profiler.start');
-  await render(page, 0);
-  await render(page, 1000);
-  const { profile } = await cdp.send('Profiler.stop');
-  await writeFile('dist/table-hardening/' + label + '.cpuprofile', JSON.stringify(profile));
-  await cdp.send('Tracing.end');
-  await finished;
-  await writeFile(
-    'dist/table-hardening/' + label + '-trace.json',
-    JSON.stringify({ traceEvents: events }),
-  );
-  const timings = {};
-  for (const event of events) {
-    if (
-      event.ph === 'X' &&
-      /^(UpdateLayoutTree|Layout|MinorGC|MajorGC|FunctionCall|EventDispatch|Paint)$/.test(
-        event.name,
-      )
-    ) {
-      timings[event.name] = (timings[event.name] ?? 0) + event.dur / 1000;
+  const sizes = process.env.TABLE_PROFILE_SIZES?.split(',').map(Number) ?? [1000];
+  for (const size of sizes) {
+    const events = [];
+    const collect = ({ value }) => events.push(...value);
+    cdp.on('Tracing.dataCollected', collect);
+    const finished = new Promise((done) => cdp.once('Tracing.tracingComplete', done));
+    await cdp.send('Tracing.start', {
+      categories: 'devtools.timeline,v8,blink.user_timing,disabled-by-default-v8.gc',
+    });
+    await cdp.send('Profiler.enable');
+    await cdp.send('Profiler.start');
+    await render(page, 0);
+    await render(page, size);
+    const { profile: cpuProfile } = await cdp.send('Profiler.stop');
+    await writeFile(`dist/table-hardening/${label}-${size}.cpuprofile`, JSON.stringify(cpuProfile));
+    await cdp.send('Tracing.end');
+    await finished;
+    cdp.off('Tracing.dataCollected', collect);
+    await writeFile(
+      `dist/table-hardening/${label}-${size}-trace.json`,
+      JSON.stringify({ traceEvents: events }),
+    );
+    const timings = {};
+    for (const event of events) {
+      if (
+        event.ph === 'X' &&
+        /^(UpdateLayoutTree|Layout|MinorGC|MajorGC|FunctionCall|EventDispatch|Paint)$/.test(
+          event.name,
+        )
+      ) {
+        timings[event.name] = (timings[event.name] ?? 0) + event.dur / 1000;
+      }
     }
+    console.log(JSON.stringify({ label, size, traceMs: timings }));
   }
-  console.log(JSON.stringify({ label, traceMs: timings }));
   await cdp.detach();
 }
 
@@ -370,7 +377,14 @@ const browser = await chromium.launch();
 try {
   console.log(JSON.stringify({ mode, chromium: browser.version() }));
   if (mode === 'bench') await bench(browser, targets);
-  else if (mode === 'retention') {
+  else if (mode === 'profile') {
+    for (const target of targets) {
+      const { page, errors } = await open(browser, target.url, 'rivinia', true);
+      await profile(page, target.label);
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  } else if (mode === 'retention') {
     for (const target of targets) {
       for (const hydrate of [true, false]) {
         for (const variant of ['plain', 'rivinia']) {
