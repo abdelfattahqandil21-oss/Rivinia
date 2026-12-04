@@ -1,8 +1,9 @@
 {
   "version": "2.0.0-alpha.2",
   "measuredAt": "2026-12-04",
-  "sourceHead": "694a7e21da5920beed89b2345a6fba44c8a39e1f",
-  "workingTreeIncluded": true,
+  "sourceHead": "b2bb43e72f6e209f50dcf2d38d0427e3c8bc5503",
+  "sourceTree": "54d3750d08373e892ec046c88148a09c31beb64f",
+  "workingTreeIncluded": false,
   "toolchain": {
     "node": "v24.21.0",
     "angular": "22.3.0",
@@ -19,11 +20,11 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
@@ -168,7 +169,7 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         },
         {
           "name": "@rivinia/env",
@@ -177,8 +178,8 @@
           "sha256": "8123ba2416561af13516267c8ddbd5e4d081fd357f52b22f4211da18f4fc5bf3"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
@@ -323,7 +324,7 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         },
         {
           "name": "@rivinia/http",
@@ -332,8 +333,8 @@
           "sha256": "36ca9f9b4a2c8b5a3ca23bf773333472c4a3db947e99e909abe3582c76caafa4"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
@@ -478,7 +479,7 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         },
         {
           "name": "@rivinia/i18n",
@@ -487,8 +488,8 @@
           "sha256": "61762bf8d9d0052b1b0a22383462cb81fc89941dd2b388006ffadb9fe4f44fa6"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
@@ -633,7 +634,7 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         },
         {
           "name": "@rivinia/theme",
@@ -642,8 +643,8 @@
           "sha256": "a1ca776e2dc23137af25b0be99f9dc02ae512aca7ca2a1a5caca1a51baf48c99"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
@@ -796,7 +797,7 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         },
         {
           "name": "@rivinia/select",
@@ -805,8 +806,8 @@
           "sha256": "000a4d7a2259ea17d93f3bc64674a75aded82900b005ac585414df3b26a8c71d"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
@@ -951,7 +952,7 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         },
         {
           "name": "@rivinia/table",
@@ -960,8 +961,8 @@
           "sha256": "e2168563ac8bbb59520ce124162b0628dd66fe6369d6876b1890c53a75778654"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
@@ -1106,7 +1107,7 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         },
         {
           "name": "@rivinia/toast",
@@ -1115,8 +1116,8 @@
           "sha256": "705c34a1a591f3372e3b7ce3cc004c6239d698aeda803027bb4d2aeb64aadbad"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
@@ -1261,7 +1262,7 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         },
         {
           "name": "@rivinia/modal",
@@ -1270,8 +1271,8 @@
           "sha256": "b06e176f6b9b203cc72645ec3d5be61482251ed16584a726c7c0cfb825d0e7a3"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
@@ -1416,17 +1417,17 @@
           "name": "@rivinia/core",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-core-2.0.0-alpha.2.tgz",
-          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+          "sha256": "98aa7eef68c6f53c970346abc73d3bf5b142949ddcd7878cb3cc03fdb71c6c83"
         },
         {
           "name": "@rivinia/datepicker",
           "version": "2.0.0-alpha.2",
           "filename": "rivinia-datepicker-2.0.0-alpha.2.tgz",
-          "sha256": "fb06f54d72511b55b124fb62bb4060256695f393d0e5e1c8408f421d8249d35c"
+          "sha256": "97007b94278871ab168a9e98d34538b50e92ea4002ccd7dce24d27720ae19612"
         }
       ],
-      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
-      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-O6tFKU/out/browser",
       "before": {
         "initial": {
           "js": {
