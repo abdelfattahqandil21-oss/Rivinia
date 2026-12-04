@@ -1,4 +1,5 @@
 import { verifyMetadataDestination } from './metadata-destination.js';
+import { requireBytePreservingFormatterBoundary } from './formatter-boundary.js';
 import type { Tree } from '@angular-devkit/schematics';
 
 import { sha256 } from '../planning/plan-integrity.js';
@@ -83,6 +84,12 @@ export function stageEnvironmentApply(
   );
 
   requireUnusedReceipt(tree, root, receiptPath);
+
+  requireBytePreservingFormatterBoundary(
+    tree,
+    root,
+    prepared.changes.map((change) => change.operation.path),
+  );
 
   const workspaceBefore = prepared.changes.some(
     (change) => change.operation.kind === 'edit-workspace',
@@ -173,7 +180,7 @@ export function stageEnvironmentRevert(
 
     requireCondition(
       current !== undefined && current !== null && sha256(current) === operation.after,
-      'Receipt post-state no longer matches the workspace.',
+      'Receipt post-state no longer matches the workspace: ' + operation.path,
     );
 
     if (operation.kind === 'create-environment') {
@@ -192,6 +199,14 @@ export function stageEnvironmentRevert(
   );
 
   reconstructEnvironmentPlan(snapshots, root, receipt.plan.choices, receipt.plan);
+
+  requireBytePreservingFormatterBoundary(
+    tree,
+    root,
+    receipt.plan.operations
+      .filter((operation) => operation.kind === 'edit-workspace')
+      .map((operation) => operation.path),
+  );
 
   const branch = tree.branch();
 
@@ -222,7 +237,7 @@ export function stageEnvironmentRevert(
       schemaVersion: 1,
       receiptDigest: receipt.digest,
       state: 'reverted',
-    }) + '\\n',
+    }) + '\n',
     'utf8',
   );
 

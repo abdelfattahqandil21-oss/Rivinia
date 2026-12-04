@@ -11,15 +11,35 @@ export interface SelectionOptions {
   readonly projects?: readonly string[];
   readonly environments?: readonly string[];
   readonly mappingFile?: string;
+  readonly projectList?: string;
+  readonly environmentList?: string;
 }
 
 // Angular CLI supplies an empty array for omitted repeatable options.
 export function normalizeSchematicSelection(options: SelectionOptions): SelectionOptions {
-  const { projects, environments, ...rest } = options;
+  const { projects, environments, projectList, environmentList, ...rest } = options;
+
+  requireCondition(
+    projectList === undefined || !projects?.length,
+    'Use projects or projectList, not both.',
+  );
+  requireCondition(
+    environmentList === undefined || !environments?.length,
+    'Use environments or environmentList, not both.',
+  );
+
   return {
     ...rest,
-    ...(projects?.length ? { projects } : {}),
-    ...(environments?.length ? { environments } : {}),
+    ...(projectList !== undefined
+      ? { projects: normalizeList([projectList]) }
+      : projects?.length
+        ? { projects }
+        : {}),
+    ...(environmentList !== undefined
+      ? { environments: normalizeList([environmentList]) }
+      : environments?.length
+        ? { environments }
+        : {}),
   };
 }
 

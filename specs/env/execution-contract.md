@@ -92,6 +92,15 @@ required post-state no longer exists.
 No filesystem transaction or cross-process rollback is
 claimed. CLI integration remains a separate boundary.
 
+The CLI can auto-format written paths after Tree execution. In a Prettier
+workspace the operator must explicitly protect each owned mutation path
+with a literal root-anchored .prettierignore rule after any negations.
+Reversal requires protection of the restored workspace document. Env
+rejects absent protection before mutation, never changes formatter config,
+and does not accept semantic-only equivalence in place of raw-byte hashes.
+Oxfmt integration remains unadmitted. This conservative compatibility
+boundary is a release candidate pending packed CLI verification and owner review.
+
 Prepare acceptance tests for ENV-SAFE-001 through
 ENV-SAFE-004. Execute the unified campaign during Test.
 
@@ -104,6 +113,9 @@ validate-plan, apply and revert.
 
 Project selection supports one project or an explicit
 ordered list of projects. The options are mutually exclusive.
+Fresh ng add accepts scalar project-list and environment-list flags, each
+specified once and normalized to the same ordered list contract. Installed
+schematics retain schema-aware array options and existing prompt behavior.
 
 Omitted environment selection defaults to development,
 staging and production. The initial conventional template

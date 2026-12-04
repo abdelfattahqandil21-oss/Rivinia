@@ -1,6 +1,6 @@
 # Element Visibility contract
 
-Status: PROPOSED. R02 admission is BLOCKED.
+Status: APPROVED by owner on 2026-12-04. R02 candidate admitted for alpha.2.
 
 ## Candidate behavior
 
@@ -12,10 +12,12 @@ Detachment or document change retires observation before the detached notificati
 
 ## Evidence and limitation
 
-The supplied R02 review reports 20/20 dedicated unit cases, 143/143 full Core unit cases, successful Core build and static verification, and 36/36 scoped browser acceptance cases. These reported results were not rerun during design review. The supplement's candidate source matches the active worktree. In WebKit, a transformed-clipping case reports native intersection width 0.5 when independently measured geometric overlap is zero. The candidate may therefore report visible when calibrated overlap is zero. Transformed clipping is outside the proposed supported geometry. R02 remains blocked pending owner admission, an explicit consumer policy for unsupported geometry, and persistent browser integration evidence.
+The original R02 review reported 20/20 dedicated unit cases and 36/36 scoped browser acceptance cases; the later independent Core closure campaign passed 210 unit tests and 27 browser tests, with 61 targeted geometry/overlay regressions after the R04/R06 fixes. The owner approved this exact candidate on 2026-12-04, and the regression map records R02 as satisfied for its admitted geometry scope. WebKit can report native intersection width 0.5 when independently measured overlap is zero under transformed clipping. Transformed clipping remains explicitly unsupported; the preserved regression prevents that limitation from being silently admitted.
 
 ## Public API review
 
-The active worktree explicitly exports observeElementVisibility plus state, options and handle types. This is candidate exposure. Under [CV-API-001–006](../../../docs/conventions/contracts/README.md), approve the witnessed Select use case, visibility category, lifecycle, failure behavior and supported geometry before accepting the export. Review declarations and export baselines, compile a packed consumer against the supported entry point, and check that private internals cannot be imported. Keep the candidate source and export intact during this documentation review.
+The owner-admitted signature is the active worktree export `observeElementVisibility(options: ElementVisibilityOptions): ElementVisibilityHandle`, with the exact state/options/handle fields declared in `projects/core/src/lib/platform/element-visibility.ts`. Under [CV-API-001–006](../../../docs/conventions/contracts/README.md), the witnessed Select use case is approved with the candidate's bounded renderability/intersection semantics and unsupported-geometry policy below. The package build, export audit and packed consumer compile passed in the Phase 1 campaign.
 
-Acceptance must cover pending and partial visibility, CSS hidden states, detachment, ancestry changes, unavailable APIs, callback failure, terminal disposal, and WebKit transformed-clipping limitations. Prove Select closes deterministically and releases its position and document registrations.
+Acceptance covers pending and partial visibility, CSS hidden states, detachment, ancestry changes, unavailable APIs, callback failure and terminal disposal. Preserve the regression asserting that transformed clipping is unsupported and do not add a geometry algorithm in this phase. Select closes on `not-visible` or `detached`, retains no automatic reopen, and owns release of position/document registrations.
+
+The API makes no guarantee about occlusion, hit testing or opacity. Native intersection behavior under transformed clipping is explicitly unsupported; the observed WebKit subpixel discrepancy is a limitation, not grounds to expand this API.

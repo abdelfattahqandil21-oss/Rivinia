@@ -260,12 +260,18 @@
   inset: auto;
   display: flex;
   flex-direction: column;
-  inline-size: var(--rv-select-panel-inline-size, min(20rem, calc(100vw - 16px)));
+  inline-size: min(
+    var(--rv-select-panel-inline-size, 20rem),
+    var(--rv-select-available-inline-size, calc(100vw - 16px))
+  );
   min-inline-size: 0;
-  max-inline-size: calc(100dvw - 16px);
+  max-inline-size: min(calc(100dvw - 16px), var(--rv-select-available-inline-size, 100dvw));
   max-block-size: min(
     var(--rv-select-panel-max-height, 20rem),
-    max(0px, calc((100dvh - var(--rv-select-origin-block-size, 3rem)) / 2 - 12px))
+    var(
+      --rv-select-available-block-size,
+      max(0px, calc((100dvh - var(--rv-select-origin-block-size, 3rem)) / 2 - 12px))
+    )
   );
   margin: 0;
   padding: 0;
@@ -1270,7 +1276,7 @@
     var(--rv-select-available-block-size, calc(100dvh - 24px))
   );
   max-inline-size: min(calc(100dvw - 16px), var(--rv-select-available-inline-size, 100dvw));
-  overflow: auto;
+  overflow: hidden;
 }
 
 .rv-select-panel[data-visible-rows] .rv-select-list {

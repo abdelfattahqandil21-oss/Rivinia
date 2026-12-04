@@ -20,8 +20,12 @@ Use layout viewport CSS pixel coordinates from getBoundingClientRect.
 Default bounds use visual viewport offsets and dimensions when present,
 otherwise the document client viewport. An explicit getBounds callback may
 supply caller-calculated clipping bounds in the same coordinate space.
-No automatic ancestor clipping intersection or transformed-block conversion
-is claimed. The pure geometry contract owns placement, gap and overflow.
+`clipToOriginAncestors: true` intersects viewport bounds with axis-aligned
+clipping ancestors of the origin. Transformed clipping and transformed-block
+conversion remain unsupported. The pure geometry contract owns
+preferred/opposite/fallback/usable-area placement, gap and overflow. The
+positioning connection does not resize the panel; an interactive component may
+cap dimensions against resolved clipping bounds before updating position.
 Direction defaults to the anchor computed direction. No implicit resizing.
 
 ## Lifetime

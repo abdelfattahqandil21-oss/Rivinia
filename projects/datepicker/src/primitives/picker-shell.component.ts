@@ -14,13 +14,15 @@ import {
   untracked,
 } from '@angular/core';
 import {
+  composedParent,
   connectFixedPosition,
   createResourceScope,
   observeElementVisibility,
   raiseManualPopover,
   registerDocumentOverlay,
+  resolveClippingBounds,
 } from '@rivinia/core';
-import type { ResourceScope } from '@rivinia/core';
+import type { FixedPositionHandle, GeometryRect, Placement, ResourceScope } from '@rivinia/core';
 import type { PickerErrorContext } from './picker-base';
 import type { PickerLabels } from './labels';
 import { localizeDigits } from './labels';
@@ -264,6 +266,16 @@ export class PickerShellComponent {
     if (!panel.ownerDocument.defaultView) return;
     const scope = createResourceScope();
     this.session = scope;
+    const sizingProperties = [
+      '--rv-datepicker-available-inline-size',
+      '--rv-datepicker-available-block-size',
+    ] as const;
+    const previousSizing = sizingProperties.map((property) => ({
+      property,
+      value: panel.style.getPropertyValue(property),
+      priority: panel.style.getPropertyPriority(property),
+    }));
+    let position: FixedPositionHandle | undefined;
     const fail = (error: unknown): void => {
       this.restore = false;
       this.disconnect(false);
@@ -272,6 +284,58 @@ export class PickerShellComponent {
     };
     try {
       raiseManualPopover(panel);
+      const syncSizing = (placement?: Placement): void => {
+        const view = origin.ownerDocument.defaultView;
+        if (scope.disposed || view === null || !origin.isConnected) return;
+        const visual = view.visualViewport;
+        const viewport: GeometryRect = visual
+          ? {
+              x: visual.offsetLeft,
+              y: visual.offsetTop,
+              width: visual.width,
+              height: visual.height,
+            }
+          : {
+              x: 0,
+              y: 0,
+              width: origin.ownerDocument.documentElement.clientWidth,
+              height: origin.ownerDocument.documentElement.clientHeight,
+            };
+        const bounds = resolveClippingBounds(origin, viewport);
+        const rect = origin.getBoundingClientRect();
+        const top = rect.top - bounds.y - 12;
+        const bottom = bounds.y + bounds.height - rect.bottom - 12;
+        const side = (placement ?? position?.position.placement)?.split('-')[0];
+        const availableBlock =
+          side === 'top' || side === 'bottom'
+            ? side === 'top'
+              ? top
+              : bottom
+            : bounds.height - 16;
+        const availableInline =
+          side === 'left'
+            ? rect.left - bounds.x - 12
+            : side === 'right'
+              ? bounds.x + bounds.width - rect.right - 12
+              : bounds.width - 16;
+        if (availableBlock <= 0 || availableInline <= 0) {
+          fail(new Error('Datepicker has no usable placement space.'));
+          return;
+        }
+        const inlineSize = `${String(availableInline)}px`;
+        const blockSize = `${String(availableBlock)}px`;
+        if (panel.style.getPropertyValue(sizingProperties[0]) !== inlineSize)
+          panel.style.setProperty(sizingProperties[0], inlineSize);
+        if (panel.style.getPropertyValue(sizingProperties[1]) !== blockSize)
+          panel.style.setProperty(sizingProperties[1], blockSize);
+      };
+      syncSizing();
+      scope.own(() => {
+        for (const { property, value, priority } of previousSizing) {
+          if (value) panel.style.setProperty(property, value, priority);
+          else panel.style.removeProperty(property);
+        }
+      });
       scope.own(() => {
         if (panel.matches(':popover-open')) panel.hidePopover();
       });
@@ -300,7 +364,7 @@ export class PickerShellComponent {
         this.mobilePresentation() !== 'sheet' ||
         !panel.ownerDocument.defaultView.matchMedia('(max-width:480px)').matches
       ) {
-        const position = connectFixedPosition({
+        position = connectFixedPosition({
           origin,
           panel,
           placement: 'bottom-start',
@@ -308,11 +372,64 @@ export class PickerShellComponent {
           direction: this.direction(),
           gap: 4,
           padding: 8,
+          clipToOriginAncestors: true,
           onError: fail,
         });
         scope.own(() => {
-          position.dispose();
+          position?.dispose();
         });
+        syncSizing(position.position.placement);
+        position.update();
+      }
+      const updateSizingAndPosition = (): void => {
+        if (scope.disposed) return;
+        try {
+          syncSizing(position?.position.placement);
+          const next = position?.update();
+          if (next !== undefined) {
+            syncSizing(next.placement);
+            position?.update();
+          }
+        } catch (error) {
+          fail(error);
+        }
+      };
+      const view = origin.ownerDocument.defaultView;
+      if (view !== null) {
+        if (typeof view.ResizeObserver === 'function') {
+          const observer = new view.ResizeObserver(updateSizingAndPosition);
+          observer.observe(origin);
+          for (
+            let parent = composedParent(origin);
+            parent !== null;
+            parent = composedParent(parent)
+          ) {
+            if (parent.nodeType === 1) observer.observe(parent as Element);
+          }
+          scope.own(() => {
+            observer.disconnect();
+          });
+        }
+        const listen = (target: EventTarget, name: string, capture = false): void => {
+          target.addEventListener(name, updateSizingAndPosition, { passive: true, capture });
+          scope.own(() => {
+            target.removeEventListener(name, updateSizingAndPosition, capture);
+          });
+        };
+        listen(origin.ownerDocument, 'scroll', true);
+        for (
+          let parent = composedParent(origin);
+          parent !== null;
+          parent = composedParent(parent)
+        ) {
+          if (parent.nodeType === 1) listen(parent, 'scroll');
+        }
+        listen(view, 'resize');
+        listen(view, 'scroll');
+        if (view.visualViewport) {
+          listen(view.visualViewport, 'resize');
+          listen(view.visualViewport, 'scroll');
+        }
       }
       const visibility = observeElementVisibility({
         element: origin,

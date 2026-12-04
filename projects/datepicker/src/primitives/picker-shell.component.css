@@ -26,8 +26,8 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  max-inline-size: calc(100vw - 16px);
-  max-block-size: calc(100dvh - 16px);
+  max-inline-size: min(calc(100vw - 16px), var(--rv-datepicker-available-inline-size, 100dvw));
+  max-block-size: min(calc(100dvh - 16px), var(--rv-datepicker-available-block-size, 100dvh));
   overflow: auto;
 }
 .rv-picker-panel:not(:popover-open) {

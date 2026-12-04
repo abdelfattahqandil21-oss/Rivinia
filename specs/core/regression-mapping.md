@@ -1,6 +1,6 @@
 # Core historical regression mapping
 
-Status: IMPLEMENTED / TEST_PREPARED for admitted Core slices; regression obligations open.
+Status: historical regression ledger. Current admitted-scope status is in the requirement table; this ledger preserves older case-level evidence and open migration work.
 
 Original regression inventory baseline: `3b6e710b8402325680ac4418eec3e44f8dbd3dc4`.
 Current design review HEAD is 72cf495a3c5397807305dd3d4135dd00f5272ae5. The earlier 60142c7 baseline in the Core index refers to earlier static gates. Both it and 3b6e710 are verified ancestors of HEAD. C10A is 56bb33f and C10B is 72cf495. Element Visibility is uncommitted over C10B.
@@ -19,11 +19,11 @@ Current unit destinations named by short stem refer to `unit-tests/core/<stem>.s
 | ID | Evidence and required disposition | Gate |
 | --- | --- | --- |
 | R01 | Core calibrated positioning supports independent two-dimensional translate and positive scale. C10B passed scoped unit and real-browser verification, including nested transforms and unsupported geometry rejection. Persistent regression coverage and UI consumer integration remain required. Automatic transformed clipping remains unsupported. | Before UI overlay admission |
-| R02 | Hidden/fully clipped anchor: old connection suite asserts partial visibility then full clipping, inline visibility, ancestor class and hidden attribute. Current positioning only computes bounds; DOM adapter watches child-list detach, not CSS visibility. The uncommitted [visibility candidate](platform/element-visibility-contract.md) now supplies scoped observation. R02 remains BLOCKED pending contract and export approval, transformed-clipping policy and persistent consumer verification. | Before Select/Menu/Datepicker integration |
+| R02 | Hidden/fully clipped anchor: [owner approved](platform/element-visibility-contract.md) the exact exported candidate for renderability and positive native intersection. Partial intersection is eligible; Select closes on hidden/detached and does not auto-reopen. Transformed clipping remains unsupported with a preserved regression; no geometry algorithm is admitted. Targeted Core visibility and Select close/reopen browser cases pass. | Satisfied for the admitted geometry scope; unsupported transformed clipping remains documented |
 | R03 | Core automatic direction mechanism implemented and scoped runtime-verified in C10A. Origin, ancestor, document root, body, open Shadow DOM and slot notifications passed. Persistent browser coverage and actual i18n/overlay consumer integration remain required. | Before i18n + overlay integration |
-| R04 | Sibling outside resolution: current coordinator picks latest candidate in root then returns null if path is within it; clicking newest sibling can leave older sibling open. Historical test only clicks older child; test both orders and define group policy before migration. | Before nested Menu/Select integration |
-| R05 | Pointer timing: historical mouse/pen pointerdown vs current stable pointerup for all primary pointers. Preserve non-stealing focus, deliberate drag policy and action order. Requires explicit consumer design approval, not silent removal. | Before UI overlay admission |
-| R06 | Legacy main-axis clamping, default gap/padding and implicit fallback are changed deliberately. Verify constrained panels with explicit sizing and fallback (including 320px/short viewports) and no inaccessible controls. | Before Datepicker/Select/Menu integration |
+| R04 | Owner approved protected-logical-branch sibling dismissal. Core protects actual path participants and ancestors, resolves the newest eligible outside candidate within the applicable root/modal barrier, and does not use consumer-specific listeners. Unit and browser tests cover registration orders, nested branches, parent clicks and independent roots. | Core implementation and affected integration verification |
+| R05 | Owner approved unified stable primary `pointerup`. Existing Core cancels movement, pointer cancellation, secondary/additional pointers, long touch and prevented sequences; preserve non-stealing focus and run affected interaction regressions. | Existing Core behavior retained; affected integration verification |
+| R06 | Owner approved 8px logical viewport padding, preferred configured placement, opposite-side fallback then greatest usable space; trigger-width preference for Select and intrinsic preference for Datepicker; cap to clipping viewport; no overflowing minimum; safely close when no usable space; preserve RTL/zoom/nested clipping in supported geometry. | Implement and verify as admitted contract |
 | R07 | Native dialog/Toast inertness, focus, backdrop, transitions and scroll locks require real browser/integration proof; logical ordering is not sufficient. | Unified Test |
 | R08 | CSS anchor feature-specific assertions and old Angular Popup directive are not mandatory V2 implementation contracts. Preserve actual behavior through new browser and consumer fixtures; do not recreate deprecated package. | Consumer design / Test |
 | R09 | Reactive placement options, custom writer and close-on-scroll require concrete consumer review. No new generic API by default. | Consumer design |
@@ -70,7 +70,7 @@ remain open. Transformed clipping is not admitted by this change.
 
 ### R02 — Element Visibility candidate
 
-See the [proposed contract](platform/element-visibility-contract.md) for reported 20/20 dedicated units, 143/143 full Core units, successful build and static verification, and 36/36 scoped browser cases. WebKit native intersection width was 0.5 with zero independently measured overlap in the transformed-clipping discrepancy. This does not establish support for transformed clipping or approval of the worktree export.
+The [approved contract](platform/element-visibility-contract.md) records the owner-admitted signature, bounded renderability/intersection behavior, and preserved transformed-clipping limitation. The 2026-12-04 independent closure campaign passed 210 Core unit tests, 27 browser tests, and 61 targeted geometry/overlay regressions after final Core changes. R02 is satisfied for the admitted geometry scope; transformed clipping remains unsupported.
 
 ## Case-level mapping
 

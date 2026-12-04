@@ -53,6 +53,16 @@
         ]
       }
     },
+    "projectList": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Comma-separated projects for fresh installation; use once."
+    },
+    "environmentList": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Comma-separated conventional environments for fresh installation; use once."
+    },
     "mappingFile": {
       "type": "string",
       "minLength": 1,

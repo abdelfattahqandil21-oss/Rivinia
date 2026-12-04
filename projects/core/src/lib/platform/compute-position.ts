@@ -79,6 +79,37 @@ function resolveSide(placement: Placement): PlacementSide {
   return 'right';
 }
 
+function alignment(placement: Placement): PlacementAlignment | undefined {
+  return placement.endsWith('-start') ? 'start' : placement.endsWith('-end') ? 'end' : undefined;
+}
+
+function opposite(placement: Placement): Placement {
+  const side = resolveSide(placement);
+  const flipped =
+    side === 'top' ? 'bottom' : side === 'bottom' ? 'top' : side === 'left' ? 'right' : 'left';
+  const align = alignment(placement);
+  return align === undefined ? flipped : `${flipped}-${align}`;
+}
+
+function availableArea(
+  placement: Placement,
+  anchor: GeometryRect,
+  bounds: GeometryRect,
+  gap: number,
+) {
+  const side = resolveSide(placement);
+  const sideSpace =
+    side === 'top'
+      ? anchor.y - bounds.y - gap
+      : side === 'bottom'
+        ? bounds.y + bounds.height - anchor.y - anchor.height - gap
+        : side === 'left'
+          ? anchor.x - bounds.x - gap
+          : bounds.x + bounds.width - anchor.x - anchor.width - gap;
+  const crossSpace = side === 'top' || side === 'bottom' ? bounds.width : bounds.height;
+  return Math.max(0, sideSpace) * Math.max(0, crossSpace);
+}
+
 function candidate(
   options: PositionOptions,
   placement: Placement,
@@ -154,12 +185,38 @@ export function computePosition(options: PositionOptions): PositionResult {
     height: bounds.height - 2 * padding,
   };
   validateRect(padded);
-  let best = candidate(options, options.placement, padded, gap);
-  if (best.fits) return best;
-  for (const placement of options.fallbackPlacements ?? []) {
-    const next = candidate(options, placement, padded, gap);
-    if (next.fits) return next;
-    if (score(next) < score(best)) best = next;
-  }
-  return best;
+  const oppositePlacement = opposite(options.placement);
+  const sides: readonly PlacementSide[] = ['top', 'bottom', 'left', 'right'];
+  const alternatives = sides
+    .map((side): Placement => {
+      const align = alignment(options.placement);
+      return align === undefined ? side : `${side}-${align}`;
+    })
+    .filter((placement) => placement !== options.placement && placement !== oppositePlacement)
+    .sort(
+      (left, right) =>
+        availableArea(right, options.anchor, padded, gap) -
+        availableArea(left, options.anchor, padded, gap),
+    );
+  const placements = [
+    options.placement,
+    oppositePlacement,
+    ...(options.fallbackPlacements ?? []),
+    ...alternatives,
+  ].filter((placement, index, all) => all.indexOf(placement) === index);
+  const results = placements.map((placement) => candidate(options, placement, padded, gap));
+  const preferred = results[0];
+  if (preferred === undefined) throw new Error('Position calculation requires a candidate.');
+  if (preferred.fits) return preferred;
+  const flipped = results[1];
+  if (flipped?.fits) return flipped;
+  const fitting = results.find((result) => result.fits);
+  if (fitting !== undefined) return fitting;
+  return results.reduce((best, next) => {
+    const nextSpace = availableArea(next.placement, options.anchor, padded, gap);
+    const bestSpace = availableArea(best.placement, options.anchor, padded, gap);
+    return nextSpace > bestSpace || (nextSpace === bestSpace && score(next) < score(best))
+      ? next
+      : best;
+  });
 }

@@ -108,25 +108,28 @@ export function createOverlayCoordinator(): OverlayCoordinator {
             ? within(id, modal)
             : known === undefined || requireEntry(id).options.scopeId === scope) && eligible(id),
       );
-      const candidateSet = new Set(candidates);
-      const targeted = path.find((id) => candidateSet.has(id));
       let target: OwnershipId | undefined;
       if (reason === 'escape') {
-        target = targeted ?? candidates[0];
+        const candidateSet = new Set(candidates);
+        target = path.find((id) => candidateSet.has(id)) ?? candidates[0];
       } else {
-        // With no modal barrier, an interaction inside a known active root
-        // only considers that root. An unowned interaction uses latest precedence.
-        const root =
-          targeted === undefined || modal !== undefined
-            ? undefined
-            : ownership.rootOf(targeted)?.id;
-        target = candidates.find((id) => root === undefined || within(id, root));
-        const outsideTarget = target;
-        if (
-          outsideTarget !== undefined &&
-          path.some((id) => entries.has(id) && within(id, outsideTarget))
-        )
-          return null;
+        // Protect the actual event participants and their logical ancestors.
+        // Descendants of a protected parent remain eligible: clicking inside a
+        // parent must still dismiss its newest open child. Siblings of a
+        // protected participant are outside its branch and can be dismissed.
+        const protectedBranch = new Set<OwnershipId>();
+        for (const id of path) {
+          if (!entries.has(id)) continue;
+          protectedBranch.add(id);
+          for (const ancestor of ownership.ancestorsOf(id)) protectedBranch.add(ancestor.id);
+        }
+
+        // With no modal barrier, a recognized event only resolves within its
+        // logical root. Unowned events use the latest eligible candidate.
+        const root = known === undefined ? undefined : ownership.rootOf(known)?.id;
+        target = candidates.find(
+          (id) => !protectedBranch.has(id) && (root === undefined || within(id, root)),
+        );
       }
       // Never fall through a non-dismissible participant to an underlying one.
       return target !== undefined && allows(target, reason) ? target : null;
