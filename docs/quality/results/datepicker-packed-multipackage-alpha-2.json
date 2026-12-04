@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-04",
+  "sourceHead": "694a7e21da5920beed89b2345a6fba44c8a39e1f",
+  "command": "node tooling/quality/consumer-bundle-delta.mjs dist/e2e/datepicker-consumer/out/browser/bare dist/e2e/datepicker-consumer/out/browser",
+  "toolchain": {
+    "node": "v24.21.0",
+    "angular": "22.3.0"
+  },
+  "fixture": "tooling/datepicker/check-consumer.mjs packed Angular consumer; bare uses global.css only; styled imports the configured Rivinia package themes",
+  "classification": "Actual packed multi-package consumer stylesheet contribution; not a Datepicker-only bundle contribution.",
+  "initial": {
+    "baseline": {
+      "js": {
+        "raw": 416699,
+        "gzip": 124739,
+        "brotli": 107841
+      },
+      "css": {
+        "raw": 250,
+        "gzip": 206,
+        "brotli": 154
+      }
+    },
+    "candidate": {
+      "js": {
+        "raw": 416699,
+        "gzip": 124739,
+        "brotli": 107841
+      },
+      "css": {
+        "raw": 22542,
+        "gzip": 4251,
+        "brotli": 3651
+      }
+    },
+    "delta": {
+      "js": {
+        "raw": 0,
+        "gzip": 0,
+        "brotli": 0
+      },
+      "css": {
+        "raw": 22292,
+        "gzip": 4045,
+        "brotli": 3497
+      }
+    }
+  },
+  "all": {
+    "baseline": {
+      "js": {
+        "raw": 2860147,
+        "gzip": 858041,
+        "brotli": 742397
+      },
+      "css": {
+        "raw": 250,
+        "gzip": 206,
+        "brotli": 154
+      }
+    },
+    "candidate": {
+      "js": {
+        "raw": 2860147,
+        "gzip": 858041,
+        "brotli": 742397
+      },
+      "css": {
+        "raw": 44105,
+        "gzip": 8363,
+        "brotli": 7179
+      }
+    },
+    "delta": {
+      "js": {
+        "raw": 0,
+        "gzip": 0,
+        "brotli": 0
+      },
+      "css": {
+        "raw": 43855,
+        "gzip": 8157,
+        "brotli": 7025
+      }
+    }
+  }
+}

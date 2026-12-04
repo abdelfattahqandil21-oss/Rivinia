@@ -1,0 +1,1568 @@
+{
+  "version": "2.0.0-alpha.2",
+  "measuredAt": "2026-12-04",
+  "sourceHead": "694a7e21da5920beed89b2345a6fba44c8a39e1f",
+  "workingTreeIncluded": true,
+  "toolchain": {
+    "node": "v24.21.0",
+    "angular": "22.3.0",
+    "mode": "optimized Angular application build"
+  },
+  "method": "Each package was unpacked from the hash-verified release preflight tarball and referenced by one representative public entry in the same minimal Angular shell. Theme measures its CSS entry; Env measures its erased type-only root import. CSS is not added to the other package scenarios.",
+  "baselineBuild": "pnpm-exec-angular-build-consumer",
+  "packageBuild": "pnpm-exec-angular-build-consumer",
+  "results": {
+    "@rivinia/core": {
+      "entry": ".",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 91127,
+            "gzip": 30400,
+            "brotli": 27428
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 91127,
+            "gzip": 30400,
+            "brotli": 27428
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 438,
+            "gzip": 197,
+            "brotli": 176
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 438,
+            "gzip": 197,
+            "brotli": 176
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-QCTELXPX.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 91127,
+            "gzip": 30400,
+            "brotli": 27428
+          }
+        ]
+      }
+    },
+    "@rivinia/env": {
+      "entry": "type-only root",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        },
+        {
+          "name": "@rivinia/env",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-env-2.0.0-alpha.2.tgz",
+          "sha256": "8123ba2416561af13516267c8ddbd5e4d081fd357f52b22f4211da18f4fc5bf3"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ]
+      }
+    },
+    "@rivinia/http": {
+      "entry": ".",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        },
+        {
+          "name": "@rivinia/http",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-http-2.0.0-alpha.2.tgz",
+          "sha256": "36ca9f9b4a2c8b5a3ca23bf773333472c4a3db947e99e909abe3582c76caafa4"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 90830,
+            "gzip": 30288,
+            "brotli": 27318
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90830,
+            "gzip": 30288,
+            "brotli": 27318
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 141,
+            "gzip": 85,
+            "brotli": 66
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 141,
+            "gzip": 85,
+            "brotli": 66
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-MC2ZSEUG.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90830,
+            "gzip": 30288,
+            "brotli": 27318
+          }
+        ]
+      }
+    },
+    "@rivinia/i18n": {
+      "entry": ".",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        },
+        {
+          "name": "@rivinia/i18n",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-i18n-2.0.0-alpha.2.tgz",
+          "sha256": "61762bf8d9d0052b1b0a22383462cb81fc89941dd2b388006ffadb9fe4f44fa6"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 98466,
+            "gzip": 32824,
+            "brotli": 29577
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 98466,
+            "gzip": 32824,
+            "brotli": 29577
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 7777,
+            "gzip": 2621,
+            "brotli": 2325
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 7777,
+            "gzip": 2621,
+            "brotli": 2325
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-PQUAXQQ3.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 98466,
+            "gzip": 32824,
+            "brotli": 29577
+          }
+        ]
+      }
+    },
+    "@rivinia/theme": {
+      "entry": "./theme.css",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        },
+        {
+          "name": "@rivinia/theme",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-theme-2.0.0-alpha.2.tgz",
+          "sha256": "a1ca776e2dc23137af25b0be99f9dc02ae512aca7ca2a1a5caca1a51baf48c99"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 10776,
+            "gzip": 1849,
+            "brotli": 1494
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 10776,
+            "gzip": 1849,
+            "brotli": 1494
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 10776,
+            "gzip": 1849,
+            "brotli": 1494
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 10776,
+            "gzip": 1849,
+            "brotli": 1494
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          {
+            "file": "styles-GVJQFBNK.css",
+            "kind": "css",
+            "phase": "initial",
+            "raw": 10776,
+            "gzip": 1849,
+            "brotli": 1494
+          }
+        ]
+      }
+    },
+    "@rivinia/select": {
+      "entry": "./ui",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        },
+        {
+          "name": "@rivinia/select",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-select-2.0.0-alpha.2.tgz",
+          "sha256": "000a4d7a2259ea17d93f3bc64674a75aded82900b005ac585414df3b26a8c71d"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 249646,
+            "gzip": 72686,
+            "brotli": 64571
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 249646,
+            "gzip": 72686,
+            "brotli": 64571
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 158957,
+            "gzip": 42483,
+            "brotli": 37319
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 158957,
+            "gzip": 42483,
+            "brotli": 37319
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-45BHWUO4.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 249646,
+            "gzip": 72686,
+            "brotli": 64571
+          }
+        ]
+      }
+    },
+    "@rivinia/table": {
+      "entry": "./ui",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        },
+        {
+          "name": "@rivinia/table",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-table-2.0.0-alpha.2.tgz",
+          "sha256": "e2168563ac8bbb59520ce124162b0628dd66fe6369d6876b1890c53a75778654"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 222483,
+            "gzip": 70129,
+            "brotli": 62338
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 222483,
+            "gzip": 70129,
+            "brotli": 62338
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 131794,
+            "gzip": 39926,
+            "brotli": 35086
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 131794,
+            "gzip": 39926,
+            "brotli": 35086
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-TNKWHGUP.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 222483,
+            "gzip": 70129,
+            "brotli": 62338
+          }
+        ]
+      }
+    },
+    "@rivinia/toast": {
+      "entry": "./ui",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        },
+        {
+          "name": "@rivinia/toast",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-toast-2.0.0-alpha.2.tgz",
+          "sha256": "705c34a1a591f3372e3b7ce3cc004c6239d698aeda803027bb4d2aeb64aadbad"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 172586,
+            "gzip": 56560,
+            "brotli": 50355
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 172586,
+            "gzip": 56560,
+            "brotli": 50355
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 81897,
+            "gzip": 26357,
+            "brotli": 23103
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 81897,
+            "gzip": 26357,
+            "brotli": 23103
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-BQGINZFQ.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 172586,
+            "gzip": 56560,
+            "brotli": 50355
+          }
+        ]
+      }
+    },
+    "@rivinia/modal": {
+      "entry": "./ui",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        },
+        {
+          "name": "@rivinia/modal",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-modal-2.0.0-alpha.2.tgz",
+          "sha256": "b06e176f6b9b203cc72645ec3d5be61482251ed16584a726c7c0cfb825d0e7a3"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 178121,
+            "gzip": 56829,
+            "brotli": 50728
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 178121,
+            "gzip": 56829,
+            "brotli": 50728
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 87432,
+            "gzip": 26626,
+            "brotli": 23476
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 87432,
+            "gzip": 26626,
+            "brotli": 23476
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-I5GHYVHX.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 178121,
+            "gzip": 56829,
+            "brotli": 50728
+          }
+        ]
+      }
+    },
+    "@rivinia/datepicker": {
+      "entry": "./ui",
+      "artifacts": [
+        {
+          "name": "@rivinia/core",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-core-2.0.0-alpha.2.tgz",
+          "sha256": "b440ff2048ae5ba540415d6ae9fa02128faf98226d206fd3a4eedb93e17192bf"
+        },
+        {
+          "name": "@rivinia/datepicker",
+          "version": "2.0.0-alpha.2",
+          "filename": "rivinia-datepicker-2.0.0-alpha.2.tgz",
+          "sha256": "fb06f54d72511b55b124fb62bb4060256695f393d0e5e1c8408f421d8249d35c"
+        }
+      ],
+      "baseline": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/baseline/browser",
+      "candidate": "/media/abdelfattahqandi/OWN/libs/Rivinia/dist/quality-consumer-alpha-2-npt3Yd/out/browser",
+      "before": {
+        "initial": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "after": {
+        "initial": {
+          "js": {
+            "raw": 217063,
+            "gzip": 70016,
+            "brotli": 62139
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 217063,
+            "gzip": 70016,
+            "brotli": 62139
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "delta": {
+        "initial": {
+          "js": {
+            "raw": 126374,
+            "gzip": 39813,
+            "brotli": 34887
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "lazy": {
+          "js": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        "all": {
+          "js": {
+            "raw": 126374,
+            "gzip": 39813,
+            "brotli": 34887
+          },
+          "css": {
+            "raw": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        }
+      },
+      "files": {
+        "baseline": [
+          {
+            "file": "main-H43X57LB.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 90689,
+            "gzip": 30203,
+            "brotli": 27252
+          }
+        ],
+        "candidate": [
+          {
+            "file": "main-LJPQLUFY.js",
+            "kind": "js",
+            "phase": "initial",
+            "raw": 217063,
+            "gzip": 70016,
+            "brotli": 62139
+          }
+        ]
+      }
+    }
+  }
+}
