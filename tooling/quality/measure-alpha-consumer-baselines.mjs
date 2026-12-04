@@ -169,11 +169,17 @@ for (const [library, probe] of packageSpec) {
 }
 
 const head = run('git', ['rev-parse', 'HEAD']).trim();
+const tree = run('git', ['rev-parse', 'HEAD^{tree}']).trim();
+const dirty = run('git', ['status', '--porcelain', '--untracked-files=all']).trim();
+if (dirty || head !== policy.head || tree !== policy.tree) {
+  throw new Error('Measure only from the clean source commit recorded by the release preflight.');
+}
 const final = {
   version: policy.version,
   measuredAt: '2026-12-04',
-  sourceHead: head,
-  workingTreeIncluded: true,
+  sourceHead: policy.head,
+  sourceTree: policy.tree,
+  workingTreeIncluded: false,
   toolchain: {
     node: process.version,
     angular: '22.3.0',
