@@ -1,6 +1,9 @@
 # @rivinia/http
 
-Unreleased 2.0.0-alpha.2 candidate for Angular 22.3 and RxJS 7. Use Angular HttpClient directly; Rivinia coordinates explicit asynchronous operations without replacing the native transport or interpreting business responses.
+`2.0.0-alpha.2` alpha candidate for Angular 22.3 and RxJS 7; not published.
+Use Angular HttpClient directly; Rivinia coordinates explicit asynchronous
+operations without replacing the native transport or interpreting business
+responses. Alpha readiness does not imply stable readiness.
 
 ## Entry points
 

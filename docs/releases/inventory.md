@@ -1,28 +1,28 @@
 # Release Inventory
 
-## Proposed target members
+## Approved alpha.2 members
 
 - @rivinia/core
 - @rivinia/datepicker
 - @rivinia/env
 - @rivinia/http
 - @rivinia/i18n
-- @rivinia/menu
 - @rivinia/modal
 - @rivinia/select
 - @rivinia/table
 - @rivinia/theme
 - @rivinia/toast
 
-This is a target inventory, not publication approval.
+This ten-package inventory is approved for alpha.2 preparation. It is not
+publication approval.
 
-Forms admission remains pending.
-Popup is not a member of the rebuilt release.
+Forms and Menu are excluded from this release. Popup is not a member of the
+rebuilt release.
 
 ## Machine-readable release contract
 
-The future release manifest must explicitly identify
-approved membership, target versions and dependency contracts.
+The release manifest explicitly identifies approved membership, target
+versions and dependency contracts.
 
 Release tooling must not hardcode a package count.
 

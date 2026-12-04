@@ -1,6 +1,8 @@
 # @rivinia/theme
 
-CSS-first shared Rivinia design tokens. Target version 2.0.0-alpha.2 (unreleased).
+CSS-first shared Rivinia design tokens. Target version `2.0.0-alpha.2` is an
+alpha release candidate and has not been published. Alpha readiness does not
+imply stable readiness.
 No Angular initialization is needed for the baseline stylesheet.
 
 Import once in a global stylesheet using a bundler that supports the style export:

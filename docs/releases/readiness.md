@@ -1,120 +1,59 @@
-# Rebuild Readiness
+# Alpha 2.0.0-alpha.2 Readiness
 
-Target: 2.0.0-alpha.2
+The current readiness matrix is governed by the approved
+[alpha acceptance policy](alpha-acceptance-policy.md). `READY_FOR_DEPLOY` here
+means ready for the coordinated alpha release only; it is not stable production
+readiness and does not authorize publication.
 
-| Library | Engineering status | Release admission |
+| Library | Alpha readiness | Evidence and scope |
 | --- | --- | --- |
-| core | TEST_PREPARED | Target member |
-| datepicker | TEST_PREPARED | Target member |
-| env | TEST_PREPARED | Target member |
-| forms | PLANNED | Pending |
-| http | TEST_PREPARED | Target member |
-| i18n | TEST_PREPARED | Target member |
-| menu | PLANNED | Target member |
-| modal | TEST_PREPARED | Target member |
-| select | TEST_PREPARED | Target member |
-| table | TEST_PREPARED | Target member |
-| theme | TEST_PREPARED | Target member |
-| toast | TEST_PREPARED | Target member |
+| Core | `READY_FOR_DEPLOY` | 210 unit tests, 27 browser tests, 3,000 lifecycle cycles; corrected Core R04 sibling overlay arbitration and geometry contract; 61 targeted geometry/overlay regressions pass. |
+| Env | `READY_FOR_DEPLOY` | 63 unit tests and final package build/check pass. Verified platform is Linux with Node 24.21.0 and Angular CLI 22.3.0; Windows and interactive prompts are explicitly deferred. |
+| HTTP | `READY_FOR_DEPLOY` | Production build, unit suite, packed strict/AOT/prerender consumer, and three-engine cancellation/resource browser matrix pass. |
+| i18n | `READY_FOR_DEPLOY` | Build, tooling/unit suite, packed consumer, SSR/hydration, three-engine browser matrix and scoped Axe pass. |
+| Theme | `READY_FOR_DEPLOY` | Build, unit suite, packed consumer, SSR/hydration, three-engine browser matrix and scoped Axe pass. |
+| Select | `READY_FOR_DEPLOY` | Build, unit and acceptance suites, 108 diagnostic browser cases; focused Forms/Listbox/remote Chromium subset 12/12 pass, including RTL, keyboard, touch emulation, semantics and axe. |
+| Table | `READY_FOR_DEPLOY` | Build, 57 source and 57 packed unit tests, 70 browser passes, accepted operation/rendering budgets and bounded virtual path. The specific approved Angular `segmentHeads` hydration retention remains strictly tested and documented as deferred. |
+| Toast | `READY_FOR_DEPLOY` | Build, 15 unit and 42 browser passes; focused Chromium 14/14 and 100-cycle retained-node stress show 0 retired toast nodes. |
+| Modal | `READY_FOR_DEPLOY` | Build, 10 unit and 45 integration browser passes; focused Chromium 15/15 and 100-cycle retained-node stress show 0 retired dialog nodes. |
+| Datepicker | `READY_FOR_DEPLOY` | 19 focused plus 376 regression unit tests, 54 browser passes, packed strict/AOT/prerender and consumer builds; current Chromium 18/18, hydration 1/1, repeated popup resource cleanup 1/1. |
 
-## Status contract
+## Coordinated package preflight
 
-Use the lifecycle states defined by
-[SDLC](../governance/lifecycle/sdlc.md).
+On 2026-12-04, `node tooling/release/publish-alpha.mjs --preflight` passed
+for all ten `2.0.0-alpha.2` packages. It verified package metadata and
+versions, internal and peer dependency declarations, public exports and
+secondary entry points, README/license/changelog contents, packed tarball
+contents, and `npm publish --dry-run` with the `next` dist-tag. Release tarballs
+and their integrity records are under ignored `dist/release-alpha-2/`.
 
-Do not mark a library DESIGNED while mandatory
-contract decisions remain unresolved.
+Registry inspection found `2.0.0-alpha.2` absent for all ten packages. For the
+nine already published packages, `latest` remains `1.0.4` and `next` remains
+`2.0.0-alpha.1`; Core has no prior registry record. The intended `next` tag
+continues that existing alpha channel and does not move `latest`. No package
+was published.
 
-Do not mark a library VERIFIED using historical tests.
+## Alpha deferrals and stable readiness
 
-READY_FOR_DEPLOY requires completed applicable
-verification and owner review.
+The alpha policy explicitly defers unverified Env Windows support and
+interactive prompts, physical-device checks, and manual assistive-technology
+acceptance. Mobile emulation and automated accessibility checks are recorded
+as such; they are not presented as physical-device or human AT evidence. The
+approved Table Angular hydration retention exception is limited to the
+reproduced upstream `segmentHeads` case. Optional features and integrations
+remain deferred.
 
-Release admission and readiness are independent.
+Stable production readiness remains open. The ongoing quality program and
+prioritized optimization backlog are defined in
+[`../quality/README.md`](../quality/README.md) and
+[`../quality/backlog.md`](../quality/backlog.md); including broader secondary-entry, lazy-route, tree-shaking and competitor
+comparisons beyond the first measured packed consumer entry for each library.
+These stable-readiness improvements do not add scope to this alpha.
 
-## Verification checkpoint
+## Historical checkpoints
 
-On 2026-11-27, the six implemented packages were built at the local
-`v2/rebuild` worktree over `72cf495`. The active packages are Core, Env,
-HTTP, i18n, Select, and Theme. The historical 2.0.0-alpha.1 archive remains
-read-only evidence. Popup is retired in V2.
-
-| Library | Current evidence | Remaining acceptance work |
-| --- | --- | --- |
-| Core | Production library build, 143 unit tests, and packed import smoke. | Finish the visibility export and R02 admission decision and the outstanding browser, consumer, and lifecycle cases in the [Core regression map](../../specs/core/regression-mapping.md). |
-| Env | Complete package build, exact public surface, six packaged schematic factories and schemas, 61 unit tests, and offline packed CLI inspect, plan, validation, and apply. The full lifecycle and identical JavaScript for the type-only consumer passed in a second fixture without an installed formatter. Two package builds produced identical tarball hashes. Offline `ng add` installed the tarball and applied an explicit mapping. | Angular CLI formats tracked files after apply, invalidating the exact-byte receipt before revert. First-install CLI parsing also loses repeated array flags. The generated workspace has an upstream OXC/WASM peer mismatch. Finish these integration cases, prompt handling, and filesystem gates in the [Env build audit](../../specs/env/build-audit.md). |
-| HTTP | Production build and public entry-point/bundle checks. Packed HTTP switch cancellation ran after hydration in three engines. | Finish native progress and the remaining cancellation cases, Signal Forms and SSR transfer behavior, and the acceptance and resource-lifecycle cases in the [HTTP build audit](../../specs/http/build-audit.md). |
-| i18n | Production build, six tooling tests, packed key generation and parity, packed ICU and language toggle, SSR and hydration smoke, and keyboard, RTL, and scoped axe smoke in three engines. | Complete loader and environment integration, packaged setup, and the remaining accessibility and runtime matrix in the [i18n audit](../../specs/i18n/architecture-audit.md). |
-| Select | Production build, 22 unit tests, and offline installation of packed Core and Select with Core deduplicated. An isolated build probe confirmed bare Core imports in JavaScript and declarations. Deferred focus now preserves the last-entry direction when options arrive. | Page Up/Down has no defined behavior. The public control and document-unique SSR identity remain gated in the [Select decision register](../../specs/select/architecture-design.md#owner-decisions). The package has no public listbox to verify with assistive technology. |
-| Theme | Production build, token and adapter checks, packed CSS and toggle, SSR and hydration smoke, and keyboard and scoped axe checks in three engines. | Complete the remaining adapters, motion, forced-colors, and accessibility matrix in the [Theme audit](../../specs/theme/architecture-audit.md). |
-
-HTTP, i18n, and Theme passed 303 combined Angular-oriented tests using
-`pnpm exec vitest run --config tooling/angular-test.config.mts` after
-building i18n and Theme. Core and Env passed 204 unit tests across their final individual runs.
-Select ran through `tooling/select-test.config.mts` after the ordered
-`pnpm run build:select` build. The packed Angular browser fixture was
-`/tmp/rivinia-packed-app.byMTER`.
-
-Datepicker, Forms, Menu, Modal, Table, and Toast have historical packages and
-V2 requirement inventories. They still need approved detailed contracts
-before Build. Modal and Toast remain dependent on Core overlay verification.
-Menu and Datepicker also require the applicable Core overlay decisions.
-Forms needs its Angular binding and public control contracts. Table needs
-its public data, columns, and renderer contracts.
-
-## Select candidate extension
-
-The [implementation candidate](../../specs/select/implementation-candidate.md)
-adds public entries and prepares new tests. The prior checkpoint describes the
-earlier internal-only build; its results do not verify these new APIs. Select
-remains TEST_PREPARED until actual applicable acceptance evidence is recorded.
-
-## Table visual-hardening checkpoint (2026-12-03)
-
-Table development and packed regression verification are substantially complete.
-See [Table verification](../../specs/table/verification.md) for the 57 source,
-57 packed, 70 passing browser cases, deferred hydration test, consumer build,
-and isolated current performance measurements. The status stays TEST_PREPARED
-until the remaining acceptance and performance gates are reviewed.
-
-## Toast final presentation checkpoint (2026-12-03)
-
-Toast development is closed following owner visual acceptance. Source and
-packed tests passed 15/15 each, browser regression passed 42/42 across three
-engines, and packed AOT, SSR, optional theme and Real Consumer build passed.
-See [Toast implementation checkpoint](../../specs/toast/implementation.md)
-for evidence and open gates. Status remains TEST_PREPARED pending actual
-Rivinia Modal integration, manual accessibility, full framework cascade
-and remaining acceptance review. Release approval is not inferred.
-
-## Modal presentation checkpoint — 2026-12-03
-
-The final presentation and routing candidate exported verified Core, Toast,
-and Modal alpha.2 packages. Browser verification recorded 45/45 Modal,
-42/42 Toast, 36/36 targeted Select, and 70/71 Table tests (one previously
-deferred Angular hydration-retention test). The external consumer installed
-matching package bytes and passed its production build; the owner accepted
-the nested modal playground and authorized a local checkpoint.
-
-Modal development is closed for this checkpoint, not admitted for deployment.
-Keep TEST_PREPARED pending remaining applicable gates: Menu and Datepicker
-integration, manual assistive technology, retained-heap baseline, complete
-cascade coverage, cross-manager inactive presentation, and native scoped View
-Transition verification beyond the tested fallback. No publication authorized.
-
-## Datepicker engineering checkpoint — 2026-12-04
-
-Final explicit-export candidate: 19 Datepicker and 376 regression unit tests,
-54/54 Datepicker browser cases (18 per engine), packed strict TypeScript,
-AOT, production prerender, static governance, and themed/bare builds passed.
-Candidate SHA-256:
-`bc8ffef20bd064221c32e3969ab85cc67c70b27743bf40a88f7aa1ddc83beb1e`.
-The preceding presentation candidate was installed in the Real Consumer and
-built successfully; final explicit-export candidate consumer verification is
-not established by that earlier build.
-
-Keep TEST_PREPARED pending the unified readiness review, applicable remaining
-acceptance criteria, and owner review. In particular, verify hydration and
-resource lifecycle, the manual accessibility matrix, consumer and integration
-coverage, and resolve or explicitly defer outstanding features. This checkpoint
-is not release admission or publication authorization.
+Earlier preauthorization readiness snapshots and their then-open gates are
+preserved in [Phase 1 verification](phase1-verification-2026-12-04.md). The
+owner's later alpha release authorization and explicit deferrals supersede
+those `TEST_PREPARED` snapshots for this alpha only. Menu and Forms are not in
+the approved ten-package release inventory.

@@ -1,70 +1,98 @@
-# CI and Publishing Design
-
-Status: PROPOSED IMPLEMENTATION PROFILE
+# CI and publishing design
 
 ## Continuous integration
 
-Preserve the main branch as the integration target.
+Preserve the main branch as the integration target. Provide independent
+required verification for relevant pull requests and approved integration
+commits. Untrusted contributions must not receive release credentials. The
+repository currently has no `.github/workflows` files, so no workflow-based
+publishing trust is active in source control.
 
-Provide independent required verification for relevant
-pull requests and approved integration commits.
+## Alpha.2 package ownership and trust review
 
-The historical workflow and check names must be reviewed
-against actual GitHub protection settings before replacement.
+On 2026-12-04, the npmjs identity `abdelfattahqandil21` matched the sole owner
+of the `rivinia` npm organization and the sole maintainer of all nine existing
+`@rivinia/*` release packages. `@rivinia/core` is not present on npm, so this
+would be its first publication under that owner-controlled scope. The package
+ownership review is recorded in
+[`alpha-2-publication-review.md`](alpha-2-publication-review.md).
 
-Untrusted contributions must not receive release credentials.
+The account can be identified with `npm whoami`, but the npm trusted-publisher
+inspection endpoint returned HTTP 403 with the current credential for both an
+existing package and Core. No local GitHub workflow exists to establish an
+OIDC publisher. Do not claim that a trusted publisher is configured. Before
+publication, the owner must verify npm account 2FA/publishing credentials and
+choose an authorized manual npm CLI release or separately configure and review
+an OIDC workflow. No registry trust setting was changed.
 
-## Publishing
+## Release preflight and artifact identity
 
-Retain an explicitly authorized manual release workflow.
+Build all ten packages from a clean committed source tree, then run:
 
-The historical workflow path is .github/workflows/publish.yml.
-The historical publishing environment is npm-production.
+```bash
+node tooling/release/publish-alpha.mjs --preflight
+```
 
-Verify actual GitHub and npm trust configuration before
-activating or changing the publication workflow.
+The script validates the approved package inventory and versions, internal and
+peer dependencies, source and built exports, README/license/changelog files,
+tarball contents, registry versions and tags, and npm publish dry-runs against
+`https://registry.npmjs.org/`. It records the source commit and tree, registry
+snapshot, and SHA-256 for each packed tarball under ignored
+`dist/release-alpha-2/`. Publication refuses a dirty or changed source tree and
+verifies the exact artifact SHA-256 and registry state again.
 
-Core requires separate first-publication and trust review.
+The publication order is defined by `tooling/release/alpha-2.json`:
 
-## Release preflight
+1. `@rivinia/core`
+2. `@rivinia/env`
+3. `@rivinia/http`
+4. `@rivinia/i18n`
+5. `@rivinia/theme`
+6. `@rivinia/select`
+7. `@rivinia/table`
+8. `@rivinia/toast`
+9. `@rivinia/modal`
+10. `@rivinia/datepicker`
 
-Validate:
+Core precedes packages that depend on it. The exact unified publishing command,
+for a later owner-approved release window, is:
 
-- Approved source commit and immutable release identifiers.
-- Exact package inventory and versions.
-- Internal dependency ranges.
-- Required verification results.
-- Registry version and dist-tag state.
-- Packed artifact contents and integrity.
+```bash
+RIVINIA_FINAL_RELEASE_APPROVED=1 node tooling/release/publish-alpha.mjs --publish
+```
 
-## Artifact identity
+The script pins every npm command to the npmjs registry, publishes with
+`--tag next --access public`, verifies each published version and tarball
+integrity, and asserts that `latest` remains unchanged at `1.0.4` for the nine
+existing packages. Core has no previous `latest` tag. This command was not run.
 
-Build and pack once for the approved release.
+## Partial publication recovery
 
-Test and inspect the exact packed artifacts.
+npm publication across ten packages is not atomic. If the command stops after a
+package succeeds or its response is lost:
 
-Pass those artifacts into the authorized publication stage.
+1. Stop; do not rerun `--publish` and do not manually republish an existing
+   version.
+2. Inspect the package versions and `next`/`latest` tags on npmjs. Compare the
+   published `dist.integrity` with the corresponding SHA-512 integrity of the
+   indexed local tarball. Confirm `latest` has not moved.
+3. Preserve the original `dist/release-alpha-2/release-index.json` and tarballs.
+   Do not rebuild or replace bytes for a partially published release.
+4. After the owner confirms the registry state, resume with:
 
-Do not rebuild different bytes during publication.
+   ```bash
+   RIVINIA_FINAL_RELEASE_APPROVED=1 node tooling/release/publish-alpha.mjs --resume
+   ```
 
-## Partial failure
-
-Publishing multiple npm packages is not an atomic transaction.
-
-Preflight all members before publishing any member.
-
-Record successful publications and verify registry integrity.
-
-Resume only when an existing version matches the approved
-artifact integrity and release state.
-
-Stop on a conflicting existing version.
-
-Do not force-replace historical versions or tags.
+   `--resume` verifies every already published version against its exact local
+   tarball, checks `next` and `latest`, skips only verified completed packages,
+   and publishes remaining packages in manifest order. It stops on missing,
+   changed, or conflicting integrity/tag state. Escalate any mismatch for
+   manual owner review; never force-replace a version or move `latest`.
 
 ## Approval
 
-Passing CI is not permission to publish.
-
-Owner approval must cover exact versions, package members,
-artifacts, tags, registry access and publication operation.
+Passing preflight is not permission to publish. Final approval must cover the
+exact commit/tree, all ten versions and package names, artifact hashes, the
+`next` dist-tag, npmjs registry, account/trust method, and publication command.
+No push or tag is part of this release preparation.

@@ -2,6 +2,7 @@
   "name": "@rivinia/i18n",
   "version": "2.0.0-alpha.2",
   "description": "Reactive localization for Angular applications.",
+  "license": "MIT",
   "sideEffects": false,
   "dependencies": {
     "tslib": "^2.8.1"

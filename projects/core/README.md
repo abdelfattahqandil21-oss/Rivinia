@@ -3,8 +3,9 @@
 Shared runtime primitives for Rivinia. Core is independent of Angular runtime
 imports and does not own consumer domain state or UI.
 
-Version: 2.0.0-alpha.2 (unreleased). Implementation candidate; runtime and
-integrated consumer verification pending.
+Version: 2.0.0-alpha.2 alpha release candidate; not published. Runtime,
+packed-consumer, lifecycle, and browser evidence is recorded in the release
+verification report. Alpha readiness does not imply stable readiness.
 
 Capabilities include resource ownership, scheduling, ownership trees,
 geometry, overlay coordination, focus and scroll primitives, collections,

@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0-alpha.2 (unreleased)
+## 2.0.0-alpha.2 (prepared; not published)
 
 - Introduce the shared Core foundation: platform context, composed DOM traversal, resource ownership, logical ownership and collection navigation.
 - Add owned one-shot timeout and frame scheduling and pure placement geometry.

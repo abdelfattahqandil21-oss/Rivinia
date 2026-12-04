@@ -2,6 +2,7 @@
   "name": "@rivinia/theme",
   "version": "2.0.0-alpha.2",
   "description": "CSS-first shared Rivinia design tokens.",
+  "license": "MIT",
   "sideEffects": [
     "**/*.css",
     "**/*.scss"

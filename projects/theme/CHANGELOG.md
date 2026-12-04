@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0-alpha.2 (unreleased)
+## 2.0.0-alpha.2 (prepared; not published)
 
 - Establish generated semantic tokens, scoped modes and optional gold brand.
 

@@ -1,6 +1,7 @@
 # @rivinia/select
 
-Unreleased `2.0.0-alpha.2` implementation candidate.
+`2.0.0-alpha.2` alpha implementation candidate; not published. Alpha
+readiness does not imply stable readiness.
 
 ## Entry points
 

@@ -2,6 +2,7 @@
   "name": "@rivinia/core",
   "version": "2.0.0-alpha.2",
   "description": "Shared runtime primitives for Rivinia.",
+  "license": "MIT",
   "sideEffects": false,
   "dependencies": {
     "tslib": "^2.8.1"

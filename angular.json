@@ -19,7 +19,11 @@
             "outputPath": "dist/core",
             "compilationMode": "partial",
             "deleteOutputPath": true,
-            "assets": ["projects/core/CHANGELOG.md"]
+            "assets": [
+              "projects/core/CHANGELOG.md",
+              "projects/core/README.md",
+              "projects/core/LICENSE"
+            ]
           }
         }
       }
@@ -37,7 +41,11 @@
             "compilationMode": "partial",
             "deleteOutputPath": true,
             "allowedNonPeerDependencies": ["^@rivinia/core$"],
-            "assets": ["projects/select/CHANGELOG.md"]
+            "assets": [
+              "projects/select/CHANGELOG.md",
+              "projects/select/README.md",
+              "projects/select/LICENSE"
+            ]
           }
         }
       }
@@ -55,7 +63,12 @@
             "compilationMode": "partial",
             "deleteOutputPath": true,
             "allowedNonPeerDependencies": ["^@rivinia/core$"],
-            "assets": ["projects/table/theme.css"]
+            "assets": [
+              "projects/table/CHANGELOG.md",
+              "projects/table/README.md",
+              "projects/table/LICENSE",
+              "projects/table/theme.css"
+            ]
           }
         }
       }
@@ -72,7 +85,11 @@
             "outputPath": "dist/http",
             "compilationMode": "partial",
             "deleteOutputPath": true,
-            "assets": ["projects/http/CHANGELOG.md"]
+            "assets": [
+              "projects/http/CHANGELOG.md",
+              "projects/http/README.md",
+              "projects/http/LICENSE"
+            ]
           }
         }
       }
@@ -91,6 +108,8 @@
             "deleteOutputPath": true,
             "assets": [
               "projects/i18n/CHANGELOG.md",
+              "projects/i18n/README.md",
+              "projects/i18n/LICENSE",
               "projects/i18n/rivinia-i18n-keys.mjs",
               "projects/i18n/i18n-tooling-engine.mjs",
               "projects/i18n/i18n-ng-add.cjs",
@@ -115,6 +134,8 @@
             "deleteOutputPath": true,
             "assets": [
               "projects/theme/CHANGELOG.md",
+              "projects/theme/README.md",
+              "projects/theme/LICENSE",
               "projects/theme/theme.css",
               "projects/theme/gold.css",
               "projects/theme/theme.scss",
@@ -144,7 +165,11 @@
             "outputPath": "dist/env",
             "compilationMode": "partial",
             "deleteOutputPath": true,
-            "assets": ["projects/env/CHANGELOG.md", "projects/env/LICENSE"],
+            "assets": [
+              "projects/env/CHANGELOG.md",
+              "projects/env/README.md",
+              "projects/env/LICENSE"
+            ],
             "allowedNonPeerDependencies": ["^jsonc-parser$"]
           }
         }
@@ -255,7 +280,12 @@
           "options": {
             "tsConfig": "projects/toast/tsconfig.lib.json",
             "outputPath": "dist/toast",
-            "assets": ["projects/toast/theme.css"],
+            "assets": [
+              "projects/toast/CHANGELOG.md",
+              "projects/toast/README.md",
+              "projects/toast/LICENSE",
+              "projects/toast/theme.css"
+            ],
             "compilationMode": "partial",
             "deleteOutputPath": true,
             "allowedNonPeerDependencies": ["^@rivinia/core$"]
@@ -273,7 +303,12 @@
           "options": {
             "tsConfig": "projects/modal/tsconfig.lib.json",
             "outputPath": "dist/modal",
-            "assets": ["projects/modal/theme.css"],
+            "assets": [
+              "projects/modal/CHANGELOG.md",
+              "projects/modal/README.md",
+              "projects/modal/LICENSE",
+              "projects/modal/theme.css"
+            ],
             "compilationMode": "partial",
             "deleteOutputPath": true,
             "allowedNonPeerDependencies": ["^@rivinia/core$"]
@@ -294,7 +329,12 @@
             "compilationMode": "partial",
             "deleteOutputPath": true,
             "allowedNonPeerDependencies": ["^@rivinia/core$"],
-            "assets": ["projects/datepicker/theme.css"]
+            "assets": [
+              "projects/datepicker/CHANGELOG.md",
+              "projects/datepicker/README.md",
+              "projects/datepicker/LICENSE",
+              "projects/datepicker/theme.css"
+            ]
           }
         }
       }

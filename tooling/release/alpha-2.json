@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0-alpha.2",
+  "tag": "next",
+  "registry": "https://registry.npmjs.org/",
+  "packages": [
+    { "name": "@rivinia/core", "project": "core", "internalDependencies": {} },
+    { "name": "@rivinia/env", "project": "env", "internalDependencies": {} },
+    { "name": "@rivinia/http", "project": "http", "internalDependencies": {} },
+    { "name": "@rivinia/i18n", "project": "i18n", "internalDependencies": {} },
+    { "name": "@rivinia/theme", "project": "theme", "internalDependencies": {} },
+    {
+      "name": "@rivinia/select",
+      "project": "select",
+      "internalDependencies": { "@rivinia/core": "2.0.0-alpha.2" }
+    },
+    {
+      "name": "@rivinia/table",
+      "project": "table",
+      "internalDependencies": { "@rivinia/core": "2.0.0-alpha.2" }
+    },
+    {
+      "name": "@rivinia/toast",
+      "project": "toast",
+      "internalDependencies": { "@rivinia/core": "2.0.0-alpha.2" }
+    },
+    {
+      "name": "@rivinia/modal",
+      "project": "modal",
+      "internalDependencies": { "@rivinia/core": "2.0.0-alpha.2" }
+    },
+    {
+      "name": "@rivinia/datepicker",
+      "project": "datepicker",
+      "internalDependencies": { "@rivinia/core": "2.0.0-alpha.2" }
+    }
+  ]
+}

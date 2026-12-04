@@ -1,6 +1,6 @@
 # @rivinia/table
 
-Unreleased `2.0.0-alpha.2` candidate. The root declares typed columns,
+`2.0.0-alpha.2` alpha candidate. The root declares typed columns,
 `@rivinia/table/headless` provides signal-derived snapshots, and
 `@rivinia/table/ui` renders native tables.
 
